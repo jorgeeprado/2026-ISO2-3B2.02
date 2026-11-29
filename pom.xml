@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <name>SESCAM :: Sistema Integral de Radiodiagnóstico e Imagen Médica (Parent)</name>
-    <description>Proyecto Multimódulo de Ingeniería del Software II (Curso 2026/27) - Grupo 3B1.01</description>
+    <description>Proyecto Multimódulo de Ingeniería del Software II (Curso 2026/27) - Grupo 3B2.02</description>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
