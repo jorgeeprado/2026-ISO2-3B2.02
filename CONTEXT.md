@@ -2,7 +2,7 @@
 
 > **Documento Guardarraíl para Agentes de IA y Desarrolladores Humanos (Spec-Driven Development)**  
 > **Proyecto:** Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica del SESCAM  
-> **Asignatura:** Ingeniería del Software II (Curso 2026/27) — Grupo 3B1.01  
+> **Asignatura:** Ingeniería del Software II (Curso 2026/27) — Grupo 3B2.02  
 > **Metodología:** Proceso Unificado de Desarrollo (PUD) — 1 RF : 1 CU : 1 Iteración  
 
 ---
