@@ -1,7 +1,7 @@
 # DECISIONS.md · Registro de Decisiones de Arquitectura y Diseño (ADR)
 
 > **Asignatura:** Ingeniería del Software II (Curso 2026/27) — UCLM  
-> **Equipo 3B1.01:** Jorge Prado, Javier Gómez-Lobo, Carlos de la Dueña, Pablo Sánchez, Marcos Díaz-Pavón, Inés Ballesteros, Pedro de la Fuente  
+> **Equipo 3B2.02:** Jorge Prado, Javier Gómez-Lobo, Carlos de la Dueña, Pablo Sánchez, Marcos Díaz-Pavón, Inés Ballesteros, Pedro de la Fuente  
 > **Enfoque Metodológico:** Spec-Driven Development (SDD) & Architecture-Centric Unified Process  
 
 ---

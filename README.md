@@ -7,7 +7,7 @@
 
 Proyecto de curso de **Ingeniería del Software II (Curso 2026/27)**  
 Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, Ciudad Real)**  
-**Grupo de Prácticas:** 3B1.01  
+**Grupo de Prácticas:** 3B2.02  
 
 ---
 
@@ -30,10 +30,10 @@ Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, 
 El sistema está diseñado bajo el principio de **máxima cohesión y mínimo acoplamiento** exigido por la asignatura, estructurado bajo una **arquitectura Cliente-Servidor (RNF-11)** en módulos Maven:
 
 ```
-2026-ISO2-3B1.01/
+2026-ISO2-3B2.02/
 ├── pom.xml (Parent POM con dependencias y gestión centralizada de los 3 bloques)
 ├── CONTEXT.md (Guardarraíl: dominio SESCAM, actores, reglas RN-01..08, RNF ISO 25010)
-├── DECISIONS.md (Guardarraíl: Architecture Decision Records D-001..32)
+├── DECISIONS.md (Guardarraíl: Architecture Decision Records D-001..33)
 ├── PLAN.md (Guardarraíl: planificación PUD de 24 iteraciones, costes y releases SemVer)
 │
 ├── modulo-common-interfaces/       <-- CONTRATOS COMPARTIDOS (DTOs, Enums, Interfaces de Servicios)
@@ -103,4 +103,4 @@ mvn clean package
 - [CONTEXT.md](CONTEXT.md): Contexto y reglas del negocio hospitalario.
 - [DECISIONS.md](DECISIONS.md): Justificación técnica de decisiones arquitectónicas.
 - [PLAN.md](PLAN.md): Planificación temporal, costes, agenda y matriz RADIT.
-- [Wiki del Proyecto](https://github.com/jorgeeprado/2026-ISO2-3B1.01/wiki): Actas de reuniones, seguimiento y guías.
+- [Wiki del Proyecto](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki): Actas de reuniones, seguimiento y guías.
