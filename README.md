@@ -75,10 +75,26 @@ mvn test
 # Empaquetar artefactos JAR
 mvn clean package
 
-# Arrancar la demostración Web real Cliente-Servidor (Portal HTML5 en http://127.0.0.1:8080)
-# Clase principal: es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication (soporta --smoke y --port=8080)
+# Verificar la suite E2E (incluye prueba real del servidor web HTTP y arranque --smoke)
 mvn -pl integracion-e2e test -Dtest=SescamEndToEndIntegrationTest
 ```
+
+### 🌐 Cómo arrancar el Portal Web Cliente-Servidor (`http://127.0.0.1:8080`)
+
+La demostración completa Cliente + 7 Módulos Backend se incorpora a partir de la **[PR #84](https://github.com/jorgeeprado/2026-ISO2-3B2.02/pull/84)** (`#68`, ciclo `v1.0.0`):
+
+1. **Desde tu IDE (Eclipse / VS Code / IntelliJ — recomendado):**
+   - Ejecuta `mvn compile` (o deja que el IDE compile el proyecto Maven).
+   - Abre [`SescamDemoApplication.java`](integracion-e2e/src/main/java/es/uclm/esi/iso2/sescam/integracion/SescamDemoApplication.java) y pulsa **Run** (`main`).
+   - Abre en tu navegador **[`http://127.0.0.1:8080`](http://127.0.0.1:8080)**.
+
+2. **Desde PowerShell (Windows, Java 17+):**
+```powershell
+mvn clean compile
+$cp = "integracion-e2e\target\classes;frontend\target\classes;modulo-common-interfaces\target\classes;backend\modulo-citas-agendas\target\classes;backend\modulo-prescripcion-seguimiento\target\classes;backend\modulo-realizacion-informes-dicom\target\classes;backend\modulo-notificaciones-calidad\target\classes;backend\modulo-usuarios-seguridad\target\classes;backend\modulo-catalogo-configuracion\target\classes;backend\modulo-analitica-estadisticas\target\classes"
+java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=8080
+```
+*(En Linux/Mac cambia `;` por `:` en `$cp`. Para comprobación rápida sin dejar el puerto abierto, usa `--smoke`. Tienes el recorrido funcional completo y los datos precargados en la Wiki: **[Demo Web y Guía de Ejecución](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Demo-Web-y-Ejecucion)**).*
 
 ---
 
