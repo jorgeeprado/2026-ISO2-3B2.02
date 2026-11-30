@@ -4,36 +4,41 @@ import es.uclm.esi.iso2.sescam.common.dto.InformeRadiologicoDTO;
 import es.uclm.esi.iso2.sescam.common.enums.EstadoInforme;
 import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
 import es.uclm.esi.iso2.sescam.common.interfaces.INotificacionesCalidadService;
+import es.uclm.esi.iso2.sescam.common.interfaces.IUsuariosSeguridadService;
 import es.uclm.esi.iso2.sescam.common.ports.IHceClient;
 import es.uclm.esi.iso2.sescam.common.ports.IPacsClient;
 import es.uclm.esi.iso2.sescam.informes.persistencia.IInformeRadiologicoRepository;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Servicio de dominio para la creación, consulta, firma digital de informes radiológicos
- * y recuperación de series en el visor DICOM (CU-09 / RF-09).
+ * Servicio de dominio para la creación, consulta, firma digital de informes radiológicos,
+ * visor DICOM (CU-09) y consulta longitudinal del historial de pruebas (CU-03).
  *
- * <p>Cumple RN-06 / D-033 (alerta síncrona por hallazgo crítico en CU-24),
- * RN-07 / D-007 (auditoría síncrona en CU-19) y RNF-03 (integración con PACS y HCE mediante puertos).</p>
+ * <p>Cumple RN-05 (acceso PACIENTE/MEDICO vía RBAC), RN-06 / D-033 (alerta síncrona en CU-24),
+ * RN-07 / D-007 (auditoría síncrona en CU-19) y RNF-03 (puertos PACS y HCE).</p>
  */
 public class InformeClinicoServiceImpl {
 
     private static final String ORIGEN_MODULO = "MODULO-3-INFORMES";
+    private static final String PERMISO_CONSULTAR_HISTORIAL = "CONSULTAR_HISTORIAL";
 
     private final IInformeRadiologicoRepository informeRepository;
     private final IPacsClient pacsClient;
     private final IAuditoriaService auditoriaService;
     private final INotificacionesCalidadService notificacionesCalidadService;
     private final IHceClient hceClient;
+    private final IUsuariosSeguridadService usuariosSeguridadService;
     private final Clock clock;
 
     public InformeClinicoServiceImpl(IInformeRadiologicoRepository informeRepository,
                                      IPacsClient pacsClient) {
-        this(informeRepository, pacsClient, null, null, null, Clock.systemDefaultZone());
+        this(informeRepository, pacsClient, null, null, null, null, Clock.systemDefaultZone());
     }
 
     public InformeClinicoServiceImpl(IInformeRadiologicoRepository informeRepository,
@@ -41,7 +46,7 @@ public class InformeClinicoServiceImpl {
                                      IAuditoriaService auditoriaService,
                                      INotificacionesCalidadService notificacionesCalidadService,
                                      IHceClient hceClient) {
-        this(informeRepository, pacsClient, auditoriaService, notificacionesCalidadService, hceClient, Clock.systemDefaultZone());
+        this(informeRepository, pacsClient, auditoriaService, notificacionesCalidadService, hceClient, null, Clock.systemDefaultZone());
     }
 
     public InformeClinicoServiceImpl(IInformeRadiologicoRepository informeRepository,
@@ -50,11 +55,22 @@ public class InformeClinicoServiceImpl {
                                      INotificacionesCalidadService notificacionesCalidadService,
                                      IHceClient hceClient,
                                      Clock clock) {
+        this(informeRepository, pacsClient, auditoriaService, notificacionesCalidadService, hceClient, null, clock);
+    }
+
+    public InformeClinicoServiceImpl(IInformeRadiologicoRepository informeRepository,
+                                     IPacsClient pacsClient,
+                                     IAuditoriaService auditoriaService,
+                                     INotificacionesCalidadService notificacionesCalidadService,
+                                     IHceClient hceClient,
+                                     IUsuariosSeguridadService usuariosSeguridadService,
+                                     Clock clock) {
         this.informeRepository = Objects.requireNonNull(informeRepository, "El repositorio de informes no puede ser nulo");
         this.pacsClient = Objects.requireNonNull(pacsClient, "El cliente PACS no puede ser nulo");
         this.auditoriaService = auditoriaService;
         this.notificacionesCalidadService = notificacionesCalidadService;
         this.hceClient = hceClient;
+        this.usuariosSeguridadService = usuariosSeguridadService;
         this.clock = Objects.requireNonNull(clock, "El reloj no puede ser nulo");
     }
 
@@ -183,6 +199,51 @@ public class InformeClinicoServiceImpl {
         }
         auditar(usuarioId, pacienteId, "LECTURA", "SERIE_IMAGENES:" + studyInstanceUID);
         return serie;
+    }
+
+    /**
+     * Consulta el historial longitudinal de pruebas e informes validados de un paciente (CU-03 / RF-03).
+     */
+    public List<InformeRadiologicoDTO> consultarHistorialPruebas(String pacienteId) {
+        return consultarHistorialPruebas(pacienteId, pacienteId);
+    }
+
+    /**
+     * Consulta el historial longitudinal de informes validados (FIRMADO / ENMENDADO) para un usuario autorizado,
+     * ordenado cronológicamente del más reciente al más antiguo y con auditoría síncrona (RN-05, RN-07).
+     */
+    public List<InformeRadiologicoDTO> consultarHistorialPruebas(String pacienteId, String usuarioSolicitanteId) {
+        if (isBlank(pacienteId)) {
+            throw new IllegalArgumentException("El identificador del paciente es obligatorio");
+        }
+        if (isBlank(usuarioSolicitanteId)) {
+            throw new IllegalArgumentException("El identificador del usuario solicitante es obligatorio");
+        }
+        if (usuariosSeguridadService != null
+                && !usuariosSeguridadService.verificarPermiso(usuarioSolicitanteId, PERMISO_CONSULTAR_HISTORIAL)) {
+            throw new SecurityException("Acceso denegado (RBAC / RN-05): el usuario ["
+                    + usuarioSolicitanteId + "] no tiene permiso " + PERMISO_CONSULTAR_HISTORIAL);
+        }
+
+        List<InformeRadiologicoDTO> historial = informeRepository.buscarPorPacienteId(pacienteId).stream()
+                .filter(InformeClinicoServiceImpl::esInformeValidado)
+                .sorted(Comparator
+                        .comparing(InformeClinicoServiceImpl::fechaOrdenHistorial,
+                                Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(InformeRadiologicoDTO::getId, Comparator.nullsLast(String::compareTo)))
+                .toList();
+
+        auditar(usuarioSolicitanteId, pacienteId, "LECTURA", "HISTORIA_CLINICA:" + pacienteId);
+        return historial;
+    }
+
+    private static boolean esInformeValidado(InformeRadiologicoDTO informe) {
+        EstadoInforme estado = informe.getEstado();
+        return estado == EstadoInforme.FIRMADO || estado == EstadoInforme.ENMENDADO;
+    }
+
+    private static LocalDateTime fechaOrdenHistorial(InformeRadiologicoDTO informe) {
+        return informe.getFechaFirma() != null ? informe.getFechaFirma() : informe.getFechaCreacion();
     }
 
     private void validarDatosCreacion(InformeRadiologicoDTO informe) {

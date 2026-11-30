@@ -275,3 +275,13 @@
   - Al firmar digitalmente (`firmarInformeDigitalmente`) se publica el informe en `IHceClient`, se notifica disponibilidad al paciente (`INotificacionesCalidadService.notificarInformeDisponible`) y, si `informe.isHallazgoCritico()`, se invoca síncronamente `INotificacionesCalidadService.emitirAlertaHallazgoCritico` (D-033).
   - Se activa `jacoco-maven-plugin:0.8.12` (umbral ≥ 80%) en `backend/modulo-realizacion-informes-dicom/pom.xml`.
 - **Consecuencias:** Queda desacoplado e integrado el flujo de CU-09/CU-24/CU-19 por interfaces; únicamente resta `CU-03` (`consultarHistorialPruebas`) en el Módulo 3 para la Iteración 16.
+
+### D-035 · Consulta longitudinal de historial de pruebas e informes validados (CU-03 / RN-05 / RN-07)
+- **Fecha:** 30/11/2026 · **Iteración:** 16 · **Responsable:** Jorge Prado Novillo
+- **Contexto:** CU-03 permite a `PACIENTE` y `MEDICO` (por herencia funcional `RN-05`) consultar el historial longitudinal de pruebas realizadas e informes radiológicos sin exponer borradores sin validar ni omitir la auditoría de lectura (`RN-07`).
+- **Decisión:**
+  - `InformeClinicoServiceImpl.consultarHistorialPruebas` consulta `IInformeRadiologicoRepository.buscarPorPacienteId`, filtra exclusivamente informes en estado `FIRMADO` o `ENMENDADO` y los devuelve ordenados cronológicamente de más reciente a más antiguo (`fechaFirma` o `fechaCreacion` con desempate por `id`).
+  - Se registra de forma síncrona el acceso `LECTURA` sobre `HISTORIA_CLINICA:<pacienteId>` en `IAuditoriaService`.
+  - Cuando se inyecta `IUsuariosSeguridadService`, se verifica el permiso RBAC `CONSULTAR_HISTORIAL` (`RN-05`), lanzando `SecurityException` ante accesos no autorizados.
+  - `RealizacionInformesService.consultarHistorialPruebas` e `InformesDicomController` completan la delegación del contrato común.
+- **Consecuencias:** Queda completado al 100% el Módulo 3 (`modulo-realizacion-informes-dicom`: CU-22, CU-10, CU-09 y CU-03) y cerrado el alcance funcional de la versión `v0.4.0`.

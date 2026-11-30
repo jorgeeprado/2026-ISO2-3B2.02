@@ -10,6 +10,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -41,16 +43,22 @@ class InformesDicomControllerTest {
         when(realizacionInformesServiceMock.consultarInforme("INF-10")).thenReturn(dto);
         when(realizacionInformesServiceMock.firmarInformeDigitalmente("INF-10", "RAD-1", "HASH-1")).thenReturn(dto);
         when(informeClinicoServiceMock.cargarSerieDicomVisor("UID-1", "RAD-1", "PAC-1")).thenReturn(bytes);
+        when(realizacionInformesServiceMock.consultarHistorialPruebas("PAC-1")).thenReturn(List.of(dto));
+        when(informeClinicoServiceMock.consultarHistorialPruebas("PAC-1", "MED-1")).thenReturn(List.of(dto));
 
         assertSame(dto, controller.crearBorradorInforme(dto));
         assertSame(dto, controller.consultarInforme("INF-10"));
         assertSame(dto, controller.firmarInforme("INF-10", "RAD-1", "HASH-1"));
         assertArrayEquals(bytes, controller.cargarEstudioEnVisorDicom("UID-1", "RAD-1", "PAC-1"));
+        assertEquals(1, controller.consultarHistorialPaciente("PAC-1").size());
+        assertEquals(1, controller.consultarHistorialPacientePorUsuario("PAC-1", "MED-1").size());
 
         verify(realizacionInformesServiceMock).crearInforme(dto);
         verify(realizacionInformesServiceMock).consultarInforme("INF-10");
         verify(realizacionInformesServiceMock).firmarInformeDigitalmente("INF-10", "RAD-1", "HASH-1");
         verify(informeClinicoServiceMock).cargarSerieDicomVisor("UID-1", "RAD-1", "PAC-1");
+        verify(realizacionInformesServiceMock).consultarHistorialPruebas("PAC-1");
+        verify(informeClinicoServiceMock).consultarHistorialPruebas("PAC-1", "MED-1");
     }
 
     @Test
