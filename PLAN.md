@@ -1,7 +1,7 @@
 # PLAN.md · Planificación del Proyecto con el Proceso Unificado de Desarrollo (PUD)
 
 > **Asignatura:** Ingeniería del Software II (Curso 2026/27) — UCLM  
-> **Equipo 3B1.01:** 7 Ingenieros Consultores  
+> **Equipo 3B2.02:** 7 Ingenieros Consultores  
 > **Directriz Metodológica:** 1 Requisito Funcional = 1 Caso de Uso = 1 Iteración  
 > **Fecha de Entrega Bloque 1:** 13 de Noviembre de 2026  
 > **Fecha de Entrega Bloque 2 (Final):** 15 de Diciembre de 2026  
@@ -107,5 +107,5 @@
 ### Cierre del Proyecto
 | Iteración | Alcance | Responsable | Versión Módulo | Coste Asignado |
 | :---: | :--- | :--- | :---: | :---: |
-| **Iteración N** | Integración global, pruebas E2E con Mockito, manual de usuario y despliegue | Todos (Coordina Jorge / Kevin) | v1.0.0 | 2.000,00 € |
+| **Iteración N** | Integración global, pruebas E2E con Mockito, manual de usuario y despliegue | Todos (Coordina Jorge) | v1.0.0 | 2.000,00 € |
 

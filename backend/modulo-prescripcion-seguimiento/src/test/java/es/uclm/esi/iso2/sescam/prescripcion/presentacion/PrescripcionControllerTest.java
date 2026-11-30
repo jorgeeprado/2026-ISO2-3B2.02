@@ -27,42 +27,50 @@ class PrescripcionControllerTest {
     }
 
     @Test
-    void constructorRechazaServicioNulo() {
+    void rechazaServicioNulo() {
         assertThrows(NullPointerException.class, () -> new PrescripcionController(null));
     }
 
     @Test
-    void delegaPrescripcionPuntualYPeriodica() {
-        SolicitudPruebaDTO puntual = new SolicitudPruebaDTO();
-        SolicitudPruebaDTO periodica = new SolicitudPruebaDTO();
-        when(service.prescribirPrueba(puntual)).thenReturn(puntual);
-        when(service.prescribirSeguimientoPeriodico(periodica, 6)).thenReturn(periodica);
+    void exponeLaConsultaPorIdentificador() {
+        SolicitudPruebaDTO solicitud = new SolicitudPruebaDTO();
+        when(service.consultarSolicitud("PRES-1")).thenReturn(solicitud);
 
-        assertSame(puntual, controller.prescribirPrueba(puntual));
-        assertSame(periodica, controller.prescribirSeguimientoPeriodico(periodica, 6));
-        verify(service).prescribirPrueba(puntual);
-        verify(service).prescribirSeguimientoPeriodico(periodica, 6);
+        assertSame(solicitud, controller.consultarSolicitud("PRES-1"));
+        verify(service).consultarSolicitud("PRES-1");
     }
 
     @Test
-    void delegaConsultasYListado() {
+    void exponeLosListadosPorPacienteYMedico() {
         SolicitudPruebaDTO solicitud = new SolicitudPruebaDTO();
-        when(service.consultarSolicitud("PRES-1")).thenReturn(solicitud);
         when(service.listarSolicitudesPorPaciente("PAC-1")).thenReturn(List.of(solicitud));
         when(service.listarSolicitudesPorMedico("MED-1")).thenReturn(List.of(solicitud));
 
-        assertSame(solicitud, controller.consultarSolicitud("PRES-1"));
         assertEquals(List.of(solicitud), controller.listarSolicitudesPorPaciente("PAC-1"));
         assertEquals(List.of(solicitud), controller.listarSolicitudesPorMedico("MED-1"));
+        verify(service).listarSolicitudesPorPaciente("PAC-1");
+        verify(service).listarSolicitudesPorMedico("MED-1");
+    }
+
+    @Test
+    void exponeLasOperacionesDePrescripcionSinAlterarElContrato() {
+        SolicitudPruebaDTO solicitud = new SolicitudPruebaDTO();
+        when(service.prescribirPrueba(solicitud)).thenReturn(solicitud);
+        when(service.prescribirSeguimientoPeriodico(solicitud, 6)).thenReturn(solicitud);
+
+        assertSame(solicitud, controller.prescribirPrueba(solicitud));
+        assertSame(solicitud, controller.prescribirSeguimientoPeriodico(solicitud, 6));
+        verify(service).prescribirPrueba(solicitud);
+        verify(service).prescribirSeguimientoPeriodico(solicitud, 6);
     }
 
     @Test
     void delegaAutogeneracionDelSiguienteCiclo() {
         SolicitudPruebaDTO siguiente = new SolicitudPruebaDTO();
-        when(service.autogenerarSiguienteCicloSeguimiento("SEGUIMIENTO-1")).thenReturn(siguiente);
+        when(service.autogenerarSiguienteCicloSeguimiento("PRES-1")).thenReturn(siguiente);
 
         assertSame(siguiente,
-                controller.autogenerarSiguienteCicloSeguimiento("SEGUIMIENTO-1"));
-        verify(service).autogenerarSiguienteCicloSeguimiento("SEGUIMIENTO-1");
+                controller.autogenerarSiguienteCicloSeguimiento("PRES-1"));
+        verify(service).autogenerarSiguienteCicloSeguimiento("PRES-1");
     }
 }

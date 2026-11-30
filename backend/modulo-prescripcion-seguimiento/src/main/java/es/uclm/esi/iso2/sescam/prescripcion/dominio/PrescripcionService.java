@@ -35,10 +35,10 @@ public class PrescripcionService implements IPrescripcionService {
 
     @Override
     public SolicitudPruebaDTO prescribirSeguimientoPeriodico(SolicitudPruebaDTO solicitud, int mesesPeriodicidad) {
+        validarSolicitud(solicitud);
         if (mesesPeriodicidad <= 0) {
             throw new IllegalArgumentException("La periodicidad debe ser un numero de meses positivo");
         }
-        validarSolicitud(solicitud);
         validarPaciente(solicitud.getPacienteId());
         return guardarNuevaPrescripcion(solicitud, true, mesesPeriodicidad);
     }
@@ -54,13 +54,14 @@ public class PrescripcionService implements IPrescripcionService {
     @Override
     public List<SolicitudPruebaDTO> listarSolicitudesPorPaciente(String pacienteId) {
         validarTextoObligatorio(pacienteId, "El identificador del paciente es obligatorio");
+        validarPaciente(pacienteId);
         return repositorio.listarPorPaciente(pacienteId).stream()
                 .filter(this::estaActiva)
                 .sorted(Comparator.comparing(Prescripcion::getPrioridad, Comparator.nullsLast(Enum::compareTo))
                         .thenComparing(Prescripcion::getFechaSolicitud, Comparator.nullsLast(Comparator.naturalOrder()))
                         .thenComparing(Prescripcion::getId))
                 .map(Prescripcion::aDTO)
-                .collect(Collectors.toList());
+                .collect(Collectors.toUnmodifiableList());
     }
 
     @Override
@@ -68,9 +69,10 @@ public class PrescripcionService implements IPrescripcionService {
         validarTextoObligatorio(medicoId, "El identificador del medico es obligatorio");
         return repositorio.listarPorMedico(medicoId).stream()
                 .sorted(Comparator.comparing(Prescripcion::getFechaSolicitud,
-                        Comparator.nullsLast(Comparator.reverseOrder())))
+                        Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(Prescripcion::getId))
                 .map(Prescripcion::aDTO)
-                .collect(Collectors.toList());
+                .collect(Collectors.toUnmodifiableList());
     }
 
     @Override
@@ -87,12 +89,33 @@ public class PrescripcionService implements IPrescripcionService {
         if (original.getPeriodicidadMeses() == null || original.getPeriodicidadMeses() <= 0) {
             throw new SeguimientoNoValidoException("La solicitud original no tiene una periodicidad valida");
         }
+        LocalDateTime fechaSiguiente = (original.getFechaSolicitud() == null
+                ? LocalDateTime.now()
+                : original.getFechaSolicitud()).plusMonths(original.getPeriodicidadMeses());
+        if (existeCicloPosterior(original, fechaSiguiente)) {
+            throw new SeguimientoNoValidoException("Ya existe el siguiente ciclo de esta solicitud");
+        }
         SolicitudPruebaDTO siguiente = original.aDTO();
         siguiente.setId(null);
-        siguiente.setFechaSolicitud(original.getFechaSolicitud() == null
-                ? LocalDateTime.now().plusMonths(original.getPeriodicidadMeses())
-                : original.getFechaSolicitud().plusMonths(original.getPeriodicidadMeses()));
+        siguiente.setFechaSolicitud(fechaSiguiente);
         return prescribirSeguimientoPeriodico(siguiente, original.getPeriodicidadMeses());
+    }
+
+    private boolean existeCicloPosterior(Prescripcion original, LocalDateTime fechaSiguiente) {
+        return repositorio.listarPorPaciente(original.getPacienteId()).stream()
+                .filter(prescripcion -> !Objects.equals(original.getId(), prescripcion.getId()))
+                .anyMatch(prescripcion -> prescripcion.isSeguimientoPeriodico()
+                        && Objects.equals(original.getPeriodicidadMeses(), prescripcion.getPeriodicidadMeses())
+                        && (original.getFechaSolicitud() == null
+                        ? prescripcion.getFechaSolicitud() != null
+                        : Objects.equals(fechaSiguiente, prescripcion.getFechaSolicitud()))
+                        && Objects.equals(original.getMedicoPrescriptorId(),
+                        prescripcion.getMedicoPrescriptorId())
+                        && Objects.equals(original.getTipoPruebaId(), prescripcion.getTipoPruebaId())
+                        && Objects.equals(original.getPrioridad(), prescripcion.getPrioridad())
+                        && Objects.equals(original.getIndicacionClinica(), prescripcion.getIndicacionClinica())
+                        && Objects.equals(original.getJustificacionDiagnostica(),
+                        prescripcion.getJustificacionDiagnostica()));
     }
 
     private SolicitudPruebaDTO guardarNuevaPrescripcion(SolicitudPruebaDTO solicitud,
@@ -136,6 +159,9 @@ public class PrescripcionService implements IPrescripcionService {
         PacienteDTO paciente = usuariosService.obtenerPaciente(pacienteId);
         if (paciente == null) {
             throw new PacienteNoEncontradoException(pacienteId);
+        }
+        if (!paciente.isActivo()) {
+            throw new IllegalStateException("No se puede prescribir a un paciente inactivo: " + pacienteId);
         }
     }
 

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,14 +22,36 @@ class PrescripcionRepositoryInMemoryTest {
     }
 
     @Test
-    void guardarBuscaListaYLimpiarSolicitudes() {
-        Prescripcion prescripcion = prescripcion("PRES-1", "PAC-1", "MED-1");
+    void guardaYConsultaPorIdPacienteYMedico() {
+        Prescripcion prescripcion = prescripcion("PRES-1", "PAC-1", "MED-1",
+                EstadoSolicitud.PENDIENTE_CITACION);
 
         assertSame(prescripcion, repository.guardar(prescripcion));
-        assertEquals(Optional.of(prescripcion), repository.buscarPorId("PRES-1"));
-        assertEquals("PRES-1", repository.listarPorPaciente("PAC-1").get(0).getId());
-        assertEquals("PRES-1", repository.listarPorMedico("MED-1").get(0).getId());
-        assertEquals(1, repository.listarTodos().size());
+        assertEquals(prescripcion, repository.buscarPorId("PRES-1").orElseThrow());
+        assertEquals(List.of(prescripcion), repository.listarPorPaciente("PAC-1"));
+        assertEquals(List.of(prescripcion), repository.listarPorMedico("MED-1"));
+        assertEquals(List.of(prescripcion), repository.listarTodos());
+    }
+
+    @Test
+    void devuelveVaciosParaIDsDesconocidosYRechazaGuardadoInvalido() {
+        assertThrows(IllegalArgumentException.class, () -> repository.guardar(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> repository.guardar(prescripcion(" ", "PAC-1", "MED-1",
+                        EstadoSolicitud.PENDIENTE_CITACION)));
+        assertTrue(repository.buscarPorId(null).isEmpty());
+        assertTrue(repository.buscarPorId("DESCONOCIDO").isEmpty());
+        assertTrue(repository.listarPorPaciente(null).isEmpty());
+        assertTrue(repository.listarPorMedico(null).isEmpty());
+        assertTrue(repository.listarPorPaciente("PAC-SIN-DATOS").isEmpty());
+        assertTrue(repository.listarPorMedico("MED-SIN-DATOS").isEmpty());
+        assertTrue(repository.listarTodos().isEmpty());
+    }
+
+    @Test
+    void limpiarEliminaTodasLasSolicitudes() {
+        repository.guardar(prescripcion("PRES-1", "PAC-1", "MED-1",
+                EstadoSolicitud.COMPLETADA));
 
         repository.limpiar();
 
@@ -37,21 +59,11 @@ class PrescripcionRepositoryInMemoryTest {
         assertTrue(repository.buscarPorId("PRES-1").isEmpty());
     }
 
-    @Test
-    void rechazaDatosInvalidosYGestionaIdentificadoresNulos() {
-        assertThrows(IllegalArgumentException.class, () -> repository.guardar(null));
-        assertThrows(IllegalArgumentException.class,
-                () -> repository.guardar(prescripcion(" ", "PAC-1", "MED-1")));
-        assertTrue(repository.buscarPorId(null).isEmpty());
-        assertTrue(repository.buscarPorId("DESCONOCIDO").isEmpty());
-        assertTrue(repository.listarPorPaciente(null).isEmpty());
-        assertTrue(repository.listarPorMedico(null).isEmpty());
-    }
-
-    private Prescripcion prescripcion(String id, String pacienteId, String medicoId) {
+    private Prescripcion prescripcion(String id, String pacienteId, String medicoId,
+                                      EstadoSolicitud estado) {
         SolicitudPruebaDTO dto = new SolicitudPruebaDTO(id, pacienteId, medicoId, "TAC",
                 Prioridad.ORDINARIO, "Control", "Seguimiento",
-                LocalDateTime.of(2026, 1, 1, 9, 0), EstadoSolicitud.COMPLETADA, true, 6);
+                LocalDateTime.of(2026, 1, 1, 9, 0), estado, true, 6);
         return Prescripcion.desdeDTO(dto);
     }
 }

@@ -1,7 +1,7 @@
 # DECISIONS.md · Registro de Decisiones de Arquitectura y Diseño (ADR)
 
 > **Asignatura:** Ingeniería del Software II (Curso 2026/27) — UCLM  
-> **Equipo 3B1.01:** Jorge Prado, Javier Gómez-Lobo, Carlos de la Dueña, Pablo Sánchez, Marcos Díaz-Pavón, Inés Ballesteros, Pedro de la Fuente  
+> **Equipo 3B2.02:** Jorge Prado, Javier Gómez-Lobo, Carlos de la Dueña, Pablo Sánchez, Marcos Díaz-Pavón, Inés Ballesteros, Pedro de la Fuente  
 > **Enfoque Metodológico:** Spec-Driven Development (SDD) & Architecture-Centric Unified Process  
 
 ---
@@ -251,3 +251,37 @@
   - Se eliminó el fichero huérfano sin uso `EstadoDetalleSolicitudDTO.java` (0 bytes).
 - **Motivo / Justificación:** Cumplimiento normativo estricto de `RNF-11` (Cliente-Servidor) y `RNF-09` (Desacoplamiento e inversión de dependencias), facilitando despliegues independientes y clientes multicanal (Web, Escritorio, Móvil).
 - **Consecuencias:** Las rutas relativas de los submódulos de negocio cambian a `backend/<submodulo>`. Los paquetes Java internos `es.uclm.esi.iso2.sescam.*` se mantienen intactos, sin ninguna regresión en la lógica de negocio ni en los tests unitarios.
+
+### D-033 · Alerta prioritaria por hallazgo radiológico crítico (CU-24 / RN-06)
+- **Fecha:** 27/11/2026 · **Iteración:** 18 · **Responsable:** Marcos Díaz-Pavón Romero
+- **Contexto:** RN-06 exige que, si el radiólogo marca un hallazgo crítico inesperado, el sistema avise de forma síncrona, prioritaria y multicanal al facultativo prescriptor. El contrato `INotificacionesCalidadService.emitirAlertaHallazgoCritico(medicoPrescriptorId, informeId, detalleAlerta)` ya existía en `modulo-common-interfaces`.
+- **Decisión:**
+  - `NotificacionesCalidadService.emitirAlertaHallazgoCritico` reutiliza el mismo flujo de despacho de CU-02.1 (D-009): persiste la alerta como `PENDIENTE`, la envía por **todos** los canales `ICanalNotificacion` en la misma llamada (síncrona) y registra `ENVIADA`, `PARCIAL` o `FALLIDA`. Tipo `ALERTA_HALLAZGO_CRITICO`, destinatario el prescriptor y `referenciaEntidadId` el informe.
+  - Los tres parámetros son obligatorios; si falta alguno → `IllegalArgumentException`, sin persistir ni despachar. Un detalle de más de 2000 caracteres se recorta con `…` en lugar de rechazarse, para no perder el aviso (la columna `mensaje` admite 4000 y el texto completo está en el informe).
+  - Si algún canal falla se propaga `NotificacionDispatchException`; sin canales configurados, `IllegalStateException`. No se silencia ningún fallo: en una alerta clínica el emisor debe saber que el aviso no llegó completo.
+  - REST: `POST /api/notificaciones/alertas-hallazgo-critico` (201). Errores: 400 datos inválidos, 502 fallo de canal (con `notificacionId` y `estadoEnvio`), 503 sin canales.
+  - No se deduplican alertas: cada invocación es un aviso nuevo y trazable.
+- **Relación `<<extend>>` con CU-09:** CU-24 se dispara desde CU-09 (módulo 3, Jorge Prado). Por RNF-09 el módulo 3 no depende de este módulo, sino del contrato común: al firmar o guardar un informe con `informe.isHallazgoCritico() == true`, `RealizacionInformesService` debe invocar `INotificacionesCalidadService.emitirAlertaHallazgoCritico(informe.getMedicoPrescriptorId(), informe.getId(), informe.getHallazgos())`, inyectado por constructor.
+- **Motivo / Justificación:** Reutilizar el despacho multicanal ya probado de CU-02 mantiene un único punto de trazabilidad de entregas y cumple DIP.
+- **Consecuencias:** El punto de extensión en CU-09 queda pendiente de la implementación de CU-09 (iteración 15), que en `develop` todavía no existe. No hay canales con prioridad distinta: "prioritaria" se materializa en el tipo, el envío inmediato y el uso de todos los canales.
+
+### D-034 · Implementación de informes clínicos, visor DICOM y firma digital con trazabilidad (CU-09)
+- **Fecha:** 30/11/2026 · **Iteración:** 15 · **Responsable:** Jorge Prado Novillo
+- **Contexto:** CU-09 requiere redactar borradores, consultarlos, visualizar series DICOM en el visor clínico y firmar digitalmente informes radiológicos cumpliendo `RN-06` (D-033), `RN-07` (auditoría síncrona), `RNF-03` (puertos PACS/HCE) y `RNF-10` (JaCoCo ≥ 80%).
+- **Decisión:**
+  - Se introducen `IInformeRadiologicoRepository` / `InformeRadiologicoRepositoryInMemory` (copia defensiva en memoria thread-safe), `InformeClinicoServiceImpl`, `InformeNoEncontradoException` e `InformesDicomController` en `backend/modulo-realizacion-informes-dicom`.
+  - `RealizacionInformesService` mantiene los constructores previos (1 y 2 argumentos) por compatibilidad hacia atrás y añade un constructor con `InformeClinicoServiceImpl`, delegando `crearInforme`, `consultarInforme` y `firmarInformeDigitalmente`.
+  - Todo borrador creado en `crearInforme` valida el `StudyInstanceUID` contra `IPacsClient`, entra en estado `BORRADOR` o `PENDIENTE_FIRMA` (nunca `FIRMADO` directamente) y registra auditoría síncrona (`CREACION` / `LECTURA` / `FIRMA` / `SERIE_IMAGENES`) en `IAuditoriaService`.
+  - Al firmar digitalmente (`firmarInformeDigitalmente`) se publica el informe en `IHceClient`, se notifica disponibilidad al paciente (`INotificacionesCalidadService.notificarInformeDisponible`) y, si `informe.isHallazgoCritico()`, se invoca síncronamente `INotificacionesCalidadService.emitirAlertaHallazgoCritico` (D-033).
+  - Se activa `jacoco-maven-plugin:0.8.12` (umbral ≥ 80%) en `backend/modulo-realizacion-informes-dicom/pom.xml`.
+- **Consecuencias:** Queda desacoplado e integrado el flujo de CU-09/CU-24/CU-19 por interfaces; únicamente resta `CU-03` (`consultarHistorialPruebas`) en el Módulo 3 para la Iteración 16.
+
+### D-035 · Consulta longitudinal de historial de pruebas e informes validados (CU-03 / RN-05 / RN-07)
+- **Fecha:** 30/11/2026 · **Iteración:** 16 · **Responsable:** Jorge Prado Novillo
+- **Contexto:** CU-03 permite a `PACIENTE` y `MEDICO` (por herencia funcional `RN-05`) consultar el historial longitudinal de pruebas realizadas e informes radiológicos sin exponer borradores sin validar ni omitir la auditoría de lectura (`RN-07`).
+- **Decisión:**
+  - `InformeClinicoServiceImpl.consultarHistorialPruebas` consulta `IInformeRadiologicoRepository.buscarPorPacienteId`, filtra exclusivamente informes en estado `FIRMADO` o `ENMENDADO` y los devuelve ordenados cronológicamente de más reciente a más antiguo (`fechaFirma` o `fechaCreacion` con desempate por `id`).
+  - Se registra de forma síncrona el acceso `LECTURA` sobre `HISTORIA_CLINICA:<pacienteId>` en `IAuditoriaService`.
+  - Cuando se inyecta `IUsuariosSeguridadService`, se verifica el permiso RBAC `CONSULTAR_HISTORIAL` (`RN-05`), lanzando `SecurityException` ante accesos no autorizados.
+  - `RealizacionInformesService.consultarHistorialPruebas` e `InformesDicomController` completan la delegación del contrato común.
+- **Consecuencias:** Queda completado al 100% el Módulo 3 (`modulo-realizacion-informes-dicom`: CU-22, CU-10, CU-09 y CU-03) y cerrado el alcance funcional de la versión `v0.4.0`.
