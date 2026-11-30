@@ -23,11 +23,15 @@ class RealizacionInformesServiceTest {
     @Mock
     private RealizacionPruebasServiceImpl realizacionPruebasServiceMock;
 
+    @Mock
+    private InformeClinicoServiceImpl informeClinicoServiceMock;
+
     private RealizacionInformesService service;
 
     @BeforeEach
     void setUp() {
-        service = new RealizacionInformesService(consentimientoServiceMock, realizacionPruebasServiceMock);
+        service = new RealizacionInformesService(
+                consentimientoServiceMock, realizacionPruebasServiceMock, informeClinicoServiceMock);
     }
 
     @Test
@@ -66,18 +70,43 @@ class RealizacionInformesServiceTest {
     }
 
     @Test
-    @DisplayName("Debe lanzar excepción si realizacionPruebasService no fue inyectado")
-    void testRegistrarSinServicioInyectado() {
-        RealizacionInformesService s2 = new RealizacionInformesService(consentimientoServiceMock);
-        assertThrows(UnsupportedOperationException.class, () -> s2.registrarRealizacionPrueba(new RegistroRealizacionDTO()));
+    @DisplayName("Debe delegar creacion, consulta y firma digital en InformeClinicoServiceImpl (CU-09)")
+    void testInformesClinicosDelegaCU09() {
+        InformeRadiologicoDTO dto = new InformeRadiologicoDTO();
+        when(informeClinicoServiceMock.crearInforme(dto)).thenReturn(dto);
+        when(informeClinicoServiceMock.consultarInforme("INF-1")).thenReturn(dto);
+        when(informeClinicoServiceMock.firmarInformeDigitalmente("INF-1", "MED-1", "H1")).thenReturn(dto);
+
+        assertSame(dto, service.crearInforme(dto));
+        assertSame(dto, service.consultarInforme("INF-1"));
+        assertSame(dto, service.firmarInformeDigitalmente("INF-1", "MED-1", "H1"));
+
+        verify(informeClinicoServiceMock).crearInforme(dto);
+        verify(informeClinicoServiceMock).consultarInforme("INF-1");
+        verify(informeClinicoServiceMock).firmarInformeDigitalmente("INF-1", "MED-1", "H1");
     }
 
     @Test
-    @DisplayName("Debe lanzar UnsupportedOperationException para casos de uso de iteraciones posteriores (CU-09, CU-03)")
-    void testMetodosFuturosNoSoportadosAun() {
+    @DisplayName("Debe lanzar excepcion si los servicios delegados no fueron inyectados")
+    void testServiciosNoInyectados() {
+        RealizacionInformesService soloConsentimiento = new RealizacionInformesService(consentimientoServiceMock);
+        assertThrows(UnsupportedOperationException.class,
+                () -> soloConsentimiento.registrarRealizacionPrueba(new RegistroRealizacionDTO()));
+        assertThrows(UnsupportedOperationException.class,
+                () -> soloConsentimiento.crearInforme(new InformeRadiologicoDTO()));
+        assertThrows(UnsupportedOperationException.class,
+                () -> soloConsentimiento.consultarInforme("INF-1"));
+        assertThrows(UnsupportedOperationException.class,
+                () -> soloConsentimiento.firmarInformeDigitalmente("INF-1", "MED-1", "H1"));
+
+        RealizacionInformesService sinInformes = new RealizacionInformesService(
+                consentimientoServiceMock, realizacionPruebasServiceMock);
+        assertThrows(UnsupportedOperationException.class, () -> sinInformes.consultarInforme("INF-1"));
+    }
+
+    @Test
+    @DisplayName("Debe lanzar UnsupportedOperationException para CU-03 pendiente de Iteracion 16")
+    void testMetodoCU03Pendiente() {
         assertThrows(UnsupportedOperationException.class, () -> service.consultarHistorialPruebas("P1"));
-        assertThrows(UnsupportedOperationException.class, () -> service.crearInforme(new InformeRadiologicoDTO()));
-        assertThrows(UnsupportedOperationException.class, () -> service.consultarInforme("INF-1"));
-        assertThrows(UnsupportedOperationException.class, () -> service.firmarInformeDigitalmente("INF-1", "MED-1", "H1"));
     }
 }
