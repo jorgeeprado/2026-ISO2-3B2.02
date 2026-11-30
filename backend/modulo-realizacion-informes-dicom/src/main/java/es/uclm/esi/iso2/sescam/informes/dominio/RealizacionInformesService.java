@@ -12,21 +12,30 @@ import java.util.Objects;
  * Evoluciona de forma incremental según el Proceso Unificado de Desarrollo (PUD):
  * - Iteración 11 (v0.4.0): CU-22 (Consentimiento informado y checklist de seguridad).
  * - Iteración 12 (v0.4.0): CU-10 (Realización de prueba, incidencias e integración PACS).
- * - Iteraciones posteriores: CU-09 (Informes/DICOM), CU-03 (Historial longitudinal).
+ * - Iteración 15 (v0.4.0): CU-09 (Informes clínicos, visor DICOM, auditoría y alerta CU-24).
+ * - Iteración 16 (v0.4.0): CU-03 (Historial longitudinal).
  */
 public class RealizacionInformesService implements IRealizacionInformesService {
 
     private final ConsentimientoService consentimientoService;
     private final RealizacionPruebasServiceImpl realizacionPruebasService;
+    private final InformeClinicoServiceImpl informeClinicoService;
 
     public RealizacionInformesService(ConsentimientoService consentimientoService) {
-        this(consentimientoService, null);
+        this(consentimientoService, null, null);
     }
 
     public RealizacionInformesService(ConsentimientoService consentimientoService,
                                       RealizacionPruebasServiceImpl realizacionPruebasService) {
+        this(consentimientoService, realizacionPruebasService, null);
+    }
+
+    public RealizacionInformesService(ConsentimientoService consentimientoService,
+                                      RealizacionPruebasServiceImpl realizacionPruebasService,
+                                      InformeClinicoServiceImpl informeClinicoService) {
         this.consentimientoService = Objects.requireNonNull(consentimientoService, "El servicio de consentimiento no puede ser nulo");
         this.realizacionPruebasService = realizacionPruebasService;
+        this.informeClinicoService = informeClinicoService;
     }
 
     @Override
@@ -54,16 +63,23 @@ public class RealizacionInformesService implements IRealizacionInformesService {
 
     @Override
     public InformeRadiologicoDTO crearInforme(InformeRadiologicoDTO informe) {
-        throw new UnsupportedOperationException("El caso de uso CU-09 está planificado para su desarrollo en la Iteración 15.");
+        return exigirServicioInformes().crearInforme(informe);
     }
 
     @Override
     public InformeRadiologicoDTO consultarInforme(String informeId) {
-        throw new UnsupportedOperationException("El caso de uso CU-09 está planificado para su desarrollo en la Iteración 15.");
+        return exigirServicioInformes().consultarInforme(informeId);
     }
 
     @Override
     public InformeRadiologicoDTO firmarInformeDigitalmente(String informeId, String medicoRadiologoId, String firmaDigitalHash) {
-        throw new UnsupportedOperationException("El caso de uso CU-09 está planificado para su desarrollo en la Iteración 15.");
+        return exigirServicioInformes().firmarInformeDigitalmente(informeId, medicoRadiologoId, firmaDigitalHash);
+    }
+
+    private InformeClinicoServiceImpl exigirServicioInformes() {
+        if (informeClinicoService == null) {
+            throw new UnsupportedOperationException("El servicio de informes clínicos no ha sido inyectado");
+        }
+        return informeClinicoService;
     }
 }

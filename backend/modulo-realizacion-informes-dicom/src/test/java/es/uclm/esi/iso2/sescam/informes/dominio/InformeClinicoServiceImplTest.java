@@ -1,0 +1,268 @@
+package es.uclm.esi.iso2.sescam.informes.dominio;
+
+import es.uclm.esi.iso2.sescam.common.dto.InformeRadiologicoDTO;
+import es.uclm.esi.iso2.sescam.common.dto.NotificacionDTO;
+import es.uclm.esi.iso2.sescam.common.enums.EstadoInforme;
+import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
+import es.uclm.esi.iso2.sescam.common.interfaces.INotificacionesCalidadService;
+import es.uclm.esi.iso2.sescam.common.ports.IHceClient;
+import es.uclm.esi.iso2.sescam.common.ports.IPacsClient;
+import es.uclm.esi.iso2.sescam.informes.persistencia.InformeRadiologicoRepositoryInMemory;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+@DisplayName("Pruebas Unitarias :: InformeClinicoServiceImpl (CU-09 + D-033 + RN-07)")
+class InformeClinicoServiceImplTest {
+
+    private static final Clock FIXED_CLOCK = Clock.fixed(
+            Instant.parse("2026-11-30T12:00:00Z"), ZoneId.of("Europe/Madrid"));
+
+    @Mock
+    private IPacsClient pacsClientMock;
+
+    @Mock
+    private IAuditoriaService auditoriaServiceMock;
+
+    @Mock
+    private INotificacionesCalidadService notificacionesServiceMock;
+
+    @Mock
+    private IHceClient hceClientMock;
+
+    private InformeRadiologicoRepositoryInMemory repository;
+    private InformeClinicoServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        repository = new InformeRadiologicoRepositoryInMemory();
+        service = new InformeClinicoServiceImpl(
+                repository,
+                pacsClientMock,
+                auditoriaServiceMock,
+                notificacionesServiceMock,
+                hceClientMock,
+                FIXED_CLOCK
+        );
+    }
+
+    private InformeRadiologicoDTO borradorValido(boolean hallazgoCritico) {
+        InformeRadiologicoDTO dto = new InformeRadiologicoDTO();
+        dto.setCitaId("CITA-100");
+        dto.setPacienteId("PAC-10");
+        dto.setMedicoPrescriptorId("MED-PRES-1");
+        dto.setMedicoRadiologoId("RAD-22");
+        dto.setStudyInstanceUID("1.2.840.113619.2.55.3.604688119");
+        dto.setHallazgos("Lesion nodular en lobulo superior derecho");
+        dto.setConclusionDiagnostica("Requiere valoracion preferente");
+        dto.setHallazgoCritico(hallazgoCritico);
+        return dto;
+    }
+
+    @Test
+    @DisplayName("Debe crear borrador validando DICOM en PACS y registrando auditoria CREACION")
+    void testCrearInformeExitoso() {
+        when(pacsClientMock.validarEstudioDicom("1.2.840.113619.2.55.3.604688119")).thenReturn(true);
+
+        InformeRadiologicoDTO entrada = borradorValido(false);
+        entrada.setEstado(EstadoInforme.FIRMADO); // No debe entrar firmado
+        entrada.setFirmaDigitalHash("HASH-PREMATURO");
+
+        InformeRadiologicoDTO creado = service.crearInforme(entrada);
+
+        assertNotNull(creado.getId());
+        assertTrue(creado.getId().startsWith("INF-"));
+        assertEquals(EstadoInforme.BORRADOR, creado.getEstado());
+        assertEquals(LocalDateTime.now(FIXED_CLOCK), creado.getFechaCreacion());
+        assertNull(creado.getFechaFirma());
+        assertNull(creado.getFirmaDigitalHash());
+
+        verify(pacsClientMock).validarEstudioDicom("1.2.840.113619.2.55.3.604688119");
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "CREACION", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
+    }
+
+    @Test
+    @DisplayName("Debe respetar estado PENDIENTE_FIRMA en creacion y rechazar estudio DICOM invalido")
+    void testCrearPendienteYRechazarDicomInvalido() {
+        when(pacsClientMock.validarEstudioDicom("1.2.840.113619.2.55.3.604688119")).thenReturn(true);
+        InformeRadiologicoDTO pendiente = borradorValido(false);
+        pendiente.setId("INF-PEND-1");
+        pendiente.setEstado(EstadoInforme.PENDIENTE_FIRMA);
+
+        InformeRadiologicoDTO guardado = service.crearInforme(pendiente);
+        assertEquals("INF-PEND-1", guardado.getId());
+        assertEquals(EstadoInforme.PENDIENTE_FIRMA, guardado.getEstado());
+
+        when(pacsClientMock.validarEstudioDicom("UID-INEXISTENTE")).thenReturn(false);
+        InformeRadiologicoDTO invalido = borradorValido(false);
+        invalido.setStudyInstanceUID("UID-INEXISTENTE");
+        assertThrows(EstudioDicomNoValidoException.class, () -> service.crearInforme(invalido));
+    }
+
+    @Test
+    @DisplayName("Debe validar campos obligatorios al crear un informe")
+    void testCrearInformeValidaciones() {
+        assertThrows(IllegalArgumentException.class, () -> service.crearInforme(null));
+
+        InformeRadiologicoDTO sinPac = borradorValido(false);
+        sinPac.setPacienteId(" ");
+        assertThrows(IllegalArgumentException.class, () -> service.crearInforme(sinPac));
+
+        InformeRadiologicoDTO sinRad = borradorValido(false);
+        sinRad.setMedicoRadiologoId(null);
+        assertThrows(IllegalArgumentException.class, () -> service.crearInforme(sinRad));
+
+        InformeRadiologicoDTO sinUid = borradorValido(false);
+        sinUid.setStudyInstanceUID("");
+        assertThrows(IllegalArgumentException.class, () -> service.crearInforme(sinUid));
+    }
+
+    @Test
+    @DisplayName("Debe consultar informe y auditar lectura síncrona")
+    void testConsultarInformeYAuditoria() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(false));
+
+        InformeRadiologicoDTO consultado = service.consultarInforme(creado.getId());
+        assertEquals(creado.getId(), consultado.getId());
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "LECTURA", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
+
+        assertThrows(IllegalArgumentException.class, () -> service.consultarInforme(" "));
+        assertThrows(InformeNoEncontradoException.class, () -> service.consultarInforme("INF-NO-EXISTE"));
+    }
+
+    @Test
+    @DisplayName("Debe firmar informe normal, publicar en HCE y notificar disponibilidad sin alerta critica")
+    void testFirmarInformeNormal() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        when(hceClientMock.publicarInformeEnHce(any())).thenReturn(true);
+
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(false));
+        InformeRadiologicoDTO firmado = service.firmarInformeDigitalmente(creado.getId(), "RAD-99", "SHA256-OK");
+
+        assertEquals(EstadoInforme.FIRMADO, firmado.getEstado());
+        assertEquals("RAD-99", firmado.getMedicoRadiologoId());
+        assertEquals("SHA256-OK", firmado.getFirmaDigitalHash());
+        assertEquals(LocalDateTime.now(FIXED_CLOCK), firmado.getFechaFirma());
+
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-99", "PAC-10", "FIRMA", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
+        verify(hceClientMock).publicarInformeEnHce(any(InformeRadiologicoDTO.class));
+        verify(notificacionesServiceMock).notificarInformeDisponible("PAC-10", creado.getId());
+        verify(notificacionesServiceMock, never()).emitirAlertaHallazgoCritico(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("D-033 / RN-06: Debe disparar alerta prioritaria en CU-24 al firmar informe con hallazgo critico")
+    void testFirmarInformeHallazgoCriticoDisparaCU24() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        when(notificacionesServiceMock.emitirAlertaHallazgoCritico(anyString(), anyString(), anyString()))
+                .thenReturn(new NotificacionDTO());
+
+        InformeRadiologicoDTO critico = borradorValido(true);
+        InformeRadiologicoDTO creado = service.crearInforme(critico);
+
+        InformeRadiologicoDTO firmado = service.firmarInformeDigitalmente(creado.getId(), "RAD-22", "SHA256-CRIT");
+
+        assertEquals(EstadoInforme.FIRMADO, firmado.getEstado());
+        verify(notificacionesServiceMock).emitirAlertaHallazgoCritico(
+                "MED-PRES-1",
+                creado.getId(),
+                "Lesion nodular en lobulo superior derecho"
+        );
+    }
+
+    @Test
+    @DisplayName("Debe validar precondiciones al firmar digitalmente un informe")
+    void testFirmarValidacionesYErrores() {
+        assertThrows(IllegalArgumentException.class, () -> service.firmarInformeDigitalmente("", "RAD-1", "H1"));
+        assertThrows(IllegalArgumentException.class, () -> service.firmarInformeDigitalmente("INF-1", " ", "H1"));
+        assertThrows(IllegalArgumentException.class, () -> service.firmarInformeDigitalmente("INF-1", "RAD-1", null));
+        assertThrows(InformeNoEncontradoException.class, () -> service.firmarInformeDigitalmente("INF-X", "RAD-1", "H1"));
+
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+
+        // Sin contenido diagnostico
+        InformeRadiologicoDTO vacio = borradorValido(false);
+        vacio.setHallazgos(" ");
+        vacio.setConclusionDiagnostica(null);
+        InformeRadiologicoDTO creadoVacio = service.crearInforme(vacio);
+        assertThrows(IllegalStateException.class,
+                () -> service.firmarInformeDigitalmente(creadoVacio.getId(), "RAD-22", "H1"));
+
+        // Critico sin medico prescriptor
+        InformeRadiologicoDTO sinPres = borradorValido(true);
+        sinPres.setMedicoPrescriptorId(" ");
+        InformeRadiologicoDTO creadoSinPres = service.crearInforme(sinPres);
+        assertThrows(IllegalArgumentException.class,
+                () -> service.firmarInformeDigitalmente(creadoSinPres.getId(), "RAD-22", "H1"));
+
+        // Ya firmado + fallback conclusionDiagnostica
+        InformeRadiologicoDTO soloConclusion = borradorValido(true);
+        soloConclusion.setHallazgos(" ");
+        soloConclusion.setConclusionDiagnostica("Neumotorax a tension");
+        InformeRadiologicoDTO creadoConcl = service.crearInforme(soloConclusion);
+        service.firmarInformeDigitalmente(creadoConcl.getId(), "RAD-22", "H-OK");
+
+        verify(notificacionesServiceMock).emitirAlertaHallazgoCritico(
+                "MED-PRES-1", creadoConcl.getId(), "Neumotorax a tension");
+        assertThrows(IllegalStateException.class,
+                () -> service.firmarInformeDigitalmente(creadoConcl.getId(), "RAD-22", "H-2"));
+    }
+
+    @Test
+    @DisplayName("Visor DICOM: debe recuperar serie del PACS y auditar acceso; rechazar estudios invalidos o vacios")
+    void testCargarSerieDicomVisor() {
+        byte[] dicomBytes = new byte[]{1, 2, 3, 4};
+        when(pacsClientMock.validarEstudioDicom("1.2.840.OK")).thenReturn(true);
+        when(pacsClientMock.recuperarSerieDicom("1.2.840.OK")).thenReturn(dicomBytes);
+
+        byte[] result = service.cargarSerieDicomVisor("1.2.840.OK", "RAD-22", "PAC-10");
+        assertArrayEquals(dicomBytes, result);
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "LECTURA", "SERIE_IMAGENES:1.2.840.OK", "MODULO-3-INFORMES");
+
+        assertThrows(IllegalArgumentException.class, () -> service.cargarSerieDicomVisor(" ", "RAD-22", "PAC-10"));
+        assertThrows(IllegalArgumentException.class, () -> service.cargarSerieDicomVisor("1.2.840.OK", "", "PAC-10"));
+
+        when(pacsClientMock.validarEstudioDicom("1.2.840.BAD")).thenReturn(false);
+        assertThrows(EstudioDicomNoValidoException.class,
+                () -> service.cargarSerieDicomVisor("1.2.840.BAD", "RAD-22", "PAC-10"));
+
+        when(pacsClientMock.validarEstudioDicom("1.2.840.EMPTY")).thenReturn(true);
+        when(pacsClientMock.recuperarSerieDicom("1.2.840.EMPTY")).thenReturn(new byte[0]);
+        assertThrows(EstudioDicomNoValidoException.class,
+                () -> service.cargarSerieDicomVisor("1.2.840.EMPTY", "RAD-22", "PAC-10"));
+    }
+
+    @Test
+    @DisplayName("Debe funcionar en modo standalone sin puertos opcionales (auditoria/notificaciones/HCE)")
+    void testModoStandaloneSinPuertosOpcionales() {
+        InformeClinicoServiceImpl standalone = new InformeClinicoServiceImpl(repository, pacsClientMock);
+        when(pacsClientMock.validarEstudioDicom("UID-1")).thenReturn(true);
+        when(pacsClientMock.recuperarSerieDicom("UID-1")).thenReturn(new byte[]{9});
+
+        InformeRadiologicoDTO dto = borradorValido(false);
+        dto.setStudyInstanceUID("UID-1");
+        InformeRadiologicoDTO creado = standalone.crearInforme(dto);
+        assertNotNull(standalone.consultarInforme(creado.getId()));
+        assertEquals(EstadoInforme.FIRMADO,
+                standalone.firmarInformeDigitalmente(creado.getId(), "RAD-1", "H-1").getEstado());
+        assertEquals(1, standalone.cargarSerieDicomVisor("UID-1", "RAD-1", "PAC-10").length);
+    }
+}
