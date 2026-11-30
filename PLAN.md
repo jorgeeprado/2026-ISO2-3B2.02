@@ -107,5 +107,5 @@
 ### Cierre del Proyecto
 | Iteración | Alcance | Responsable | Versión Módulo | Coste Asignado |
 | :---: | :--- | :--- | :---: | :---: |
-| **Iteración N** | Integración global, pruebas E2E con Mockito, manual de usuario y despliegue | Todos (Coordina Jorge / Kevin) | v1.0.0 | 2.000,00 € |
+| **Iteración N** | Integración global, pruebas E2E con Mockito, manual de usuario y despliegue | Todos (Coordina Jorge) | v1.0.0 | 2.000,00 € |
 
