@@ -57,10 +57,20 @@ class PrescripcionControllerTest {
         SolicitudPruebaDTO solicitud = new SolicitudPruebaDTO();
         when(service.prescribirPrueba(solicitud)).thenReturn(solicitud);
         when(service.prescribirSeguimientoPeriodico(solicitud, 6)).thenReturn(solicitud);
-        when(service.autogenerarSiguienteCicloSeguimiento("PRES-1")).thenReturn(solicitud);
 
         assertSame(solicitud, controller.prescribirPrueba(solicitud));
         assertSame(solicitud, controller.prescribirSeguimientoPeriodico(solicitud, 6));
-        assertSame(solicitud, controller.autogenerarSiguienteCicloSeguimiento("PRES-1"));
+        verify(service).prescribirPrueba(solicitud);
+        verify(service).prescribirSeguimientoPeriodico(solicitud, 6);
+    }
+
+    @Test
+    void delegaAutogeneracionDelSiguienteCiclo() {
+        SolicitudPruebaDTO siguiente = new SolicitudPruebaDTO();
+        when(service.autogenerarSiguienteCicloSeguimiento("PRES-1")).thenReturn(siguiente);
+
+        assertSame(siguiente,
+                controller.autogenerarSiguienteCicloSeguimiento("PRES-1"));
+        verify(service).autogenerarSiguienteCicloSeguimiento("PRES-1");
     }
 }

@@ -89,10 +89,33 @@ public class PrescripcionService implements IPrescripcionService {
         if (original.getPeriodicidadMeses() == null || original.getPeriodicidadMeses() <= 0) {
             throw new SeguimientoNoValidoException("La solicitud original no tiene una periodicidad valida");
         }
+        LocalDateTime fechaSiguiente = (original.getFechaSolicitud() == null
+                ? LocalDateTime.now()
+                : original.getFechaSolicitud()).plusMonths(original.getPeriodicidadMeses());
+        if (existeCicloPosterior(original, fechaSiguiente)) {
+            throw new SeguimientoNoValidoException("Ya existe el siguiente ciclo de esta solicitud");
+        }
         SolicitudPruebaDTO siguiente = original.aDTO();
         siguiente.setId(null);
-        siguiente.setFechaSolicitud(null);
+        siguiente.setFechaSolicitud(fechaSiguiente);
         return prescribirSeguimientoPeriodico(siguiente, original.getPeriodicidadMeses());
+    }
+
+    private boolean existeCicloPosterior(Prescripcion original, LocalDateTime fechaSiguiente) {
+        return repositorio.listarPorPaciente(original.getPacienteId()).stream()
+                .filter(prescripcion -> !Objects.equals(original.getId(), prescripcion.getId()))
+                .anyMatch(prescripcion -> prescripcion.isSeguimientoPeriodico()
+                        && Objects.equals(original.getPeriodicidadMeses(), prescripcion.getPeriodicidadMeses())
+                        && (original.getFechaSolicitud() == null
+                        ? prescripcion.getFechaSolicitud() != null
+                        : Objects.equals(fechaSiguiente, prescripcion.getFechaSolicitud()))
+                        && Objects.equals(original.getMedicoPrescriptorId(),
+                        prescripcion.getMedicoPrescriptorId())
+                        && Objects.equals(original.getTipoPruebaId(), prescripcion.getTipoPruebaId())
+                        && Objects.equals(original.getPrioridad(), prescripcion.getPrioridad())
+                        && Objects.equals(original.getIndicacionClinica(), prescripcion.getIndicacionClinica())
+                        && Objects.equals(original.getJustificacionDiagnostica(),
+                        prescripcion.getJustificacionDiagnostica()));
     }
 
     private SolicitudPruebaDTO guardarNuevaPrescripcion(SolicitudPruebaDTO solicitud,
@@ -136,6 +159,9 @@ public class PrescripcionService implements IPrescripcionService {
         PacienteDTO paciente = usuariosService.obtenerPaciente(pacienteId);
         if (paciente == null) {
             throw new PacienteNoEncontradoException(pacienteId);
+        }
+        if (!paciente.isActivo()) {
+            throw new IllegalStateException("No se puede prescribir a un paciente inactivo: " + pacienteId);
         }
     }
 
