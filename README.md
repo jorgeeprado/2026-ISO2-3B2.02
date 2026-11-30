@@ -33,7 +33,7 @@ El sistema está diseñado bajo el principio de **máxima cohesión y mínimo ac
 2026-ISO2-3B2.02/
 ├── pom.xml (Parent POM con dependencias y gestión centralizada de los 3 bloques)
 ├── CONTEXT.md (Guardarraíl: dominio SESCAM, actores, reglas RN-01..08, RNF ISO 25010)
-├── DECISIONS.md (Guardarraíl: Architecture Decision Records D-001..35)
+├── DECISIONS.md (Guardarraíl: Architecture Decision Records D-001..36)
 ├── PLAN.md (Guardarraíl: planificación PUD de 24 iteraciones, costes y releases SemVer)
 │
 ├── modulo-common-interfaces/       <-- CONTRATOS COMPARTIDOS (DTOs, Enums, Interfaces de Servicios)
@@ -47,7 +47,8 @@ El sistema está diseñado bajo el principio de **máxima cohesión y mínimo ac
 │   ├── modulo-catalogo-configuracion/  <-- Módulo 6 (Pedro y Pablo)
 │   └── modulo-analitica-estadisticas/  <-- Módulo 7 (Javier)
 │
-└── frontend/                       <-- CLIENTE (Gateway desacoplado y UI multiplataforma)
+├── frontend/                       <-- CLIENTE (Gateway desacoplado, Portal Web HTTP y UI multiplataforma)
+└── integracion-e2e/                <-- COMPOSICIÓN E2E (Ensamblado Cliente-Servidor, demostrador Web y pruebas E2E)
 ```
 
 > ⚠️ **Regla de oro arquitectónica (RNF-09):**  
@@ -73,6 +74,10 @@ mvn test
 
 # Empaquetar artefactos JAR
 mvn clean package
+
+# Arrancar la demostración Web real Cliente-Servidor (Portal HTML5 en http://127.0.0.1:8080)
+# Clase principal: es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication (soporta --smoke y --port=8080)
+mvn -pl integracion-e2e test -Dtest=SescamEndToEndIntegrationTest
 ```
 
 ---
