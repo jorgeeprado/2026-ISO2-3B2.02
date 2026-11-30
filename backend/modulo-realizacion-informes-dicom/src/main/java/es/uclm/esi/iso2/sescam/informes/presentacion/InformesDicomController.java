@@ -4,11 +4,12 @@ import es.uclm.esi.iso2.sescam.common.dto.InformeRadiologicoDTO;
 import es.uclm.esi.iso2.sescam.common.interfaces.IRealizacionInformesService;
 import es.uclm.esi.iso2.sescam.informes.dominio.InformeClinicoServiceImpl;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
- * Controlador de presentación para la elaboración, firma digital de informes radiológicos
- * y carga de estudios en el visor DICOM (CU-09).
+ * Controlador de presentación para la elaboración, firma digital de informes radiológicos,
+ * carga de estudios en el visor DICOM (CU-09) y consulta del historial longitudinal (CU-03).
  */
 public class InformesDicomController {
 
@@ -37,5 +38,13 @@ public class InformesDicomController {
 
     public byte[] cargarEstudioEnVisorDicom(String studyInstanceUID, String usuarioId, String pacienteId) {
         return informeClinicoService.cargarSerieDicomVisor(studyInstanceUID, usuarioId, pacienteId);
+    }
+
+    public List<InformeRadiologicoDTO> consultarHistorialPaciente(String pacienteId) {
+        return realizacionInformesService.consultarHistorialPruebas(pacienteId);
+    }
+
+    public List<InformeRadiologicoDTO> consultarHistorialPacientePorUsuario(String pacienteId, String usuarioSolicitanteId) {
+        return informeClinicoService.consultarHistorialPruebas(pacienteId, usuarioSolicitanteId);
     }
 }

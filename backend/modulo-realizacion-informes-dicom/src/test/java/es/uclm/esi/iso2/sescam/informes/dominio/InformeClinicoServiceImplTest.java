@@ -5,6 +5,7 @@ import es.uclm.esi.iso2.sescam.common.dto.NotificacionDTO;
 import es.uclm.esi.iso2.sescam.common.enums.EstadoInforme;
 import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
 import es.uclm.esi.iso2.sescam.common.interfaces.INotificacionesCalidadService;
+import es.uclm.esi.iso2.sescam.common.interfaces.IUsuariosSeguridadService;
 import es.uclm.esi.iso2.sescam.common.ports.IHceClient;
 import es.uclm.esi.iso2.sescam.common.ports.IPacsClient;
 import es.uclm.esi.iso2.sescam.informes.persistencia.InformeRadiologicoRepositoryInMemory;
@@ -19,6 +20,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -264,5 +266,64 @@ class InformeClinicoServiceImplTest {
         assertEquals(EstadoInforme.FIRMADO,
                 standalone.firmarInformeDigitalmente(creado.getId(), "RAD-1", "H-1").getEstado());
         assertEquals(1, standalone.cargarSerieDicomVisor("UID-1", "RAD-1", "PAC-10").length);
+    }
+
+    @Test
+    @DisplayName("CU-03: Debe consultar historial filtrado a FIRMADO/ENMENDADO, ordenado cronologicamente y auditado")
+    void testConsultarHistorialPruebasFiltradoOrdenYAuditoria() {
+        repository.guardar(new InformeRadiologicoDTO(
+                "INF-BOR", "C1", "PAC-10", "M1", "R1", "UID-1",
+                LocalDateTime.of(2026, 11, 20, 9, 0), null,
+                "Borrador", "Borrador", false, EstadoInforme.BORRADOR, null));
+        repository.guardar(new InformeRadiologicoDTO(
+                "INF-PEN", "C2", "PAC-10", "M1", "R1", "UID-2",
+                LocalDateTime.of(2026, 11, 21, 9, 0), null,
+                "Pendiente", "Pendiente", false, EstadoInforme.PENDIENTE_FIRMA, null));
+        repository.guardar(new InformeRadiologicoDTO(
+                "INF-ANT", "C3", "PAC-10", "M1", "R1", "UID-3",
+                LocalDateTime.of(2026, 11, 10, 9, 0), LocalDateTime.of(2026, 11, 10, 12, 0),
+                "Antiguo", "Normal", false, EstadoInforme.FIRMADO, "H1"));
+        repository.guardar(new InformeRadiologicoDTO(
+                "INF-REC", "C4", "PAC-10", "M1", "R1", "UID-4",
+                LocalDateTime.of(2026, 11, 25, 9, 0), LocalDateTime.of(2026, 11, 26, 10, 0),
+                "Enmendado", "Actualizado", false, EstadoInforme.ENMENDADO, "H2"));
+        repository.guardar(new InformeRadiologicoDTO(
+                "INF-OTRO", "C5", "PAC-99", "M1", "R1", "UID-5",
+                LocalDateTime.of(2026, 11, 27, 9, 0), LocalDateTime.of(2026, 11, 27, 10, 0),
+                "Otro paciente", "Normal", false, EstadoInforme.FIRMADO, "H3"));
+
+        List<InformeRadiologicoDTO> historial = service.consultarHistorialPruebas("PAC-10");
+
+        assertEquals(2, historial.size());
+        assertEquals("INF-REC", historial.get(0).getId());
+        assertEquals("INF-ANT", historial.get(1).getId());
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "PAC-10", "PAC-10", "LECTURA", "HISTORIA_CLINICA:PAC-10", "MODULO-3-INFORMES");
+
+        assertThrows(IllegalArgumentException.class, () -> service.consultarHistorialPruebas(" "));
+        assertThrows(IllegalArgumentException.class, () -> service.consultarHistorialPruebas("PAC-10", " "));
+    }
+
+    @Test
+    @DisplayName("CU-03 / RN-05: Debe validar permiso RBAC CONSULTAR_HISTORIAL si IUsuariosSeguridadService esta inyectado")
+    void testConsultarHistorialValidacionRBAC() {
+        IUsuariosSeguridadService rbacMock = mock(IUsuariosSeguridadService.class);
+        InformeClinicoServiceImpl conRbac = new InformeClinicoServiceImpl(
+                repository, pacsClientMock, auditoriaServiceMock, null, null, rbacMock, FIXED_CLOCK);
+
+        repository.guardar(new InformeRadiologicoDTO(
+                "INF-OK", "C1", "PAC-10", "M1", "R1", "UID-1",
+                LocalDateTime.of(2026, 11, 20, 9, 0), LocalDateTime.of(2026, 11, 20, 11, 0),
+                "Hallazgo", "Conclusion", false, EstadoInforme.FIRMADO, "H1"));
+
+        when(rbacMock.verificarPermiso("MED-1", "CONSULTAR_HISTORIAL")).thenReturn(true);
+        when(rbacMock.verificarPermiso("ADM-1", "CONSULTAR_HISTORIAL")).thenReturn(false);
+
+        List<InformeRadiologicoDTO> res = conRbac.consultarHistorialPruebas("PAC-10", "MED-1");
+        assertEquals(1, res.size());
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "MED-1", "PAC-10", "LECTURA", "HISTORIA_CLINICA:PAC-10", "MODULO-3-INFORMES");
+
+        assertThrows(SecurityException.class, () -> conRbac.consultarHistorialPruebas("PAC-10", "ADM-1"));
     }
 }

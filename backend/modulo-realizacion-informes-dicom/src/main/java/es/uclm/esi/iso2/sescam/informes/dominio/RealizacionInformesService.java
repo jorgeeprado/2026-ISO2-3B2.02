@@ -58,7 +58,7 @@ public class RealizacionInformesService implements IRealizacionInformesService {
 
     @Override
     public List<InformeRadiologicoDTO> consultarHistorialPruebas(String pacienteId) {
-        throw new UnsupportedOperationException("El caso de uso CU-03 está planificado para su desarrollo en la Iteración 16.");
+        return exigirServicioInformes().consultarHistorialPruebas(pacienteId);
     }
 
     @Override

@@ -10,6 +10,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -96,17 +98,26 @@ class RealizacionInformesServiceTest {
                 () -> soloConsentimiento.crearInforme(new InformeRadiologicoDTO()));
         assertThrows(UnsupportedOperationException.class,
                 () -> soloConsentimiento.consultarInforme("INF-1"));
-        assertThrows(UnsupportedOperationException.class,
-                () -> soloConsentimiento.firmarInformeDigitalmente("INF-1", "MED-1", "H1"));
+        assertThrows(UnsupportedOperationException.class, () -> soloConsentimiento.firmarInformeDigitalmente("INF-1", "MED-1", "H1"));
+        assertThrows(UnsupportedOperationException.class, () -> soloConsentimiento.consultarHistorialPruebas("P1"));
 
         RealizacionInformesService sinInformes = new RealizacionInformesService(
                 consentimientoServiceMock, realizacionPruebasServiceMock);
         assertThrows(UnsupportedOperationException.class, () -> sinInformes.consultarInforme("INF-1"));
+        assertThrows(UnsupportedOperationException.class, () -> sinInformes.consultarHistorialPruebas("P1"));
     }
 
     @Test
-    @DisplayName("Debe lanzar UnsupportedOperationException para CU-03 pendiente de Iteracion 16")
-    void testMetodoCU03Pendiente() {
-        assertThrows(UnsupportedOperationException.class, () -> service.consultarHistorialPruebas("P1"));
+    @DisplayName("Debe delegar la consulta del historial de pruebas en InformeClinicoServiceImpl (CU-03)")
+    void testConsultarHistorialPruebasDelegaCU03() {
+        InformeRadiologicoDTO dto = new InformeRadiologicoDTO();
+        dto.setId("INF-1");
+        when(informeClinicoServiceMock.consultarHistorialPruebas("P1")).thenReturn(List.of(dto));
+
+        List<InformeRadiologicoDTO> historial = service.consultarHistorialPruebas("P1");
+
+        assertEquals(1, historial.size());
+        assertEquals("INF-1", historial.get(0).getId());
+        verify(informeClinicoServiceMock).consultarHistorialPruebas("P1");
     }
 }

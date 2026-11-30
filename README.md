@@ -33,7 +33,7 @@ El sistema está diseñado bajo el principio de **máxima cohesión y mínimo ac
 2026-ISO2-3B2.02/
 ├── pom.xml (Parent POM con dependencias y gestión centralizada de los 3 bloques)
 ├── CONTEXT.md (Guardarraíl: dominio SESCAM, actores, reglas RN-01..08, RNF ISO 25010)
-├── DECISIONS.md (Guardarraíl: Architecture Decision Records D-001..33)
+├── DECISIONS.md (Guardarraíl: Architecture Decision Records D-001..35)
 ├── PLAN.md (Guardarraíl: planificación PUD de 24 iteraciones, costes y releases SemVer)
 │
 ├── modulo-common-interfaces/       <-- CONTRATOS COMPARTIDOS (DTOs, Enums, Interfaces de Servicios)
