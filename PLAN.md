@@ -5,7 +5,7 @@
 > **Directriz Metodológica:** 1 Requisito Funcional = 1 Caso de Uso = 1 Iteración  
 > **Fecha de Entrega Bloque 1:** 13 de Noviembre de 2026  
 > **Fecha de Entrega Bloque 2 (Final):** 15 de Diciembre de 2026  
-> **Estado actual de versiones:** `main` en `v0.4.0` (`97ea2ca`, PR #82) · `develop` en `0.5.0-SNAPSHOT` (`fee9d52`, PR #83)
+> **Estado actual de versiones:** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`) · `develop` en `0.5.0-SNAPSHOT` (incluye PR #59 `CU-07`, PR #85 Paso A y cierre Módulo 3 Paso B)
 
 ---
 
@@ -47,11 +47,11 @@
 - **Release v0.2.0 (04/11/2026 — consolidación parcial 08–22/11/2026) · Hito 1 (Cimientos Maestros - Oleada 1):**  
   Gestión de usuarios/seguridad RBAC (`CU-18`, `CU-12`) y Agendas diarias de salas/facultativos (`CU-14`) integradas en `develop`. **Deuda pendiente:** alinear `CU-17` (`CatalogoServiceImpl` → `ICatalogoConfiguracionService`, capas MVC y JaCoCo).
 - **Release v0.3.0 (13/11/2026 — Bloque 1) · Hito 2 (Core Clínico Prescripción/Citas - Oleada 2):**  
-  Prescripciones médicas (`CU-06`, `CU-07`), Listas de espera (`CU-15`), Citación administrativa definitiva (`CU-13`) y consulta/autogestión (`CU-01`, `CU-08`). **Deuda pendiente:** resolver/cerrar PR #59 (`CU-07`), añadir `AutogestionCitasController` y tests/fix `pacienteId` en `CU-01`.
+  Prescripciones médicas (`CU-06`, `CU-07`), Listas de espera (`CU-15`), Citación administrativa definitiva (`CU-13`) y consulta/autogestión (`CU-01`, `CU-08`). **Deuda pendiente:** añadir `AutogestionCitasController` y tests/fix `pacienteId` en `CU-01` (Pedro/Pablo). *(Nota: PR #59 de `CU-07` ya quedó integrada en `develop`).*
 - **Release v0.4.0 (Liberada en `main` el 30/11/2026 · PR #82 / `97ea2ca`) · Hito 3 (Ejecución, Visor DICOM e Informes - Oleada 3):**  
-  Checklist/Consentimiento (`CU-22`), Realización de prueba (`CU-10`), Auditoría inmutable (`CU-19`), Notificaciones (`CU-02`), Visor/Informes DICOM (`CU-09` con alerta `CU-24`) e Historial base (`CU-03`), retrofusionada en `develop` mediante PR #83 (`0.5.0-SNAPSHOT`). *(Pendiente anotar tag `v0.4.0` en `main`).*
+  Checklist/Consentimiento (`CU-22`), Realización de prueba (`CU-10`), Auditoría inmutable (`CU-19`), Notificaciones (`CU-02`), Visor/Informes DICOM (`CU-09` con alerta `CU-24`) e Historial base (`CU-03`), retrofusionada en `develop` mediante PR #83 (`0.5.0-SNAPSHOT`). Tag `v0.4.0` verificado en `main` (`97ea2ca`).
 - **Release v0.5.0 (En curso en `develop` — ciclo `0.5.0-SNAPSHOT`) · Hito 4 (Cierre Funcional de Oleada 4 y Calidad ISO 25010):**  
-  Cierre de brechas pendientes antes de `v1.0.0`: `IHceClient` + aislamiento `RNF-05` + resiliencia `RNF-07` en Módulo 3 (`CU-03`/`CU-09`), implementación de `CU-04`, integración/rebase de `CU-20`, alineación de `CU-17`, cierre de `CU-01`/`CU-07`, `SescamClientViewTest`, homogeneización JaCoCo ≥ 80% y suites explícitas `*CalidadIso25010Test.java`.
+  Módulo 3 cerrado al 100 % (`IHceClient`, aislamiento `RNF-05`, resiliencia `RNF-07`, `ModuloRealizacionInformesCalidadIso25010Test`, `D-038`) y `CU-07` integrado (`PR #59`). Pendiente a cargo de compañeros: `CU-04` (Marcos), rebase/integración PR `#74` `CU-20` (Carlos), alineación `CU-17` y cierre `CU-01` (Pedro/Pablo), más `SescamClientViewTest`, homogeneización JaCoCo ≥ 80% y suites `*CalidadIso25010Test.java` por módulo.
 - **Release v1.0.0 (Objetivo 15/12/2026) · Hito Final (Transición / Iteración N):**  
   Integración global Cliente-Servidor E2E (`#68`, portal web HTTP), diagramas `.puml` en `docs/diagramas/` importables en Visual Paradigm 18.0, actas definitivas (`docs/actas/` y Wiki), manual de usuario, imputación de horas y liberación final validada a `main`.
 
@@ -80,7 +80,7 @@
 | Iteración | Caso de Uso | Módulo | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | RADIT Principal |
 | :---: | :--- | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
 | **It. 5** | **CU-06:** Prescribir prueba diagnóstica puntual | `modulo-prescripcion-seguimiento` | Inés | 17/11/2026 | 18/11/2026 | ✅ Implementado en `develop` / `main` (PR #53; JaCoCo OK) | `v0.3.0` | R, A, D, I, T |
-| **It. 6** | **CU-07:** Prescribir seguimiento periódico automatizado | `modulo-prescripcion-seguimiento` | Inés | 25/11/2026 | En curso | ⚠️ En `develop` (`PrescripcionService`); PR #59 en conflicto pendiente de cierre | `v0.3.0` → `v0.5.0` | R, A, D, I, T |
+| **It. 6** | **CU-07:** Prescribir seguimiento periódico automatizado | `modulo-prescripcion-seguimiento` | Inés | 25/11/2026 | 30/11/2026 | ✅ Implementado en `develop` (PR #59; JaCoCo OK, falta suite ISO 25010) | `v0.5.0` | R, A, D, I, T |
 | **It. 7** | **CU-15:** Gestionar listas de espera, prioridades y huecos | `modulo-citas-agendas` | Pedro / Pablo | 10/11/2026 | 10/11/2026 | ✅ Implementado en `develop` / `main` (PR #41; JaCoCo OK) | `v0.3.0` | R, A, D, I, T |
 | **It. 8** | **CU-13:** Asignar, reprogramar y cancelar citas definitivamente | `modulo-citas-agendas` | Pedro / Pablo | 10/11/2026 | 10/11/2026 | ✅ Implementado en `develop` / `main` (PR #43; JaCoCo OK) | `v0.3.0` | R, A, D, I, T |
 | **It. 9** | **CU-01:** Consultar y autogestionar citas por paciente | `modulo-citas-agendas` | Pedro / Pablo | 10/11/2026 | En curso | ⚠️ Parcial en `develop` (PR #44; `AutogestionCitasServiceImpl` con 0% tests, sin Controller y bug `pacienteId`) | `v0.3.0` → `v0.5.0` | R, A, D, I, T |
@@ -91,12 +91,12 @@
 
 | Iteración | Caso de Uso | Módulo | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | RADIT Principal |
 | :---: | :--- | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **It. 11** | **CU-22:** Firmar consentimiento informado y checklist seguridad | `modulo-realizacion-informes-dicom` | **Jorge** | 04/11/2026 | 04/11/2026 | ✅ Implementado en `develop` / `main` (PR #24; pulido pendiente: alergia contraste / auditoría) | `v0.4.0` | R, A, D, I, T |
-| **It. 12** | **CU-10:** Registrar realización de prueba e incidencias | `modulo-realizacion-informes-dicom` | **Jorge** | 04/11/2026 | 04/11/2026 | ✅ Implementado en `develop` / `main` (PR #24; pulido pendiente: controlador a interfaz / entidad) | `v0.4.0` | R, A, D, I, T |
+| **It. 11** | **CU-22:** Firmar consentimiento informado y checklist seguridad | `modulo-realizacion-informes-dicom` | **Jorge** | 04/11/2026 | 01/12/2026 | ✅ Completado al 100 % en `develop` (PR #23 / Paso B `D-038`: alergia yodo, auditoría y copias defensivas) | `v0.4.0` → `v0.5.0` | R, A, D, I, T |
+| **It. 12** | **CU-10:** Registrar realización de prueba e incidencias | `modulo-realizacion-informes-dicom` | **Jorge** | 04/11/2026 | 01/12/2026 | ✅ Completado al 100 % en `develop` (PR #24 / Paso B `D-038`: entidad/DTO completos, `RN-04` e interfaz MVC) | `v0.4.0` → `v0.5.0` | R, A, D, I, T |
 | **It. 13** | **CU-19:** Auditar actividades y accesos a datos clínicos | `modulo-usuarios-seguridad` | Carlos | 19/11/2026 | 22/11/2026 | ✅ Implementado en `develop` / `main` (PR #55; falta JaCoCo en `pom.xml`) | `v0.4.0` | R, A, D, I, T |
 | **It. 14** | **CU-02:** Emitir y consultar notificaciones y recordatorios | `modulo-notificaciones-calidad` | Marcos | 07/11/2026 | 07/11/2026 | ✅ Implementado en `develop` / `main` (PR #28, PR #29; JaCoCo OK) | `v0.4.0` | R, A, D, I, T |
-| **It. 15** | **CU-09:** Crear y consultar informes clínicos y visor DICOM | `modulo-realizacion-informes-dicom` | **Jorge** | 30/11/2026 | 30/11/2026 | ✅ Implementado en `develop` / `main` (PR #80; pendiente resiliencia `IHceClient` RNF-07) | `v0.4.0` | R, A, D, I, T |
-| **It. 16** | **CU-03:** Consultar historial de pruebas realizadas | `modulo-realizacion-informes-dicom` | **Jorge** | 30/11/2026 | En curso | ⚠️ Implementado base en `develop` / `main` (PR #81; falta `IHceClient`, aislamiento `RNF-05` e ISO 25010) | `v0.4.0` → `v0.5.0` | R, A, D, I, T |
+| **It. 15** | **CU-09:** Crear y consultar informes clínicos y visor DICOM | `modulo-realizacion-informes-dicom` | **Jorge** | 30/11/2026 | 01/12/2026 | ✅ Completado al 100 % en `develop` (PR #80 / Paso B `D-038`: cola reintentos HCE `RNF-07` e interfaz MVC) | `v0.4.0` → `v0.5.0` | R, A, D, I, T |
+| **It. 16** | **CU-03:** Consultar historial de pruebas realizadas | `modulo-realizacion-informes-dicom` | **Jorge** | 30/11/2026 | 01/12/2026 | ✅ Completado al 100 % (Paso B `D-038`: `IHceClient`, aislamiento `RNF-05`, auditoría y 92,96 % JaCoCo + ISO 25010) | `v0.5.0` | R, A, D, I, T |
 
 ### Oleada 4: Valor Añadido, Analítica e Interoperabilidad Externa
 *Objetivo: Optimización de agendas, alertas de emergencia, cuadros de mando y conectores externos.*
@@ -115,4 +115,4 @@
 ### Cierre del Proyecto
 | Iteración | Alcance | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | Coste Asignado |
 | :---: | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/ISO 25010, diagramas `.puml`/Visual Paradigm 18.0, actas, manual de usuario y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (It. N.1 en rama `feature/ItN1`; pendientes Paso B–E) | `v1.0.0` | 2.000,00 € |
+| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/ISO 25010, diagramas `.puml`/Visual Paradigm 18.0, actas, manual de usuario y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (It. N.1 en PR #84; Paso A PR #85 y Paso B Módulo 3 completados; pendientes Paso C–E con compañeros) | `v1.0.0` | 2.000,00 € |

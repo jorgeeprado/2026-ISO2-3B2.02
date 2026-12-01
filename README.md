@@ -33,7 +33,7 @@ El sistema está diseñado bajo el principio de **máxima cohesión y mínimo ac
 2026-ISO2-3B2.02/
 ├── pom.xml (Parent POM con dependencias y gestión centralizada de los bloques Maven)
 ├── CONTEXT.md (Guardarraíl: dominio SESCAM, actores, reglas RN-01..08, RNF ISO 25010)
-├── DECISIONS.md (Guardarraíl: ADRs D-001..D-037, Gobierno SCMP y Prompt Maestro SDD)
+├── DECISIONS.md (Guardarraíl: ADRs D-001..D-038, Gobierno SCMP y Prompt Maestro SDD)
 ├── PLAN.md (Guardarraíl: planificación PUD de 24 iteraciones, fechas reales y releases SemVer)
 ├── DIAGNOSTICO_SESCAM.md (Auditoría técnica y trazabilidad de entregas Bloque 1 y 2)
 │
@@ -106,7 +106,7 @@ mvn clean package
 
 ## 📚 Documentación y Enlaces Clave
 - [CONTEXT.md](CONTEXT.md): Contexto y reglas del negocio hospitalario.
-- [DECISIONS.md](DECISIONS.md): Justificación técnica de decisiones arquitectónicas (`D-001`..`D-037`) y Prompt Maestro SDD.
+- [DECISIONS.md](DECISIONS.md): Justificación técnica de decisiones arquitectónicas (`D-001`..`D-038`) y Prompt Maestro SDD.
 - [PLAN.md](PLAN.md): Planificación temporal, estado real en `develop`, costes, releases SemVer y matriz RADIT.
 - [DIAGNOSTICO_SESCAM.md](DIAGNOSTICO_SESCAM.md): Auditoría integral de configuración y trazabilidad.
 - [docs/actas/](docs/actas/README.md): Actas definitivas validadas por el Coordinador (listas para sincronizar con la Wiki).
