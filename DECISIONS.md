@@ -285,3 +285,40 @@
   - Cuando se inyecta `IUsuariosSeguridadService`, se verifica el permiso RBAC `CONSULTAR_HISTORIAL` (`RN-05`), lanzando `SecurityException` ante accesos no autorizados.
   - `RealizacionInformesService.consultarHistorialPruebas` e `InformesDicomController` completan la delegación del contrato común.
 - **Consecuencias:** Queda completado al 100% el Módulo 3 (`modulo-realizacion-informes-dicom`: CU-22, CU-10, CU-09 y CU-03) y cerrado el alcance funcional de la versión `v0.4.0`.
+
+---
+
+### D-036 · Rol Oficial de Coordinación del Proyecto, Gobierno de Pull Requests y Gestión de Versiones (SCMP)
+- **Fecha:** 01/12/2026 · **Iteración:** Transversal (0 a N) · **Acta asociada:** [Acta nº 7](docs/actas/Acta-07-2026-12-01.md) · **Responsable:** Jorge Prado Novillo (Coordinador)
+- **Contexto:** Conforme al Plan de Gestión de Configuración (Bloque 1 - Tema 2) y a la entrega final del Bloque 2 (15/12/2026), es necesario formalizar en el registro vivo de decisiones quién gobierna la integración del código, la aprobación de Pull Requests, el control de versiones SemVer, la validación de actas y el cumplimiento de los *Quality Gates* en todo el equipo.
+- **Decisión:**
+  - **Jorge Prado Novillo (`@jorgeeprado`)** asume oficialmente el rol de **Coordinador del Proyecto y Responsable de Gestión de Configuración (SCMP)**, compaginándolo con su responsabilidad como desarrollador del Módulo 3 (`backend/modulo-realizacion-informes-dicom`).
+  - **Gobierno de Ramas y Pull Requests (Git Flow estricto / RNF-10):**
+    1. Se prohíben los commits directos sobre `main` y los merges sin revisión sobre `develop`.
+    2. Toda tarea parte de `develop` (`feature/*`, `fix/*`, `docs/*`, `chore/*`) vinculada a su Issue correspondiente en GitHub con plantilla RADIT.
+    3. Toda Pull Request requiere validación de compilación y tests (`mvn clean test`), verificación de cero dependencias cruzadas (`RNF-09`), revisión del Coordinador o pares, y actualización coherente de `PLAN.md` y `DECISIONS.md`.
+  - **Gestión de Liberaciones SemVer:** Las *releases* hacia `main` (`v0.4.0`, `v0.5.0`, `v1.0.0`) se preparan mediante ramas `release/vX.Y.Z`, actualizando versiones Maven de forma homogénea, anotando el *tag* SemVer sobre `main` y retrofusionando a `develop`.
+  - **Validación de Actas y Wiki:** El Coordinador audita, valida y marca como definitivas todas las actas de reunión en `docs/actas/` y supervisa su sincronización en la Wiki del repositorio.
+- **Alternativas consideradas:** Gestión descentralizada sin aprobador de arquitectura/SCMP (descartada tras detectar desalineaciones en `CU-17`, ramas previas a la reestructuración `backend/` y divergencias de `pom.xml`).
+- **Motivo / Justificación:** Preservar la integridad arquitectónica (`RNF-09`), asegurar la trazabilidad documental exigida por la asignatura y garantizar liberaciones reproducibles.
+- **Consecuencias:** Ninguna PR o *release* puede consolidarse sin superar los *Quality Gates* establecidos por el Coordinador.
+
+---
+
+### D-037 · Registro Persistente del Prompt Maestro SDD (Spec-Driven Development) del Equipo
+- **Fecha:** 01/12/2026 · **Iteración:** Transversal (0 a N) · **Acta asociada:** [Acta nº 7](docs/actas/Acta-07-2026-12-01.md) · **Responsables:** Jorge Prado Novillo (Coordinador) y Equipo 3B2.02
+- **Contexto:** El enunciado oficial de Ingeniería del Software II exige evitar el antipatrón *vibe coding* y gestionar de forma persistente los *prompts* que guían a los agentes de IA bajo enfoque *Spec-Driven Development* (SDD) y *man-in-the-loop*. Durante el desarrollo paralelo por 7 integrantes se detectaron heterogeneidades menores (ausencia de `jacoco-maven-plugin` en algunos módulos, falta de pruebas explícitas ISO/IEC 25010 o capas MVC incompletas en `modulo-catalogo-configuracion`).
+- **Decisión:** Se institucionaliza y persiste el **Prompt Maestro SDD del Equipo 3B2.02** como contrato obligatorio de trabajo para cualquier agente de IA (GitHub Copilot Chat, Gemini CLI, Antigravity) que actúe sobre el repositorio:
+  ```text
+  PROMPT MAESTRO SDD — PROYECTO SESCAM (2026-ISO2-3B2.02)
+  1. Guardarraíles previos: Lee obligatoriamente CONTEXT.md, DECISIONS.md, PLAN.md y modulo-common-interfaces/ antes de proponer o escribir código. No inventes tecnologías ni cambies contratos comunes sin ADR previo.
+  2. Arquitectura Cliente-Servidor y Desacoplamiento (RNF-09 / RNF-11): Mantén 0 dependencias directas entre módulos de negocio de backend/modulo-* y desde frontend/ hacia backend/. Toda comunicación intermodular pasa exclusivamente por interfaces, puertos y DTOs de modulo-common-interfaces.
+  3. Homogeneidad MVC en 3 capas: Estructura cada caso de uso de forma uniforme en presentacion (controladores orientados a interfaces), dominio (reglas RN-01..RN-08, servicios y excepciones de negocio) y persistencia (interfaces DAO y repositorios con copias defensivas).
+  4. Calidad y Cobertura JaCoCo (RNF-10): Implementa pruebas unitarias JUnit 5 + Mockito aisladas por capa alcanzando >= 80% de cobertura en JaCoCo y verifica siempre que `mvn clean test` termina en BUILD SUCCESS.
+  5. Pruebas explícitas ISO/IEC 25010: Añade y ejecuta clases `*CalidadIso25010Test.java` verificando los RNFs aplicables al módulo (Eficiencia RNF-01/RNF-02, Seguridad RNF-05/RNF-06, Fiabilidad RNF-07 y Desacoplamiento RNF-09).
+  6. Modelado UML trazable: Genera o actualiza diagramas PlantUML (`.puml`) en `docs/diagramas/` listos para importación en Visual Paradigm 18.0 (nunca imágenes generadas ad-hoc).
+  7. Trazabilidad viva obligatoria: Antes de cerrar cualquier rama/PR hacia `develop`, actualiza el estado y fechas reales del caso de uso en `PLAN.md`, documenta las decisiones técnicas como nuevos ADRs en `DECISIONS.md` y referencia el Issue en GitHub.
+  ```
+- **Alternativas consideradas:** Prompts ad-hoc por desarrollador sin persistencia ni verificación común (rechazado por incumplir la trazabilidad SDD de la asignatura).
+- **Motivo / Justificación:** Alinear de forma determinista el código generado por IA con los principios SOLID, el Patrón MVC, ISO/IEC 25010 y la documentación viva del proyecto.
+- **Consecuencias:** Todo nuevo módulo, refactorización o cierre de caso de uso (`CU-03`, `CU-04`, `CU-17`, `CU-20`, `CU-01`, `frontend/`, `It. N`) debe cumplir íntegramente estos 7 puntos antes de aprobarse su PR en `develop`.
