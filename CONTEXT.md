@@ -3,6 +3,8 @@
 > **Documento Guardarraíl para Agentes de IA y Desarrolladores Humanos (Spec-Driven Development)**  
 > **Proyecto:** Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica del SESCAM  
 > **Asignatura:** Ingeniería del Software II (Curso 2026/27) — Grupo 3B2.02  
+> **Coordinación SCMP y Gobierno de PRs:** Jorge Prado Novillo (`@jorgeeprado`) — ver `DECISIONS.md` (`D-036`)  
+> **Prompt Maestro SDD Persistente:** Obligatorio en cada intervención de IA — ver `DECISIONS.md` (`D-037`)  
 > **Metodología:** Proceso Unificado de Desarrollo (PUD) — 1 RF : 1 CU : 1 Iteración  
 
 ---
@@ -97,7 +99,7 @@ El Servicio de Salud de Castilla-La Mancha (SESCAM) requiere un sistema integral
 - **RNF-06 (No Repudio y Trazabilidad):** Registro síncrono e inmutable de toda lectura/mutación sobre datos clínicos o DICOM.
 - **RNF-07 (Disponibilidad y Tolerancia a Fallos):** Disponibilidad $\ge 99.9\%$ (24/7), RTO $\le 1$ h, RPO $\le 15$ min. Desacoplamiento ante caídas de HCE/PACS mediante colas de reintento.
 - **RNF-08 (Accesibilidad y Usabilidad):** Cumplimiento WCAG 2.1 nivel AA; flujos de cita en $\le 4$ pasos/clics.
-- **RNF-09 (Modularidad SOLID y Maven):** Arquitectura Maven multimódulo (8 submódulos); 0 dependencias entre módulos de negocio; comunicación 100% vía interfaces versionadas con SemVer.
-- **RNF-10 (Testabilidad y Gestión de Configuración):** Cobertura de pruebas unitarias/integración $\ge 80\%$, ejecución aislada con Mocks/Stubs; Git Flow estricto con 0 commits directos a `main` e integración vía Pull Request trazada a Issues.
+- **RNF-09 (Modularidad SOLID y Maven):** Arquitectura Maven multimódulo (9 submódulos JAR + 2 POMs contenedores = 11 artefactos: `modulo-common-interfaces`, `frontend` y 7 módulos de negocio en `backend/`); 0 dependencias entre módulos de negocio ni desde `frontend/` hacia `backend/`; comunicación 100% vía interfaces versionadas con SemVer.
+- **RNF-10 (Testabilidad y Gestión de Configuración):** Cobertura de pruebas unitarias/integración $\ge 80\%$ con JaCoCo, pruebas explícitas ISO/IEC 25010 (`*CalidadIso25010Test.java`), ejecución aislada con Mocks/Stubs; Git Flow estricto supervisado por el Coordinador (`D-036`) con 0 commits directos a `main`, integración vía Pull Request trazada a Issues y actas validadas en `docs/actas/`.
 - **RNF-11 (Portabilidad Multiplataforma):** Backend desacoplado en Java 17 que da soporte a clientes de escritorio, web responsiva y móvil.
 
