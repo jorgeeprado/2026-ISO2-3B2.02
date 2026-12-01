@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.sescam.notificaciones.dominio;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -157,10 +158,30 @@ class NotificacionesCalidadServiceTest {
                 () -> new NotificacionesCalidadService(repository, List.of(), Clock.systemUTC()));
     }
 
+    // --- CU-04: incidencias y encuestas de satisfacción ---
+
     @Test
-    void operacionesDeOtrosCasosDeUsoSiguenExplicitamentePendientes() {
-        assertThrows(UnsupportedOperationException.class,
-                () -> service.registrarIncidenciaOEncuesta((IncidenciaDTO) null));
+    void registrarIncidenciaOEncuestaDelegaEnLaGestionDeIncidencias() {
+        IGestionIncidenciasService incidencias = org.mockito.Mockito.mock(IGestionIncidenciasService.class);
+        IncidenciaDTO entrada = new IncidenciaDTO();
+        IncidenciaDTO registrada = new IncidenciaDTO();
+        when(incidencias.registrar(entrada)).thenReturn(registrada);
+        NotificacionesCalidadService conIncidencias = new NotificacionesCalidadService(
+                repository,
+                new StaticListableBeanFactory().getBeanProvider(ICanalNotificacion.class),
+                Clock.systemUTC(),
+                incidencias);
+
+        assertSame(registrada, conIncidencias.registrarIncidenciaOEncuesta(entrada));
+
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void registrarIncidenciaOEncuestaSinGestionConfiguradaFallaExplicitamente() {
+        assertThrows(IllegalStateException.class,
+                () -> service.registrarIncidenciaOEncuesta(new IncidenciaDTO()));
+        verifyNoInteractions(repository);
     }
 
     // --- CU-24 / RN-06: alerta prioritaria por hallazgo radiológico crítico ---

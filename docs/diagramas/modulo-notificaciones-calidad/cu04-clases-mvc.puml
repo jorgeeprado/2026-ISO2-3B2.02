@@ -1,0 +1,107 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 20 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title Módulo 4 - Clases MVC (It. 20, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+
+package "modulo-common-interfaces" {
+  interface INotificacionesCalidadService {
+    +enviarRecordatorioCita(citaId, pacienteId) : NotificacionDTO
+    +notificarInformeDisponible(pacienteId, informeId) : NotificacionDTO
+    +emitirAlertaHallazgoCritico(medicoId, informeId, detalle) : NotificacionDTO
+    +consultarNotificaciones(usuarioId) : List<NotificacionDTO>
+    +consultarNotificacionesPorUsuario(filtro) : List<NotificacionDTO>
+    +marcarComoLeida(notificacionId) : NotificacionDTO
+    +registrarIncidenciaOEncuesta(incidencia) : IncidenciaDTO
+  }
+  interface IUsuariosSeguridadService {
+    +verificarPermiso(usuarioId, accion) : boolean
+  }
+  interface ConsultaCitasService {
+    +obtenerCita(idCita) : CitaDTO
+  }
+  interface IAuditoriaService {
+    +registrarAccesoClinico(usuarioId, pacienteId, accion, recurso, ip) : void
+  }
+  class IncidenciaDTO {
+    -id : String
+    -pacienteId : String
+    -citaId : String
+    -tipo : TipoIncidencia
+    -descripcion : String
+    -puntuacionSatisfaccion : Integer
+    -fechaRegistro : LocalDateTime
+  }
+  enum TipoIncidencia {
+    CLINICA
+    TECNICA
+    PACIENTE_NO_PRESENTADO
+    REACCION_ADVERSA_CONTRASTE
+    RECLAMACION_PACIENTE
+  }
+}
+
+package "presentacion" {
+  class NotificacionController {
+    +registrarIncidenciaOEncuesta(usuarioId, incidencia, peticion) : IncidenciaDTO
+    +consultarIncidencias(usuarioId, pacienteId, peticion) : List<IncidenciaDTO>
+  }
+  class NotificacionExceptionHandler
+}
+
+package "dominio" {
+  class NotificacionesCalidadService {
+    +registrarIncidenciaOEncuesta(incidencia) : IncidenciaDTO
+  }
+  interface IGestionIncidenciasService {
+    +registrar(incidencia) : IncidenciaDTO
+    +registrar(incidencia, solicitanteId, ip) : IncidenciaDTO
+    +consultarPorPaciente(pacienteId, solicitanteId, ip) : List<IncidenciaDTO>
+  }
+  class GestionIncidenciasService
+  class Incidencia {
+    -dto : IncidenciaDTO
+    -registradaPor : String
+    +esEncuesta() : boolean
+    +afectaDatosClinicos() : boolean
+  }
+  class UsuarioNoIdentificadoException
+  class AccesoDenegadoException
+  class ServicioNoDisponibleException
+}
+
+package "persistencia" {
+  interface IIncidenciaRepository {
+    +guardar(incidencia) : Incidencia
+    +buscarPorPaciente(pacienteId) : List<Incidencia>
+    +limpiar() : void
+  }
+  class IncidenciaRepositoryInMemory
+  class IncidenciaRepositoryJpa
+  interface IncidenciaJpaRepository
+  class IncidenciaEntity
+}
+
+NotificacionesCalidadService ..|> INotificacionesCalidadService
+GestionIncidenciasService ..|> IGestionIncidenciasService
+IncidenciaRepositoryInMemory ..|> IIncidenciaRepository
+IncidenciaRepositoryJpa ..|> IIncidenciaRepository
+
+NotificacionController --> INotificacionesCalidadService
+NotificacionController --> IGestionIncidenciasService
+NotificacionExceptionHandler ..> NotificacionController
+NotificacionesCalidadService --> IGestionIncidenciasService
+
+GestionIncidenciasService --> IIncidenciaRepository
+GestionIncidenciasService --> IUsuariosSeguridadService
+GestionIncidenciasService --> ConsultaCitasService
+GestionIncidenciasService --> IAuditoriaService
+GestionIncidenciasService ..> UsuarioNoIdentificadoException
+GestionIncidenciasService ..> AccesoDenegadoException
+GestionIncidenciasService ..> ServicioNoDisponibleException
+
+Incidencia *-- IncidenciaDTO
+IncidenciaDTO --> TipoIncidencia
+IIncidenciaRepository ..> Incidencia
+IncidenciaRepositoryJpa --> IncidenciaJpaRepository
+IncidenciaJpaRepository ..> IncidenciaEntity
+IncidenciaEntity ..> Incidencia
+@enduml

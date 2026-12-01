@@ -357,3 +357,23 @@
 - **Decisión:** Versionar en `docs/diagramas/modulo-analitica-estadisticas/` los diagramas PlantUML de casos de uso, clases MVC y secuencia, con metadatos de iteración, versión y autor para su importación o recreación en Visual Paradigm 18.0.
 - **Motivo / Justificación:** Mantener diagramas editables, revisables en Git y alineados con la implementación.
 - **Consecuencias:** Los diagramas son fuente de documentación UML, no un archivo nativo `.vpp`; la secuencia refleja que CU-21 no consulta el catálogo, usado por otras operaciones analíticas.
+
+### D-042 · Incidencias y encuestas de satisfacción sin cambios en el contrato común (CU-04 / RN-05)
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 20 · **Responsable:** Marcos Díaz-Pavón Romero
+- **Contexto:** CU-04 requiere registrar y consultar incidencias y encuestas con validación, trazabilidad y RBAC. El contrato `registrarIncidenciaOEncuesta(IncidenciaDTO)` no identifica al solicitante ni ofrece consulta, y `TipoIncidencia` no tiene un valor para encuestas.
+- **Decisión:**
+  - No se modifica `modulo-common-interfaces`. Una **encuesta** es un `IncidenciaDTO` sin `tipo`, con puntuación de 1 a 5 y `citaId` obligatorio; el comentario es opcional. Una **incidencia** lleva `tipo` y descripción, sin puntuación; `citaId` es obligatorio en `REACCION_ADVERSA_CONTRASTE` y `PACIENTE_NO_PRESENTADO`. La descripción admite hasta 2000 caracteres. El servidor asigna `id` y `fechaRegistro`.
+  - La lógica reside en `GestionIncidenciasService` (interfaz interna `IGestionIncidenciasService`); `NotificacionesCalidadService` delega en ella. La persistencia usa `IIncidenciaRepository` con adaptadores JPA y en memoria (patrón de D-010).
+  - REST: `POST /api/notificaciones/incidencias` (201) y `GET /api/notificaciones/incidencias?pacienteId=`, con la cabecera `X-Usuario-Id`. Errores: 400 datos inválidos, 401 sin usuario, 403 sin permiso, 503 dependencia no disponible.
+  - RBAC con `IUsuariosSeguridadService.verificarPermiso`: sobre uno mismo, `COMUNICAR_INCIDENCIA` o `REALIZAR_ENCUESTA` (el médico los hereda, RN-05); sobre otro paciente, o para `PACIENTE_NO_PRESENTADO`, `REGISTRAR_INCIDENCIA`. La encuesta solo la cumplimenta el propio paciente.
+  - La cita se verifica con `ConsultaCitasService`: debe existir y pertenecer al paciente.
+  - Las incidencias `CLINICA` y `REACCION_ADVERSA_CONTRASTE` se auditan en `IAuditoriaService` antes de persistir (`CREACION`) y antes de devolverse (`LECTURA`).
+  - Fallo cerrado: si un puerto necesario no está configurado o falla, o falla el repositorio, se responde 503 y no se persiste nada nuevo.
+- **Alternativas consideradas:** Añadir `ENCUESTA_SATISFACCION` a `TipoIncidencia` o un método `default` con el solicitante en el contrato común (descartadas para no afectar al resto de módulos).
+- **Motivo / Justificación:** Cumplir CU-04 respetando RNF-09 y sin dejar datos clínicos sin traza (RN-07 / RNF-06).
+- **Consecuencias:**
+  - El método del contrato común (usado por `SescamBackendGateway`) valida, verifica la cita y audita con actor `NO_IDENTIFICADO`, pero **no aplica RBAC**: su consumidor debe haber autorizado la operación.
+  - `X-Usuario-Id` presupone una autenticación previa; este módulo no valida tokens SSO. La condición "sobre uno mismo" exige que el identificador de usuario coincida con `pacienteId`.
+  - La aplicación integradora debe inyectar los puertos de los módulos 1 y 5. En la matriz actual, `ADMINISTRATIVO_ADMISION` no tiene `REGISTRAR_INCIDENCIA`.
+  - No se impide registrar más de una encuesta para la misma cita.
+  - Los diagramas de CU-04 se versionan en `docs/diagramas/modulo-notificaciones-calidad/`, siguiendo D-041.
