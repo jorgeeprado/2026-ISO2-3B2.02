@@ -1,11 +1,15 @@
 package es.uclm.esi.iso2.sescam.notificaciones.presentacion;
 
 import es.uclm.esi.iso2.sescam.common.dto.FiltroNotificacionDTO;
+import es.uclm.esi.iso2.sescam.common.dto.IncidenciaDTO;
 import es.uclm.esi.iso2.sescam.common.dto.NotificacionDTO;
 import es.uclm.esi.iso2.sescam.common.interfaces.INotificacionesCalidadService;
+import es.uclm.esi.iso2.sescam.notificaciones.dominio.IGestionIncidenciasService;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -22,10 +27,52 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/notificaciones")
 public class NotificacionController {
 
+    /** Identificador del usuario ya autenticado, propagado por la capa de acceso (D-042). */
+    static final String CABECERA_USUARIO = "X-Usuario-Id";
+
     private final INotificacionesCalidadService service;
+    private final IGestionIncidenciasService incidencias;
 
     public NotificacionController(INotificacionesCalidadService service) {
         this.service = Objects.requireNonNull(service, "El servicio de notificaciones no puede ser nulo");
+        this.incidencias = null;
+    }
+
+    @Autowired
+    public NotificacionController(
+            INotificacionesCalidadService service, IGestionIncidenciasService incidencias) {
+        this.service = Objects.requireNonNull(service, "El servicio de notificaciones no puede ser nulo");
+        this.incidencias = Objects.requireNonNull(incidencias, "La gestión de incidencias no puede ser nula");
+    }
+
+    /**
+     * CU-04: registra una incidencia asistencial o una encuesta de satisfacción.
+     */
+    @PostMapping("/incidencias")
+    @ResponseStatus(HttpStatus.CREATED)
+    public IncidenciaDTO registrarIncidenciaOEncuesta(
+            @RequestHeader(name = CABECERA_USUARIO, required = false) String usuarioId,
+            @RequestBody IncidenciaDTO incidencia,
+            HttpServletRequest peticion) {
+        return gestionIncidencias().registrar(incidencia, usuarioId, peticion.getRemoteAddr());
+    }
+
+    /**
+     * CU-04: consulta las incidencias y encuestas de un paciente.
+     */
+    @GetMapping("/incidencias")
+    public List<IncidenciaDTO> consultarIncidencias(
+            @RequestHeader(name = CABECERA_USUARIO, required = false) String usuarioId,
+            @RequestParam("pacienteId") String pacienteId,
+            HttpServletRequest peticion) {
+        return gestionIncidencias().consultarPorPaciente(pacienteId, usuarioId, peticion.getRemoteAddr());
+    }
+
+    private IGestionIncidenciasService gestionIncidencias() {
+        if (incidencias == null) {
+            throw new IllegalStateException("La gestión de incidencias y encuestas no está configurada");
+        }
+        return incidencias;
     }
 
     public NotificacionDTO enviarRecordatorioCita(String citaId, String pacienteId) {
