@@ -87,9 +87,30 @@ class ConsentimientoRepositoryInMemoryTest {
     }
 
     @Test
-    @DisplayName("Debe lanzar excepción al intentar guardar nulo")
+    @DisplayName("Debe lanzar excepción al intentar guardar nulo o sin identificador")
     void testGuardarNulo() {
         assertThrows(IllegalArgumentException.class, () -> repository.guardar(null));
+        ConsentimientoDTO sinId = new ConsentimientoDTO();
+        assertThrows(IllegalArgumentException.class, () -> repository.guardar(sinId));
+        sinId.setId("   ");
+        assertThrows(IllegalArgumentException.class, () -> repository.guardar(sinId));
+    }
+
+    @Test
+    @DisplayName("Debe aislar el almacén mediante copias defensivas al guardar y leer")
+    void testCopiasDefensivas() {
+        ConsentimientoDTO original = new ConsentimientoDTO(
+                "CONS-DEF", "PAC-DEF", "PRU-TAC", LocalDateTime.now(),
+                true, true, false, false, 85.0, "hashOrig"
+        );
+        ConsentimientoDTO guardado = repository.guardar(original);
+        original.setAlergiaContrasteYodado(true);
+        guardado.setFirmado(false);
+
+        Optional<ConsentimientoDTO> recuperado = repository.buscarPorId("CONS-DEF");
+        assertTrue(recuperado.isPresent());
+        assertFalse(recuperado.get().isAlergiaContrasteYodado());
+        assertTrue(recuperado.get().isFirmado());
     }
 }
 
