@@ -31,8 +31,9 @@ public class AnaliticaEstadisticasController {
         return service.generarInformeOperativoAgendas(fechaInicio, fechaFin);
     }
 
-    public Map<String, Object> generarCuadroMandoGlobal() {
-        return service.generarCuadroMandoGlobal();
+    public Map<String, Object> generarCuadroMandoGlobal(String usuarioSolicitanteId) {
+        validarIdentificador(usuarioSolicitanteId, "usuarioSolicitanteId");
+        return service.generarCuadroMandoGlobal(usuarioSolicitanteId);
     }
 
     private static void validarIdentificador(String valor, String nombre) {

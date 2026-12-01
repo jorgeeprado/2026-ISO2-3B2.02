@@ -110,7 +110,7 @@
 | **It. 21** | **CU-20:** Gestionar integración con sistemas externos (SSO/HCE/PACS) | `modulo-usuarios-seguridad` | Carlos | 29/11/2026 | En curso | ⚠️ Parcial en `develop` (SSO/Admisión); rama `feature/CU-20` (`84fd9dc`) sin rebasar/mergear | `v0.5.0` / `v1.0.0` | R, A, D, I, T |
 | **It. 22** | **CU-11:** Consultar estadísticas de prescripción médica | `modulo-analitica-estadisticas` | Javier | 09/11/2026 | 09/11/2026 | ✅ Implementado en `develop` / `main` (PR #36; falta JaCoCo en `pom.xml`) | `v0.4.0` | R, A, D, I, T |
 | **It. 23** | **CU-16:** Generar informes operativos de ocupación y demoras | `modulo-analitica-estadisticas` | Javier | 09/11/2026 | 09/11/2026 | ✅ Implementado en `develop` / `main` (PR #37; falta JaCoCo en `pom.xml`) | `v0.4.0` | R, A, D, I, T |
-| **It. 24** | **CU-21:** Generar estadísticas globales y cuadros de mando | `modulo-analitica-estadisticas` | Javier | 09/11/2026 | 09/11/2026 | ✅ Implementado en `develop` / `main` (PR #36; falta JaCoCo en `pom.xml`) | `v0.4.0` | R, A, D, I, T |
+| **It. 24** | **CU-21:** Generar estadísticas globales y cuadros de mando | `modulo-analitica-estadisticas` | Javier | 01/12/2026 | 01/12/2026 | ✅ Completado en `feature/CU-21-estadisticas-globales`; cobertura JaCoCo ≥80 % | `v1.0.0` | R, A, D, I, T |
 
 ### Cierre del Proyecto
 | Iteración | Alcance | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | Coste Asignado |

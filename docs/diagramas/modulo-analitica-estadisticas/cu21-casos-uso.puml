@@ -1,0 +1,20 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 24 | Versión: v1.0.0 | Autor: @javiglr
+left to right direction
+actor "ADMIN_SISTEMA" as Admin
+actor "Dirección" as Direccion
+
+rectangle "Módulo 7: Analítica y Estadísticas" {
+  usecase "Generar estadísticas globales\ny cuadro de mando (CU-21)" as CU21
+}
+
+Admin -- CU21
+Direccion -- CU21
+
+note right of CU21
+  Acceso de servicio comprobado mediante
+  el permiso RBAC EXPORTAR_ESTADISTICAS.
+  Dirección es actor funcional; el modelo
+  actual no define un rol DIRECCION.
+end note
+@enduml

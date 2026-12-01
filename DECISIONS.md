@@ -336,3 +336,24 @@
 - **Alternativas consideradas:** Romper la firma de los métodos existentes en `IRealizacionInformesService` (descartado para no romper `frontend/` ni tests de compatibilidad de `develop`).
 - **Motivo / Justificación:** Garantizar compatibilidad binaria, cero dependencias cruzadas (`RNF-09`) y cumplimiento verificable de ISO/IEC 25010 en el Módulo 3.
 - **Consecuencias:** Módulo 3 queda cerrado al 100 % en las 3 capas MVC con 68/68 tests en verde y cobertura JaCoCo de 92,96 % instrucciones / 81,21 % ramas.
+
+### D-039 · Umbral de cobertura JaCoCo para analítica (CU-21 / RNF-10)
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 24 · **Responsable:** Javier Gómez-Lobo Ramírez
+- **Contexto:** El Módulo 7 no verificaba cobertura mínima, aunque RNF-10 exige al menos un 80 % y los módulos comparables usan JaCoCo 0.8.12.
+- **Decisión:** Configurar `jacoco-maven-plugin:0.8.12` en `backend/modulo-analitica-estadisticas/pom.xml`, generar el informe durante `test` y ejecutar `check` en `verify`, con regla de instrucciones `BUNDLE` de mínimo 0.80.
+- **Motivo / Justificación:** Hacer el umbral medible y bloqueante en la validación Maven del módulo, manteniendo el patrón y versión del resto del backend.
+- **Consecuencias:** La compilación de verificación del módulo falla explícitamente si la cobertura de instrucciones queda por debajo del umbral.
+
+### D-040 · Autorización del cuadro global mediante RBAC existente (CU-21 / RNF-05 / RNF-09)
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 24 · **Responsable:** Javier Gómez-Lobo Ramírez
+- **Contexto:** El método de CU-21 no recibía identidad ni comprobaba permisos. El contrato común `IUsuariosSeguridadService` ya permite consultar permisos, y la matriz RBAC reserva `EXPORTAR_ESTADISTICAS` a `ADMIN_SISTEMA`.
+- **Decisión:** El contrato `IAnaliticaEstadisticasService.generarCuadroMandoGlobal` recibe el ID del solicitante; el servicio verifica `EXPORTAR_ESTADISTICAS` antes de consultar los datos y lanza `SecurityException` cuando se deniega. El controlador y `SescamBackendGateway` propagan el mismo ID; no se acepta un rol enviado por el cliente como prueba de identidad.
+- **Motivo / Justificación:** Aplicar el control en dominio y reutilizar el servicio de seguridad compartido sin importar implementaciones concretas de otros módulos.
+- **Consecuencias:** Los consumidores deben pasar un ID previamente autenticado. `DIRECCION` no existe como rol en el modelo RBAC actual; habilitarla requiere una decisión de equipo y actualización de esa matriz.
+
+### D-041 · Diagramas PlantUML versionados para CU-21
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 24 · **Responsable:** Javier Gómez-Lobo Ramírez
+- **Contexto:** El DoD de CU-21 exige documentación visual del caso de uso y de la solución MVC, pero el repositorio no dispone de artefactos diagramáticos para el Módulo 7.
+- **Decisión:** Versionar en `docs/diagramas/modulo-analitica-estadisticas/` los diagramas PlantUML de casos de uso, clases MVC y secuencia, con metadatos de iteración, versión y autor para su importación o recreación en Visual Paradigm 18.0.
+- **Motivo / Justificación:** Mantener diagramas editables, revisables en Git y alineados con la implementación.
+- **Consecuencias:** Los diagramas son fuente de documentación UML, no un archivo nativo `.vpp`; la secuencia refleja que CU-21 no consulta el catálogo, usado por otras operaciones analíticas.

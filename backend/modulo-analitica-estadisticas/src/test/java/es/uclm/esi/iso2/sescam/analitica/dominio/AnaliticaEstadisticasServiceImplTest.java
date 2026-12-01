@@ -19,6 +19,7 @@ import es.uclm.esi.iso2.sescam.common.enums.EstadoCita;
 import es.uclm.esi.iso2.sescam.common.enums.ModalidadPrueba;
 import es.uclm.esi.iso2.sescam.common.enums.Prioridad;
 import es.uclm.esi.iso2.sescam.common.interfaces.ICatalogoConfiguracionService;
+import es.uclm.esi.iso2.sescam.common.interfaces.IUsuariosSeguridadService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -45,6 +46,9 @@ class AnaliticaEstadisticasServiceImplTest {
 
     @Mock
     private ICatalogoConfiguracionService catalogo;
+
+    @Mock
+    private IUsuariosSeguridadService usuariosSeguridadService;
 
     @Mock
     private Clock clock;
@@ -274,13 +278,81 @@ class AnaliticaEstadisticasServiceImplTest {
     void generaCuadroGlobalAunqueNoHayaEstadisticas() {
         when(repositorio.buscarTodasLasEstadisticasOperativas()).thenReturn(List.of());
         when(repositorio.buscarTodasLasSolicitudes()).thenReturn(List.of());
+        when(usuariosSeguridadService.verificarPermiso("admin-1", "EXPORTAR_ESTADISTICAS"))
+                .thenReturn(true);
 
-        Map<String, Object> resultado = service.generarCuadroMandoGlobal();
+        Map<String, Object> resultado = service.generarCuadroMandoGlobal("admin-1");
 
         assertEquals(0, resultado.get("totalSolicitudes"));
         assertEquals(0, resultado.get("totalCitasProgramadas"));
         assertEquals(0.0, resultado.get("tiempoMedioEsperaDias"));
         assertEquals(0.0, resultado.get("porcentajeOcupacionAgendas"));
+    }
+
+    @Test
+    void consolidaMetricasGlobalesConPonderacionPorCitasProgramadas() {
+        LocalDate inicio = LocalDate.of(2026, 11, 1);
+        LocalDate fin = LocalDate.of(2026, 11, 30);
+        EstadisticaOperativaDTO primera =
+                new EstadisticaOperativaDTO(inicio, fin, 10, 7, 2, 3.0, 50.0, 4);
+        EstadisticaOperativaDTO segunda =
+                new EstadisticaOperativaDTO(inicio, fin, 30, 20, 6, 5.0, 80.0, 2);
+        when(usuariosSeguridadService.verificarPermiso("admin-1", "EXPORTAR_ESTADISTICAS"))
+                .thenReturn(true);
+        when(repositorio.buscarTodasLasEstadisticasOperativas()).thenReturn(List.of(primera, segunda));
+        when(repositorio.buscarTodasLasSolicitudes()).thenReturn(List.of(
+                solicitud("1", "RX", Prioridad.ORDINARIO, EstadoSolicitud.PENDIENTE_CITACION,
+                        AHORA.minusDays(1), false),
+                solicitud("2", "RX", Prioridad.ORDINARIO, EstadoSolicitud.CITADA,
+                        AHORA.minusDays(1), false),
+                solicitud("3", "RX", Prioridad.ORDINARIO, EstadoSolicitud.COMPLETADA,
+                        AHORA.minusDays(1), false)));
+
+        Map<String, Object> resultado = service.generarCuadroMandoGlobal("admin-1");
+
+        assertEquals(3, resultado.get("totalSolicitudes"));
+        assertEquals(40, resultado.get("totalCitasProgramadas"));
+        assertEquals(27, resultado.get("totalCitasRealizadas"));
+        assertEquals(8, resultado.get("totalCitasCanceladas"));
+        assertEquals(20.0, resultado.get("porcentajeCancelaciones"));
+        assertEquals(4.5, resultado.get("tiempoMedioEsperaDias"));
+        assertEquals(72.5, resultado.get("porcentajeOcupacionAgendas"));
+        assertEquals(6, resultado.get("solicitudesPendientesEnListaEspera"));
+    }
+
+    @Test
+    void rechazaSolicitanteSinPermisoAntesDeLeerDatosGlobales() {
+        when(usuariosSeguridadService.verificarPermiso("medico-1", "EXPORTAR_ESTADISTICAS"))
+                .thenReturn(false);
+
+        assertThrows(SecurityException.class,
+                () -> service.generarCuadroMandoGlobal("medico-1"));
+
+        verify(repositorio, never()).buscarTodasLasEstadisticasOperativas();
+        verify(repositorio, never()).buscarTodasLasSolicitudes();
+    }
+
+    @Test
+    void propagaFallosDelRepositorioAlGenerarCuadroGlobal() {
+        when(usuariosSeguridadService.verificarPermiso("admin-1", "EXPORTAR_ESTADISTICAS"))
+                .thenReturn(true);
+        when(repositorio.buscarTodasLasEstadisticasOperativas())
+                .thenThrow(new IllegalStateException("repositorio no disponible"));
+
+        assertThrows(IllegalStateException.class,
+                () -> service.generarCuadroMandoGlobal("admin-1"));
+    }
+
+    @Test
+    void propagaFallosDelCatalogoAlResolverEstadisticasDeMedico() {
+        when(repositorio.buscarSolicitudesPorMedico("medico-1")).thenReturn(List.of(
+                solicitud("1", "RX", Prioridad.ORDINARIO, EstadoSolicitud.PENDIENTE_CITACION,
+                        AHORA.minusDays(1), false)));
+        when(catalogo.obtenerTipoPrueba("RX"))
+                .thenThrow(new IllegalStateException("catalogo no disponible"));
+
+        assertThrows(IllegalStateException.class,
+                () -> service.consultarEstadisticasPrescripcionMedico("medico-1"));
     }
 
     private double tasaAdherencia(String medicoId) {

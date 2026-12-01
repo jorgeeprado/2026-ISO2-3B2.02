@@ -1,0 +1,43 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 24 | Versión: v1.0.0 | Autor: @javiglr
+skinparam packageStyle rectangle
+
+package "Presentación" {
+  class AnaliticaEstadisticasController {
+    - service: IAnaliticaEstadisticasService
+    + generarCuadroMandoGlobal(usuarioSolicitanteId): Map<String, Object>
+  }
+}
+
+package "Dominio" {
+  class AnaliticaEstadisticasServiceImpl {
+    - repositorio: IEstadisticasRepositorio
+    - catalogo: ICatalogoConfiguracionService
+    - usuariosSeguridadService: IUsuariosSeguridadService
+    - clock: Clock
+    + generarCuadroMandoGlobal(usuarioSolicitanteId): Map<String, Object>
+  }
+}
+
+package "Persistencia" {
+  interface IEstadisticasRepositorio
+  class EstadisticasRepositorioEnMemoria
+}
+
+package "Contratos compartidos (modulo-common-interfaces)" {
+  interface IAnaliticaEstadisticasService
+  interface ICatalogoConfiguracionService
+  interface IUsuariosSeguridadService
+  class EstadisticaOperativaDTO
+  class SolicitudPruebaDTO
+}
+
+AnaliticaEstadisticasController --> IAnaliticaEstadisticasService
+IAnaliticaEstadisticasService <|.. AnaliticaEstadisticasServiceImpl
+AnaliticaEstadisticasServiceImpl --> IEstadisticasRepositorio
+EstadisticasRepositorioEnMemoria ..|> IEstadisticasRepositorio
+AnaliticaEstadisticasServiceImpl --> ICatalogoConfiguracionService : CU-11
+AnaliticaEstadisticasServiceImpl --> IUsuariosSeguridadService : autorización CU-21
+AnaliticaEstadisticasServiceImpl ..> EstadisticaOperativaDTO : agregación
+AnaliticaEstadisticasServiceImpl ..> SolicitudPruebaDTO : conteo
+@enduml
