@@ -12,6 +12,7 @@ import es.uclm.esi.iso2.sescam.common.enums.ModalidadPrueba;
 import es.uclm.esi.iso2.sescam.common.enums.Prioridad;
 import es.uclm.esi.iso2.sescam.common.interfaces.IAnaliticaEstadisticasService;
 import es.uclm.esi.iso2.sescam.common.interfaces.ICatalogoConfiguracionService;
+import es.uclm.esi.iso2.sescam.common.interfaces.IUsuariosSeguridadService;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,16 +29,21 @@ import java.util.Objects;
 public class AnaliticaEstadisticasServiceImpl implements IAnaliticaEstadisticasService {
 
     private static final double SEGUNDOS_POR_DIA = 86_400.0;
+    private static final String PERMISO_EXPORTAR_ESTADISTICAS = "EXPORTAR_ESTADISTICAS";
     private final IEstadisticasRepositorio repositorio;
     private final ICatalogoConfiguracionService catalogo;
+    private final IUsuariosSeguridadService usuariosSeguridadService;
     private final Clock clock;
 
     public AnaliticaEstadisticasServiceImpl(
             IEstadisticasRepositorio repositorio,
             ICatalogoConfiguracionService catalogo,
+            IUsuariosSeguridadService usuariosSeguridadService,
             Clock clock) {
         this.repositorio = Objects.requireNonNull(repositorio, "El repositorio no puede ser nulo");
         this.catalogo = Objects.requireNonNull(catalogo, "El servicio de catálogo no puede ser nulo");
+        this.usuariosSeguridadService = Objects.requireNonNull(
+                usuariosSeguridadService, "El servicio de seguridad no puede ser nulo");
         this.clock = Objects.requireNonNull(clock, "El reloj no puede ser nulo");
     }
 
@@ -138,7 +144,14 @@ public class AnaliticaEstadisticasServiceImpl implements IAnaliticaEstadisticasS
     }
 
     @Override
-    public Map<String, Object> generarCuadroMandoGlobal() {
+    public Map<String, Object> generarCuadroMandoGlobal(String usuarioSolicitanteId) {
+        validarIdentificador(usuarioSolicitanteId, "usuarioSolicitanteId");
+        if (!usuariosSeguridadService.verificarPermiso(
+                usuarioSolicitanteId, PERMISO_EXPORTAR_ESTADISTICAS)) {
+            throw new SecurityException("Acceso denegado: el usuario [" + usuarioSolicitanteId
+                    + "] no tiene permiso " + PERMISO_EXPORTAR_ESTADISTICAS);
+        }
+
         List<EstadisticaOperativaDTO> estadisticas = repositorio.buscarTodasLasEstadisticasOperativas();
         List<SolicitudPruebaDTO> solicitudes = repositorio.buscarTodasLasSolicitudes();
         validarColeccion(estadisticas, "El repositorio devolvió una colección de estadísticas nula");

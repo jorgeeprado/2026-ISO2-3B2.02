@@ -33,15 +33,17 @@ class AnaliticaEstadisticasControllerTest {
                 .thenReturn(Map.of("totalSolicitudes", 2));
         when(service.generarInformeOperativoAgendas(inicio, fin))
                 .thenReturn(new EstadisticaOperativaDTO(inicio, fin, 2, 1, 0, 1.0, 50.0, 1));
-        when(service.generarCuadroMandoGlobal()).thenReturn(Map.of("totalCitasProgramadas", 2));
+        when(service.generarCuadroMandoGlobal("admin-1"))
+                .thenReturn(Map.of("totalCitasProgramadas", 2));
 
         assertEquals(Map.of("totalSolicitudes", 2),
                 controller.consultarEstadisticasPrescripcionMedico("medico-1"));
         assertEquals(2, controller.generarInformeOperativoAgendas(inicio, fin).getTotalCitasProgramadas());
-        assertEquals(Map.of("totalCitasProgramadas", 2), controller.generarCuadroMandoGlobal());
+        assertEquals(Map.of("totalCitasProgramadas", 2),
+                controller.generarCuadroMandoGlobal("admin-1"));
         verify(service).consultarEstadisticasPrescripcionMedico("medico-1");
         verify(service).generarInformeOperativoAgendas(inicio, fin);
-        verify(service).generarCuadroMandoGlobal();
+        verify(service).generarCuadroMandoGlobal("admin-1");
     }
 
     @Test
@@ -50,6 +52,8 @@ class AnaliticaEstadisticasControllerTest {
                 () -> controller.consultarEstadisticasPrescripcionMedico(null));
         assertThrows(IllegalArgumentException.class,
                 () -> controller.consultarEstadisticasPrescripcionMedico(" "));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.generarCuadroMandoGlobal(" "));
         assertThrows(NullPointerException.class,
                 () -> controller.generarInformeOperativoAgendas(null, fin));
         assertThrows(IllegalArgumentException.class,
