@@ -1,0 +1,48 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 20 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title CU-04 - Registrar incidencia o encuesta (It. 20, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+autonumber
+
+actor "Paciente / Médico" as Usuario
+participant "NotificacionController" as Controller
+participant "GestionIncidenciasService" as Service
+participant "IUsuariosSeguridadService" as Seguridad
+participant "ConsultaCitasService" as Citas
+participant "IAuditoriaService" as Auditoria
+participant "IIncidenciaRepository" as Repositorio
+
+Usuario -> Controller : POST /api/notificaciones/incidencias\n(X-Usuario-Id, IncidenciaDTO)
+Controller -> Service : registrar(incidencia, usuarioId, ip)
+Service -> Service : identificar solicitante y validar datos
+break sin usuario (401) o datos no válidos (400)
+  Service --> Controller : excepción
+  Controller --> Usuario : {"error": mensaje}
+end
+Service -> Seguridad : verificarPermiso(usuarioId, permiso)
+Seguridad --> Service : autorizado
+break no autorizado (403)
+  Service --> Controller : AccesoDenegadoException
+  Controller --> Usuario : {"error": mensaje}
+end
+opt la petición indica citaId
+  Service -> Citas : obtenerCita(citaId)
+  Citas --> Service : CitaDTO
+  break cita inexistente o de otro paciente (400)
+    Service --> Controller : IllegalArgumentException
+    Controller --> Usuario : {"error": mensaje}
+  end
+end
+Service -> Service : asignar id y fechaRegistro
+opt tipo CLINICA o REACCION_ADVERSA_CONTRASTE
+  Service -> Auditoria : registrarAccesoClinico(usuarioId, pacienteId,\n"CREACION", recurso, ip)
+end
+Service -> Repositorio : guardar(incidencia)
+Repositorio --> Service : Incidencia
+Service --> Controller : IncidenciaDTO
+Controller --> Usuario : 201 Created (IncidenciaDTO)
+
+note over Service, Repositorio
+  Si un puerto necesario falta o falla, o falla el repositorio, se lanza
+  ServicioNoDisponibleException (503). Un fallo previo a guardar no persiste nada.
+end note
+@enduml
