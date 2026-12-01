@@ -6,6 +6,7 @@ import es.uclm.esi.iso2.sescam.common.dto.RegistroRealizacionDTO;
 import es.uclm.esi.iso2.sescam.common.interfaces.IRealizacionInformesService;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Implementación principal del contrato IRealizacionInformesService para el Módulo 3.
@@ -50,15 +51,35 @@ public class RealizacionInformesService implements IRealizacionInformesService {
 
     @Override
     public RegistroRealizacionDTO registrarRealizacionPrueba(RegistroRealizacionDTO registro) {
-        if (realizacionPruebasService == null) {
-            throw new UnsupportedOperationException("El servicio de realización de pruebas no ha sido inyectado");
-        }
-        return realizacionPruebasService.registrarRealizacionPrueba(registro);
+        return exigirServicioRealizacion().registrarRealizacionPrueba(registro);
+    }
+
+    @Override
+    public RegistroRealizacionDTO registrarRealizacionPrueba(RegistroRealizacionDTO registro,
+                                                              String pacienteId,
+                                                              String tipoPruebaId,
+                                                              boolean esResonanciaMagnetica) {
+        return exigirServicioRealizacion().registrarRealizacion(registro, pacienteId, tipoPruebaId, esResonanciaMagnetica);
+    }
+
+    @Override
+    public Optional<RegistroRealizacionDTO> consultarRegistroPorCita(String citaId) {
+        return exigirServicioRealizacion().consultarPorCitaId(citaId);
+    }
+
+    @Override
+    public Optional<RegistroRealizacionDTO> consultarRegistroPorStudyInstanceUID(String studyInstanceUID) {
+        return exigirServicioRealizacion().consultarPorStudyInstanceUID(studyInstanceUID);
     }
 
     @Override
     public List<InformeRadiologicoDTO> consultarHistorialPruebas(String pacienteId) {
         return exigirServicioInformes().consultarHistorialPruebas(pacienteId);
+    }
+
+    @Override
+    public List<InformeRadiologicoDTO> consultarHistorialPruebas(String pacienteId, String usuarioSolicitanteId) {
+        return exigirServicioInformes().consultarHistorialPruebas(pacienteId, usuarioSolicitanteId);
     }
 
     @Override
@@ -74,6 +95,18 @@ public class RealizacionInformesService implements IRealizacionInformesService {
     @Override
     public InformeRadiologicoDTO firmarInformeDigitalmente(String informeId, String medicoRadiologoId, String firmaDigitalHash) {
         return exigirServicioInformes().firmarInformeDigitalmente(informeId, medicoRadiologoId, firmaDigitalHash);
+    }
+
+    @Override
+    public byte[] cargarSerieDicomVisor(String studyInstanceUID, String usuarioId, String pacienteId) {
+        return exigirServicioInformes().cargarSerieDicomVisor(studyInstanceUID, usuarioId, pacienteId);
+    }
+
+    private RealizacionPruebasServiceImpl exigirServicioRealizacion() {
+        if (realizacionPruebasService == null) {
+            throw new UnsupportedOperationException("El servicio de realización de pruebas no ha sido inyectado");
+        }
+        return realizacionPruebasService;
     }
 
     private InformeClinicoServiceImpl exigirServicioInformes() {

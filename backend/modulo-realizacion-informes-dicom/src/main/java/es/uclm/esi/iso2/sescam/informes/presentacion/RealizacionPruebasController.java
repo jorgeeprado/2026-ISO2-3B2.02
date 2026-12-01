@@ -1,20 +1,21 @@
 package es.uclm.esi.iso2.sescam.informes.presentacion;
 
 import es.uclm.esi.iso2.sescam.common.dto.RegistroRealizacionDTO;
-import es.uclm.esi.iso2.sescam.informes.dominio.RealizacionPruebasServiceImpl;
+import es.uclm.esi.iso2.sescam.common.interfaces.IRealizacionInformesService;
 
 import java.util.Objects;
 import java.util.Optional;
 
 /**
  * Controlador de la capa de presentación para documentar la ejecución técnica y clínica de pruebas (CU-10).
- * Expone endpoints o métodos invocados desde el terminal de sala diagnóstica o visor de estación de trabajo.
+ * Expone endpoints o métodos invocados desde el terminal de sala diagnóstica o visor de estación de trabajo,
+ * desacoplado 100% mediante la interfaz {@link IRealizacionInformesService} (RNF-09).
  */
 public class RealizacionPruebasController {
 
-    private final RealizacionPruebasServiceImpl realizacionService;
+    private final IRealizacionInformesService realizacionService;
 
-    public RealizacionPruebasController(RealizacionPruebasServiceImpl realizacionService) {
+    public RealizacionPruebasController(IRealizacionInformesService realizacionService) {
         this.realizacionService = Objects.requireNonNull(realizacionService, "El servicio de realizacion no puede ser nulo");
     }
 
@@ -31,7 +32,7 @@ public class RealizacionPruebasController {
                                                            String pacienteId,
                                                            String tipoPruebaId,
                                                            boolean esRM) {
-        return realizacionService.registrarRealizacion(registro, pacienteId, tipoPruebaId, esRM);
+        return realizacionService.registrarRealizacionPrueba(registro, pacienteId, tipoPruebaId, esRM);
     }
 
     /**
@@ -41,7 +42,7 @@ public class RealizacionPruebasController {
      * @return Optional con el DTO si existe.
      */
     public Optional<RegistroRealizacionDTO> consultarRegistroPorCita(String citaId) {
-        return realizacionService.consultarPorCitaId(citaId);
+        return realizacionService.consultarRegistroPorCita(citaId);
     }
 
     /**
@@ -51,7 +52,7 @@ public class RealizacionPruebasController {
      * @return Optional con el DTO si existe.
      */
     public Optional<RegistroRealizacionDTO> consultarRegistroPorStudyInstanceUID(String studyInstanceUID) {
-        return realizacionService.consultarPorStudyInstanceUID(studyInstanceUID);
+        return realizacionService.consultarRegistroPorStudyInstanceUID(studyInstanceUID);
     }
 }
 

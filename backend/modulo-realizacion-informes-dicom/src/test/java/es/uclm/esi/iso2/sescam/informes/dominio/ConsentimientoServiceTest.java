@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.sescam.informes.dominio;
 
 import es.uclm.esi.iso2.sescam.common.dto.ConsentimientoDTO;
+import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
 import es.uclm.esi.iso2.sescam.informes.persistencia.IConsentimientoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -180,6 +181,44 @@ class ConsentimientoServiceTest {
         boolean apto = service.validarConsentimientoPrevio("PAC-01", "PRU-TAC-CONTRASTE");
 
         assertFalse(apto, "RN-04 exige bloquear si el filtrado glomerular < 30 ml/min por riesgo de nefrotoxicidad");
+    }
+
+    @Test
+    @DisplayName("RN-04: Debe bloquear la realización si el paciente presenta alergia al contraste yodado")
+    void testValidarConsentimientoPrevioAlergiaContraste() {
+        ConsentimientoDTO c = new ConsentimientoDTO(
+                "CONS-ALERGIA", "PAC-01", "PRU-TAC-CONTRASTE", LocalDateTime.now(),
+                true, true, true, false, 85.0, "hash12345"
+        );
+        when(repositoryMock.buscarPorPacienteYPrueba("PAC-01", "PRU-TAC-CONTRASTE")).thenReturn(Optional.of(c));
+
+        assertFalse(service.validarConsentimientoPrevio("PAC-01", "PRU-TAC-CONTRASTE"));
+    }
+
+    @Test
+    @DisplayName("RN-07: Debe registrar auditoría síncrona al firmar y al validar el consentimiento")
+    void testAuditoriaSincronaConsentimiento() {
+        IAuditoriaService auditoriaMock = mock(IAuditoriaService.class);
+        ConsentimientoService auditado = new ConsentimientoService(repositoryMock, auditoriaMock);
+
+        ConsentimientoDTO input = new ConsentimientoDTO();
+        input.setId("CONS-AUD-1");
+        input.setPacienteId("PAC-77");
+        input.setTipoPruebaId("PRU-TAC");
+        input.setChecklistSeguridadCompletado(true);
+        input.setValorFiltradoGlomerular(80.0);
+
+        when(repositoryMock.guardar(any(ConsentimientoDTO.class))).thenAnswer(inv -> inv.getArgument(0));
+        auditado.firmarConsentimiento(input);
+        verify(auditoriaMock).registrarAccesoClinico(
+                "PAC-77", "PAC-77", "FIRMA", "CONSENTIMIENTO_INFORMADO:CONS-AUD-1", "MODULO-3-CONSENTIMIENTO");
+
+        input.setFirmado(true);
+        input.setFirmaDigitalHash("HASH");
+        when(repositoryMock.buscarPorPacienteYPrueba("PAC-77", "PRU-TAC")).thenReturn(Optional.of(input));
+        assertTrue(auditado.validarConsentimientoPrevio("PAC-77", "PRU-TAC"));
+        verify(auditoriaMock).registrarAccesoClinico(
+                "PAC-77", "PAC-77", "VALIDACION_SEGURIDAD", "CONSENTIMIENTO_INFORMADO:PRU-TAC:APTO", "MODULO-3-CONSENTIMIENTO");
     }
 
     @Test
