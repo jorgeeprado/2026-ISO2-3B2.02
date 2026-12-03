@@ -42,11 +42,11 @@
 
 ## 2. Calendario de Liberaciones (Releases SemVer)
 
-- **Release v0.1.0 (28/10/2026, reestructurada el 22/11/2026) · Hito 0 (Inicio):**  
+- **Release v0.1.0 (planificada 28/10/2026, reestructurada el 22/11/2026 · no publicada, desviación `D-045`) · Hito 0 (Inicio):**  
   Esqueleto multimódulo Maven, contratos compartidos, guardarraíles (`CONTEXT.md`, `DECISIONS.md`, `PLAN.md`) y posterior reestructuración física Cliente-Servidor (`modulo-common-interfaces`, `backend/`, `frontend/` — PR #19, PR #58 / `D-032`).
-- **Release v0.2.0 (04/11/2026 — consolidación parcial 08–22/11/2026) · Hito 1 (Cimientos Maestros - Oleada 1):**  
+- **Release v0.2.0 (planificada 04/11/2026 — consolidación parcial 08–22/11/2026 · no publicada, desviación `D-045`) · Hito 1 (Cimientos Maestros - Oleada 1):**  
   Gestión de usuarios/seguridad RBAC (`CU-18`, `CU-12`) y Agendas diarias de salas/facultativos (`CU-14`) integradas en `develop`. **Deuda pendiente:** alinear `CU-17` (`CatalogoServiceImpl` → `ICatalogoConfiguracionService`, capas MVC y JaCoCo).
-- **Release v0.3.0 (13/11/2026 — Bloque 1) · Hito 2 (Core Clínico Prescripción/Citas - Oleada 2):**  
+- **Release v0.3.0 (planificada 13/11/2026 — Bloque 1 · no publicada, desviación `D-045`) · Hito 2 (Core Clínico Prescripción/Citas - Oleada 2):**  
   Prescripciones médicas (`CU-06`, `CU-07`), Listas de espera (`CU-15`), Citación administrativa definitiva (`CU-13`) y consulta/autogestión (`CU-01`, `CU-08`). **Deuda pendiente:** añadir `AutogestionCitasController` y tests/fix `pacienteId` en `CU-01` (Pedro/Pablo). *(Nota: PR #59 de `CU-07` ya quedó integrada en `develop`).*
 - **Release v0.4.0 (Liberada en `main` el 30/11/2026 · PR #82 / `97ea2ca`) · Hito 3 (Ejecución, Visor DICOM e Informes - Oleada 3):**  
   Checklist/Consentimiento (`CU-22`), Realización de prueba (`CU-10`), Auditoría inmutable (`CU-19`), Notificaciones (`CU-02`), Visor/Informes DICOM (`CU-09` con alerta `CU-24`) e Historial base (`CU-03`), retrofusionada en `develop` mediante PR #83 (`0.5.0-SNAPSHOT`). Tag `v0.4.0` verificado en `main` (`97ea2ca`).

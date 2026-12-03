@@ -394,3 +394,33 @@
   - La paginación se aplica en la capa de presentación, sobre el resultado ya filtrado: reduce la respuesta, no la consulta a base de datos.
   - La unicidad de la encuesta se garantiza dentro de una instancia de la aplicación; con varias instancias haría falta una restricción en base de datos.
   - Quedan pendientes: la consulta y el marcado de notificaciones y la alerta de CU-24 no aplican RBAC (requiere acordarlo con los módulos consumidores) y los diagramas de CU-02 y CU-24, que el equipo elaborará más adelante.
+
+---
+
+### D-044 · Desviación: ausencia de integración continua hasta el 03/12/2026 (SCMP / RNF-10)
+- **Fecha:** 03/12/2026 · **Fase:** Construcción · **Iteración:** N.2 (#69) · **Responsable:** Javier Gómez-Lobo Ramírez (registro) · Equipo 3B2.02
+- **Contexto:** El Plan de Gestión de la Configuración (wiki, apartado 3) establece que ninguna rama se integra en `develop` ni en `main` sin verificación de compilación y tests, y lista GitHub Actions como elemento de configuración. Sin embargo, desde el primer commit (05/10/2026) hasta el 03/12/2026 el repositorio no tuvo ningún workflow de CI: la compilación, los tests (Surefire) y la cobertura (JaCoCo) solo se comprobaban si cada integrante ejecutaba `mvn` en su ordenador, y GitHub no verificaba nada en las Pull Requests. La profesora lo señaló en la revisión del repositorio del 03/12/2026.
+- **Causa:** El workflow de la práctica de Maven (S.02.07, diapositivas 29 a 33) no se incorporó en la Iteración 0 y la verificación se dejó en manos de la ejecución local de cada integrante, sin comprobación automática ni registro en GitHub.
+- **Decisión:**
+  - Añadir `.github/workflows/maven.yml` ("Build con Maven"), según la diapositiva 32 de S.02.07 con `java-version: '17'`: ejecuta `mvn -B verify` (compilación, tests Surefire y umbral JaCoCo) en cada push y Pull Request a `develop` y `main`.
+  - Añadir JaCoCo 0.8.12 a los módulos que no lo tenían (`modulo-common-interfaces`, `frontend`, `modulo-catalogo-configuracion`). `frontend` y `modulo-catalogo-configuracion` aplican el umbral del 80 %; `modulo-common-interfaces` solo genera el informe, porque contiene DTO, enumerados e interfaces sin lógica de negocio.
+  - Integrado mediante PR #92 (`feature/CI-github-actions` → `develop`), aprobada por Marcos Díaz-Pavón Romero. **CI activo desde el 03/12/2026 (~20:50, commit `700e643`)**, primera ejecución en verde sobre `develop`.
+  - Proteger `develop` y `main` exigiendo el check `build` en verde y una aprobación antes de fusionar (configuración del repositorio a cargo del Coordinador SCMP).
+- **Consecuencias:**
+  - Las Pull Requests fusionadas entre el 05/10/2026 y el 03/12/2026 no tienen verificación automática registrada en GitHub.
+  - Desde PR #92, ninguna PR se aprueba con la build en rojo ni se usa `-DskipTests` para que salga verde (S.04.01, diapositiva 24).
+
+### D-045 · Desviación: releases `v0.1.0`, `v0.2.0` y `v0.3.0` no publicadas
+- **Fecha:** 03/12/2026 · **Fase:** Construcción · **Responsable:** Javier Gómez-Lobo Ramírez (registro) · Equipo 3B2.02
+- **Contexto:** `PLAN.md` y la wiki (Gestión de la Configuración, apartado 4.2) planificaban las releases `v0.1.0` (28/10/2026), `v0.2.0` (04/11/2026) y `v0.3.0` (13/11/2026). En GitHub solo existe el tag y la release `v0.4.0` (30/11/2026, PR #82).
+- **Decisión:** No crear ahora las releases `v0.1.0` a `v0.3.0` a posteriori, por indicación de la profesora, y registrarlo como desviación de la planificación. Los hitos correspondientes quedan consolidados en `v0.4.0`. Se mantienen `v0.5.0` y `v1.0.0` como próximas liberaciones.
+- **Consecuencias:** Las fechas de `v0.1.0` a `v0.3.0` en `PLAN.md` son fechas planificadas, no liberaciones reales.
+
+### D-046 · Desviación: Pull Requests fusionadas sin aprobación registrada en GitHub
+- **Fecha:** 03/12/2026 · **Fase:** Construcción · **Responsable:** Javier Gómez-Lobo Ramírez (registro) · Equipo 3B2.02
+- **Contexto:** El SCMP exige que toda PR sea revisada por pares antes de integrarse. Hasta el 03/12/2026, de 49 PR fusionadas solo 2 (#46 y #47) tenían una aprobación registrada (*Review > Approve*); 18 fueron fusionadas por su propio autor. La regla del repositorio exigía PR, pero con 0 aprobaciones requeridas. Las PR tampoco indicaban qué había generado la IA y qué habían revisado los integrantes, y la mayoría no enlazaba su issue con `Closes #N`.
+- **Decisión:**
+  - Desde PR #92, toda PR se aprueba en GitHub por alguien distinto del autor antes de fusionarla; las PR del Coordinador las aprueba otro integrante.
+  - Plantilla `.github/pull_request_template.md` con los apartados *Uso de IA* (qué hizo la IA y qué revisaron los humanos), `Closes #N` y la casilla de aprobación.
+  - Al terminar, se mueve la tarjeta de la issue en el tablero.
+- **Consecuencias:** Las PR anteriores no pueden aprobarse retroactivamente; queda registrado aquí como desviación del proceso.
