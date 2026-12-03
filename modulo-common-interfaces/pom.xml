@@ -23,5 +23,31 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.12</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>coverage-report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <!-- Sin umbral del 80 %: el módulo solo contiene DTO, enums e interfaces
+                         (contratos sin lógica de negocio). Se genera el informe para que conste. -->
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>
 
