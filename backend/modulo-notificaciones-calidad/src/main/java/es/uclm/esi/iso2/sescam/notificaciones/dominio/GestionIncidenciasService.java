@@ -111,6 +111,13 @@ public class GestionIncidenciasService implements IGestionIncidenciasService {
         validada.setId(UUID.randomUUID().toString());
         validada.setFechaRegistro(LocalDateTime.now(clock));
         Incidencia incidencia = new Incidencia(validada, solicitante);
+        if (incidencia.esEncuesta()) {
+            // Comprobación y guardado van juntos para que dos envíos simultáneos no dupliquen (D-043).
+            synchronized (this) {
+                exigirEncuestaUnica(validada);
+                return guardar(incidencia);
+            }
+        }
 
         // La auditoría precede a la escritura: nunca queda un dato clínico sin traza (RN-07).
         if (incidencia.afectaDatosClinicos()) {
@@ -121,6 +128,22 @@ public class GestionIncidenciasService implements IGestionIncidenciasService {
                     RECURSO_AUDITADO + incidencia.getId(),
                     ipOrigen);
         }
+        return guardar(incidencia);
+    }
+
+    private void exigirEncuestaUnica(IncidenciaDTO encuesta) {
+        boolean repetida = invocar(
+                () -> repository.buscarPorPaciente(encuesta.getPacienteId()),
+                "No se ha podido guardar el registro. Inténtelo de nuevo más tarde.")
+                .stream()
+                .anyMatch(previa -> previa.esEncuesta()
+                        && encuesta.getCitaId().equals(previa.getDto().getCitaId()));
+        if (repetida) {
+            throw new IllegalArgumentException("Ya existe una encuesta de satisfacción para esta cita");
+        }
+    }
+
+    private IncidenciaDTO guardar(Incidencia incidencia) {
         return invocar(
                 () -> repository.guardar(incidencia),
                 "No se ha podido guardar el registro. Inténtelo de nuevo más tarde.")

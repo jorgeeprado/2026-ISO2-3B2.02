@@ -106,6 +106,17 @@ class NotificacionesCalidadServiceTest {
     }
 
     @Test
+    void unErrorInesperadoDeUnCanalNoImpideIntentarLosDemas() throws Exception {
+        doThrow(new IllegalStateException("Fallo no previsto")).when(correo).enviar(any());
+
+        NotificacionDispatchException error = assertThrows(NotificacionDispatchException.class,
+                () -> service.emitirAlertaHallazgoCritico("medico-7", "informe-3", "Hemorragia"));
+
+        assertEquals(EstadoEnvio.PARCIAL, error.getEstadoEnvio());
+        verify(sms).enviar(any());
+    }
+
+    @Test
     void falloDeTodosLosCanalesPersisteEstadoFallidoYPropagaElError() throws Exception {
         doThrow(new NotificacionDeliveryException("No disponible"))
                 .when(correo).enviar(any(NotificacionDTO.class));

@@ -375,5 +375,22 @@
   - El método del contrato común (usado por `SescamBackendGateway`) valida, verifica la cita y audita con actor `NO_IDENTIFICADO`, pero **no aplica RBAC**: su consumidor debe haber autorizado la operación.
   - `X-Usuario-Id` presupone una autenticación previa; este módulo no valida tokens SSO. La condición "sobre uno mismo" exige que el identificador de usuario coincida con `pacienteId`.
   - La aplicación integradora debe inyectar los puertos de los módulos 1 y 5. En la matriz actual, `ADMINISTRATIVO_ADMISION` no tiene `REGISTRAR_INCIDENCIA`.
-  - No se impide registrar más de una encuesta para la misma cita.
+  - No se impide registrar más de una encuesta para la misma cita (resuelto en D-043).
   - Los diagramas de CU-04 se versionan en `docs/diagramas/modulo-notificaciones-calidad/`, siguiendo D-041.
+
+---
+
+### D-043 · Correcciones y trazabilidad del Módulo 4 (CU-02, CU-04 y CU-24)
+- **Fecha:** 03/12/2026 · **Fase:** Construcción · **Iteraciones:** 14, 18 y 20 · **Responsable:** Marcos Díaz-Pavón Romero
+- **Contexto:** Al revisar el módulo se detectó que un error no previsto en un canal impedía intentar los demás y dejaba la notificación en `PENDIENTE`; que se admitían varias encuestas para una misma cita; que el criterio de paginación de CU-02.2 (#27) no estaba cubierto; y que no había pruebas ISO/IEC 25010 de CU-02 ni CU-24.
+- **Decisión:**
+  - El despacho captura también `RuntimeException` de cada canal: se intentan todos y el estado queda `PARCIAL` o `FALLIDA`.
+  - Solo se admite una encuesta por paciente y cita; la repetida se rechaza con 400.
+  - `GET /api/notificaciones` admite los parámetros opcionales `pagina` (desde 0) y `tamano` (1 a 100, 20 por defecto). Sin ellos devuelve la lista completa.
+  - Se añade `NotificacionesAlertasCalidadIso25010Test` (`RNF-01`, `RNF-07`).
+  - La trazabilidad del módulo se recoge en `docs/trazabilidad-modulo4.md`.
+- **Alternativas consideradas:** Paginar en el repositorio o cambiar el contrato común (descartado para no afectar a otros módulos).
+- **Consecuencias:**
+  - La paginación se aplica en la capa de presentación, sobre el resultado ya filtrado: reduce la respuesta, no la consulta a base de datos.
+  - La unicidad de la encuesta se garantiza dentro de una instancia de la aplicación; con varias instancias haría falta una restricción en base de datos.
+  - Quedan pendientes: la consulta y el marcado de notificaciones y la alerta de CU-24 no aplican RBAC (requiere acordarlo con los módulos consumidores) y los diagramas de CU-02 y CU-24, que el equipo elaborará más adelante.

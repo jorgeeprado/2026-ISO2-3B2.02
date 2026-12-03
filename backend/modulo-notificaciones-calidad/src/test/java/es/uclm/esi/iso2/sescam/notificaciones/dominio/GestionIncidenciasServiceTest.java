@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -162,6 +163,19 @@ class GestionIncidenciasServiceTest {
     }
 
     // --- Trazabilidad con citas ---
+
+    @Test
+    void rechazaUnaSegundaEncuestaDeLaMismaCita() {
+        IncidenciaDTO primera = service.registrar(encuesta(5));
+        when(repository.buscarPorPaciente(primera.getPacienteId()))
+                .thenReturn(List.of(new Incidencia(primera, null)));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> service.registrar(encuesta(2)));
+
+        assertTrue(error.getMessage().contains("Ya existe una encuesta"));
+        verify(repository, times(1)).guardar(any());
+    }
 
     @Test
     void rechazaUnaCitaInexistente() {
