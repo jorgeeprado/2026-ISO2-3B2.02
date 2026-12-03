@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>es.uclm.esi.iso2</groupId>
+        <artifactId>sescam-radiodiagnostico-parent</artifactId>
+        <version>0.5.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>frontend</artifactId>
+    <packaging>jar</packaging>
+
+    <name>SESCAM :: Frontend (Cliente)</name>
+    <description>Capa de presentación y cliente desacoplado del sistema (RNF-11)</description>
+
+    <dependencies>
+        <!-- Dependencia estricta ÚNICAMENTE del módulo común de interfaces (RNF-09 y RNF-11) -->
+        <dependency>
+            <groupId>es.uclm.esi.iso2</groupId>
+            <artifactId>modulo-common-interfaces</artifactId>
+        </dependency>
+
+        <!-- Testing con JUnit 5 y Mockito -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

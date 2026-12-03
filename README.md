@@ -7,7 +7,7 @@
 
 Proyecto de curso de **Ingeniería del Software II (Curso 2026/27)**  
 Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, Ciudad Real)**  
-**Grupo de Prácticas:** 3B1.01  
+**Grupo de Prácticas:** 3B2.02  
 
 ---
 
@@ -15,7 +15,7 @@ Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, 
 
 | Integrante | Rol en Equipo | Módulo Asignado | Casos de Uso |
 | :--- | :--- | :--- | :--- |
-| **Jorge Prado Novillo** | Desarrollador | `modulo-realizacion-informes-dicom` (Módulo 3) | CU-03, CU-09, CU-10, CU-22 |
+| **Jorge Prado Novillo** | **Coordinador (SCMP / PRs / SemVer) y Desarrollador** | `modulo-realizacion-informes-dicom` (Módulo 3) | CU-03, CU-09, CU-10, CU-22 |
 | **Javier Gómez-Lobo Ramírez** | Desarrollador | `modulo-analitica-estadisticas` (Módulo 7) | CU-11, CU-16, CU-21 |
 | **Carlos de la Dueña Marques** | Desarrollador | `modulo-usuarios-seguridad` (Módulo 5) | CU-12, CU-18, CU-19, CU-20 |
 | **Pablo Sánchez Orozco** | Desarrollador | `modulo-citas-agendas` (Módulo 1) & `modulo-catalogo-configuracion` (Módulo 6) | CU-01, CU-08, CU-13, CU-14, CU-15, CU-23, CU-17 |
@@ -27,24 +27,31 @@ Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, 
 
 ## 🏛️ Arquitectura del Software (Spec-Driven Development)
 
-El sistema está diseñado bajo el principio de **máxima cohesión y mínimo acoplamiento** exigido por la asignatura, estructurado en **8 submódulos Maven**:
+El sistema está diseñado bajo el principio de **máxima cohesión y mínimo acoplamiento** exigido por la asignatura, estructurado bajo una **arquitectura Cliente-Servidor (RNF-11)** en módulos Maven:
 
 ```
-2026-ISO2-3B1.01/
-├── pom.xml (Parent POM con dependencias y gestión centralizada)
+2026-ISO2-3B2.02/
+├── pom.xml (Parent POM con dependencias y gestión centralizada de los bloques Maven)
 ├── CONTEXT.md (Guardarraíl: dominio SESCAM, actores, reglas RN-01..08, RNF ISO 25010)
-├── DECISIONS.md (Guardarraíl: Architecture Decision Records D-001..08)
-├── PLAN.md (Guardarraíl: planificación PUD de 24 iteraciones, costes y releases SemVer)
+├── DECISIONS.md (Guardarraíl: ADRs D-001..D-038, Gobierno SCMP y Prompt Maestro SDD)
+├── PLAN.md (Guardarraíl: planificación PUD de 24 iteraciones, fechas reales y releases SemVer)
+├── DIAGNOSTICO_SESCAM.md (Auditoría técnica y trazabilidad de entregas Bloque 1 y 2)
+│
+├── docs/
+│   └── actas/                      <-- ACTAS DEFINITIVAS (Validadas por el Coordinador)
 │
 ├── modulo-common-interfaces/       <-- CONTRATOS COMPARTIDOS (DTOs, Enums, Interfaces de Servicios)
 │
-├── modulo-citas-agendas/           <-- Módulo 1 (Pedro y Pablo)
-├── modulo-prescripcion-seguimiento/<-- Módulo 2 (Inés)
-├── modulo-realizacion-informes-dicom/ <-- Módulo 3 (Jorge)
-├── modulo-notificaciones-calidad/  <-- Módulo 4 (Marcos)
-├── modulo-usuarios-seguridad/      <-- Módulo 5 (Carlos)
-├── modulo-catalogo-configuracion/  <-- Módulo 6 (Pedro y Pablo)
-└── modulo-analitica-estadisticas/  <-- Módulo 7 (Javier)
+├── backend/                        <-- SERVIDOR (Contenedor de los 7 módulos de negocio)
+│   ├── modulo-citas-agendas/           <-- Módulo 1 (Pedro y Pablo)
+│   ├── modulo-prescripcion-seguimiento/<-- Módulo 2 (Inés)
+│   ├── modulo-realizacion-informes-dicom/ <-- Módulo 3 (Jorge)
+│   ├── modulo-notificaciones-calidad/  <-- Módulo 4 (Marcos)
+│   ├── modulo-usuarios-seguridad/      <-- Módulo 5 (Carlos)
+│   ├── modulo-catalogo-configuracion/  <-- Módulo 6 (Pedro y Pablo)
+│   └── modulo-analitica-estadisticas/  <-- Módulo 7 (Javier)
+│
+└── frontend/                       <-- CLIENTE (Gateway desacoplado y UI multiplataforma)
 ```
 
 > ⚠️ **Regla de oro arquitectónica (RNF-09):**  
@@ -91,13 +98,16 @@ mvn clean package
      ```bash
      git commit -m "feat(modulo-3): especificacion de interfaces para CU-09 (#14)"
      ```
-4. **Pull Requests (PR):**
-   - Una vez finalizada la tarea y verificados los tests (`mvn test`), se sube la rama y se abre un PR contra `develop` para revisión por pares (*Code Review*).
+4. **Pull Requests (PR) y Gobierno SemVer (`D-036`):**
+   - Una vez finalizada la tarea y verificados los tests (`mvn clean test`) y el **Prompt Maestro SDD (`D-037`)**, se sube la rama y se abre una PR contra `develop` para revisión y aprobación por el Coordinador (`@jorgeeprado`) / pares.
+   - Versionado actual: **`main` en `v0.4.0`** (cierre de Oleada 3) y **`develop` en `0.5.0-SNAPSHOT`** (camino a `v0.5.0` y `v1.0.0`).
 
 ---
 
 ## 📚 Documentación y Enlaces Clave
 - [CONTEXT.md](CONTEXT.md): Contexto y reglas del negocio hospitalario.
-- [DECISIONS.md](DECISIONS.md): Justificación técnica de decisiones arquitectónicas.
-- [PLAN.md](PLAN.md): Planificación temporal, costes, agenda y matriz RADIT.
-- [Wiki del Proyecto](https://github.com/KevinRuedas183/ISO24-ISO2-C01/wiki): Actas de reuniones, seguimiento y guías.
+- [DECISIONS.md](DECISIONS.md): Justificación técnica de decisiones arquitectónicas (`D-001`..`D-038`) y Prompt Maestro SDD.
+- [PLAN.md](PLAN.md): Planificación temporal, estado real en `develop`, costes, releases SemVer y matriz RADIT.
+- [DIAGNOSTICO_SESCAM.md](DIAGNOSTICO_SESCAM.md): Auditoría integral de configuración y trazabilidad.
+- [docs/actas/](docs/actas/README.md): Actas definitivas validadas por el Coordinador (listas para sincronizar con la Wiki).
+- [Wiki del Proyecto](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki): Actas de reuniones, seguimiento y guías.

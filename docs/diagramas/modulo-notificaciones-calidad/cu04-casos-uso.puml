@@ -1,0 +1,34 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 20 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title Módulo 4 - Casos de uso (It. 20, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+left to right direction
+
+actor "PACIENTE" as Paciente
+actor "MEDICO" as Medico
+Medico --|> Paciente
+
+rectangle "Módulo 4: Notificaciones y Calidad" {
+  usecase "Emitir y consultar notificaciones\ny recordatorios (CU-02)" as CU02
+  usecase "Comunicar incidencias y\nencuestas de satisfacción (CU-04)" as CU04
+  usecase "Emitir alerta clínica por\nhallazgo crítico (CU-24)" as CU24
+}
+
+usecase "Crear y consultar informes\nclínicos (CU-09, Módulo 3)" as CU09
+usecase "Verificar permisos RBAC\n(CU-18, Módulo 5)" as CU18
+usecase "Auditar acceso a datos\nclínicos (CU-19, Módulo 5)" as CU19
+
+Paciente -- CU02
+Paciente -- CU04
+Medico -- CU24
+
+CU24 .> CU09 : <<extend>>
+CU04 .> CU18 : <<include>>
+CU19 .> CU04 : <<extend>>
+
+note right of CU04
+  RN-05: el médico hereda los casos de uso del paciente.
+  La verificación RBAC se aplica en el endpoint REST (D-042).
+  La auditoría solo se extiende en incidencias
+  CLINICA y REACCION_ADVERSA_CONTRASTE (RN-07).
+end note
+@enduml

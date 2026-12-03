@@ -2,7 +2,9 @@
 
 > **Documento Guardarraíl para Agentes de IA y Desarrolladores Humanos (Spec-Driven Development)**  
 > **Proyecto:** Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica del SESCAM  
-> **Asignatura:** Ingeniería del Software II (Curso 2026/27) — Grupo 3B1.01  
+> **Asignatura:** Ingeniería del Software II (Curso 2026/27) — Grupo 3B2.02  
+> **Coordinación SCMP y Gobierno de PRs:** Jorge Prado Novillo (`@jorgeeprado`) — ver `DECISIONS.md` (`D-036`)  
+> **Prompt Maestro SDD Persistente:** Obligatorio en cada intervención de IA — ver `DECISIONS.md` (`D-037`)  
 > **Metodología:** Proceso Unificado de Desarrollo (PUD) — 1 RF : 1 CU : 1 Iteración  
 
 ---
@@ -73,16 +75,17 @@ El Servicio de Salud de Castilla-La Mancha (SESCAM) requiere un sistema integral
 
 ## 4. Descomposición Modular y Reparto de Casos de Uso (24 CDUs)
 
-| Módulo Maven | Responsable(s) | Casos de Uso Asignados |
+| Capa / Módulo Maven | Responsable(s) | Casos de Uso Asignados |
 | :--- | :--- | :--- |
-| **`modulo-common-interfaces`** | Todo el equipo | DTOs, Enums y Contratos de Servicio Java transversales |
-| **`modulo-citas-agendas`** (Módulo 1) | Pedro de la Fuente, Pablo Sánchez | **CU-01:** Consultar/autogestionar citas<br>**CU-08:** Consultar solicitudes/agendas<br>**CU-13:** Asignar/reprogramar citas definitivamente<br>**CU-14:** Administrar agendas diarias de médicos y salas<br>**CU-15:** Gestionar listas de espera y huecos<br>**CU-23:** Reasignación inteligente de huecos liberados (<48h) |
-| **`modulo-prescripcion-seguimiento`** (Módulo 2) | Inés Ballesteros | **CU-05:** Consultar información de seguimiento periódico<br>**CU-06:** Prescribir prueba diagnóstica puntual<br>**CU-07:** Prescribir seguimiento periódico automatizado |
-| **`modulo-realizacion-informes-dicom`** (Módulo 3) | Jorge Prado Novillo | **CU-03:** Consultar historial de pruebas realizadas<br>**CU-09:** Crear/consultar informes clínicos y visor DICOM<br>**CU-10:** Registrar realización de prueba e incidencias<br>**CU-22:** Firmar consentimiento informado y checklist seguridad |
-| **`modulo-notificaciones-calidad`** (Módulo 4) | Marcos Díaz-Pavón Romero | **CU-02:** Emitir/consultar notificaciones y recordatorios<br>**CU-04:** Comunicar incidencias y encuestas de satisfacción<br>**CU-24:** Emitir alerta clínica por hallazgo radiológico crítico |
-| **`modulo-usuarios-seguridad`** (Módulo 5) | Carlos de la Dueña Marques | **CU-12:** Alta, modificación y baja lógica de pacientes<br>**CU-18:** Administrar roles y permisos de usuarios (RBAC)<br>**CU-19:** Auditar actividades y accesos a datos clínicos<br>**CU-20:** Integración técnica con sistemas externos (SSO/HCE) |
-| **`modulo-catalogo-configuracion`** (Módulo 6) | Pedro de la Fuente, Pablo Sánchez | **CU-17:** Configurar catálogo de pruebas y parámetros del sistema |
-| **`modulo-analitica-estadisticas`** (Módulo 7) | Javier Gómez-Lobo Ramírez | **CU-11:** Consultar estadísticas de prescripción médica<br>**CU-16:** Generar informes operativos de ocupación y demoras<br>**CU-21:** Generar estadísticas globales y cuadros de mando |
+| **`modulo-common-interfaces`** (Raíz) | Todo el equipo | DTOs, Enums y Contratos de Servicio Java transversales |
+| **`frontend`** (Cliente) | Capa Presentación | Gateway cliente desacoplado (`SescamBackendGateway`) y vistas por rol (`SescamClientView`) |
+| **`backend/modulo-citas-agendas`** (Módulo 1) | Pedro de la Fuente, Pablo Sánchez | **CU-01:** Consultar/autogestionar citas<br>**CU-08:** Consultar solicitudes/agendas<br>**CU-13:** Asignar/reprogramar citas definitivamente<br>**CU-14:** Administrar agendas diarias de médicos y salas<br>**CU-15:** Gestionar listas de espera y huecos<br>**CU-23:** Reasignación inteligente de huecos liberados (<48h) |
+| **`backend/modulo-prescripcion-seguimiento`** (Módulo 2) | Inés Ballesteros | **CU-05:** Consultar información de seguimiento periódico<br>**CU-06:** Prescribir prueba diagnóstica puntual<br>**CU-07:** Prescribir seguimiento periódico automatizado |
+| **`backend/modulo-realizacion-informes-dicom`** (Módulo 3) | Jorge Prado Novillo | **CU-03:** Consultar historial de pruebas realizadas<br>**CU-09:** Crear/consultar informes clínicos y visor DICOM<br>**CU-10:** Registrar realización de prueba e incidencias<br>**CU-22:** Firmar consentimiento informado y checklist seguridad |
+| **`backend/modulo-notificaciones-calidad`** (Módulo 4) | Marcos Díaz-Pavón Romero | **CU-02:** Emitir/consultar notificaciones y recordatorios<br>**CU-04:** Comunicar incidencias y encuestas de satisfacción<br>**CU-24:** Emitir alerta clínica por hallazgo radiológico crítico |
+| **`backend/modulo-usuarios-seguridad`** (Módulo 5) | Carlos de la Dueña Marques | **CU-12:** Alta, modificación y baja lógica de pacientes<br>**CU-18:** Administrar roles y permisos de usuarios (RBAC)<br>**CU-19:** Auditar actividades y accesos a datos clínicos<br>**CU-20:** Integración técnica con sistemas externos (SSO/HCE) |
+| **`backend/modulo-catalogo-configuracion`** (Módulo 6) | Pedro de la Fuente, Pablo Sánchez | **CU-17:** Configurar catálogo de pruebas y parámetros del sistema |
+| **`backend/modulo-analitica-estadisticas`** (Módulo 7) | Javier Gómez-Lobo Ramírez | **CU-11:** Consultar estadísticas de prescripción médica<br>**CU-16:** Generar informes operativos de ocupación y demoras<br>**CU-21:** Generar estadísticas globales y cuadros de mando |
 
 ---
 
@@ -96,7 +99,7 @@ El Servicio de Salud de Castilla-La Mancha (SESCAM) requiere un sistema integral
 - **RNF-06 (No Repudio y Trazabilidad):** Registro síncrono e inmutable de toda lectura/mutación sobre datos clínicos o DICOM.
 - **RNF-07 (Disponibilidad y Tolerancia a Fallos):** Disponibilidad $\ge 99.9\%$ (24/7), RTO $\le 1$ h, RPO $\le 15$ min. Desacoplamiento ante caídas de HCE/PACS mediante colas de reintento.
 - **RNF-08 (Accesibilidad y Usabilidad):** Cumplimiento WCAG 2.1 nivel AA; flujos de cita en $\le 4$ pasos/clics.
-- **RNF-09 (Modularidad SOLID y Maven):** Arquitectura Maven multimódulo (8 submódulos); 0 dependencias entre módulos de negocio; comunicación 100% vía interfaces versionadas con SemVer.
-- **RNF-10 (Testabilidad y Gestión de Configuración):** Cobertura de pruebas unitarias/integración $\ge 80\%$, ejecución aislada con Mocks/Stubs; Git Flow estricto con 0 commits directos a `main` e integración vía Pull Request trazada a Issues.
+- **RNF-09 (Modularidad SOLID y Maven):** Arquitectura Maven multimódulo (9 submódulos JAR + 2 POMs contenedores = 11 artefactos: `modulo-common-interfaces`, `frontend` y 7 módulos de negocio en `backend/`); 0 dependencias entre módulos de negocio ni desde `frontend/` hacia `backend/`; comunicación 100% vía interfaces versionadas con SemVer.
+- **RNF-10 (Testabilidad y Gestión de Configuración):** Cobertura de pruebas unitarias/integración $\ge 80\%$ con JaCoCo, pruebas explícitas ISO/IEC 25010 (`*CalidadIso25010Test.java`), ejecución aislada con Mocks/Stubs; Git Flow estricto supervisado por el Coordinador (`D-036`) con 0 commits directos a `main`, integración vía Pull Request trazada a Issues y actas validadas en `docs/actas/`.
 - **RNF-11 (Portabilidad Multiplataforma):** Backend desacoplado en Java 17 que da soporte a clientes de escritorio, web responsiva y móvil.
 

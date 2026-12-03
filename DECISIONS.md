@@ -1,7 +1,7 @@
 # DECISIONS.md · Registro de Decisiones de Arquitectura y Diseño (ADR)
 
 > **Asignatura:** Ingeniería del Software II (Curso 2026/27) — UCLM  
-> **Equipo 3B1.01:** Jorge Prado, Javier Gómez-Lobo, Carlos de la Dueña, Pablo Sánchez, Marcos Díaz-Pavón, Inés Ballesteros, Pedro de la Fuente  
+> **Equipo 3B2.02:** Jorge Prado, Javier Gómez-Lobo, Carlos de la Dueña, Pablo Sánchez, Marcos Díaz-Pavón, Inés Ballesteros, Pedro de la Fuente  
 > **Enfoque Metodológico:** Spec-Driven Development (SDD) & Architecture-Centric Unified Process  
 
 ---
@@ -80,3 +80,300 @@
 - **Decisión:** La ejecución técnica de pruebas en `IRealizacionInformesService` (`CU-10`) incluye obligatoriamente (`<<include>>`) la verificación del cuestionario de seguridad y consentimiento firmado (`CU-22`).
 - **Motivo / Justificación:** Bloqueo sistemático a nivel de capa de dominio si `consentimientoPrevioValidado == false`.
 - **Consecuencias:** Evita negligencias médicas y cumple los estándares de seguridad asistencial hospitalaria.
+
+---
+
+### D-009 · Despacho desacoplado y estados de notificación (CU-02.1)
+- **Fecha:** 07/11/2026 · **Iteración:** 14 · **Responsable:** Marcos Díaz-Pavón Romero
+- **Contexto:** Los recordatorios e informes deben despacharse por más de un canal sin dependencias directas de los módulos de citación o informes.
+- **Decisión:** `NotificacionesCalidadService` recibe canales mediante `ICanalNotificacion`, trabaja únicamente con IDs y DTOs comunes y registra los estados `PENDIENTE`, `ENVIADA`, `PARCIAL` o `FALLIDA`. Se intentan todos los canales configurados; cualquier fallo se persiste y se propaga como `NotificacionDispatchException`.
+- **Motivo / Justificación:** Inversión de dependencias y trazabilidad explícita de entregas parciales o fallidas.
+- **Consecuencias:** El repositorio en memoria sirve como adaptador inicial; los canales reales y una persistencia duradera requieren adaptadores de infraestructura posteriores.
+
+### D-010 · Consulta y persistencia de notificaciones (CU-02.2)
+- **Fecha:** 07/11/2026 · **Iteración:** 15
+- **Contexto:** CU-02.2 requiere consulta REST filtrada por usuario, fecha y estado de lectura, además de persistir el marcado como leído.
+- **Decisión:** El módulo expone la API con Spring Web y usa Spring Data JPA como adaptador de persistencia. H2 se limita a las pruebas; la aplicación integradora configura su datasource. `INotificacionRepository` conserva la abstracción de dominio y el adaptador en memoria se mantiene para pruebas unitarias. El identificador numérico de persistencia se expone aparte del identificador público `String` ya existente.
+- **Motivo / Justificación:** Cumplir el contrato de CU-02.2 sin romper la compatibilidad del DTO utilizado por CU-02.1.
+- **Consecuencias:** La aplicación integradora debe configurar el datasource de producción y al menos un canal de notificación para habilitar el envío; sin canales, las consultas siguen disponibles y los envíos fallan explícitamente.
+
+### D-011 · Reutilización de `AgendaMedicaDTO` como franja y tipo de recurso separado (CU-14)
+- **Fecha:** 10/11/2026 · **Iteración:** 4 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** CU-14 gestiona agendas de médicos y salas. `AgendaMedicaDTO` ya representa una franja (recurso, fecha, horas, intervalo) y lo consume CU-16 (`modulo-analitica-estadisticas`); añadirle un campo cambiaría su constructor canónico y rompería otro módulo.
+- **Decisión:** La franja es `AgendaMedicaDTO` sin modificar; su campo `idMedico` se interpreta como identificador de recurso. El tipo viaja aparte en el nuevo enum `TipoRecurso { MEDICO, SALA }` y se persiste junto a la franja (`FranjaRegistro`). Los métodos heredados de `AgendaService` (`crearAgenda`, `listarAgendasPorMedico`) asumen `MEDICO`.
+- **Motivo / Justificación:** Reutilizar el DTO existente sin duplicar conceptos (un `FranjaAgendaDTO` nuevo) ni romper CU-16 (añadir `tipoRecurso` al record).
+- **Consecuencias:** Un mismo identificador puede usarse como médico y como sala sin colisión. Si se versiona `AgendaMedicaDTO`, el tipo podría integrarse en él.
+
+### D-012 · Contratos de CU-14 separados por cliente (ISP) y generación de turnos
+- **Fecha:** 10/11/2026 · **Iteración:** 4 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** La administración de agendas (Admisión) y la reserva de huecos que hará la citación (CU-13) tienen clientes distintos.
+- **Decisión:** Se añaden a `modulo-common-interfaces` `GestionAgendaService extends AgendaService` (franjas, consulta de agenda, bloqueos), `DisponibilidadAgendaService` (huecos libres, `obtenerTurno`, `ocuparTurno`, `liberarTurno`), `TurnoAgendaDTO` y `EstadoTurno { LIBRE, OCUPADO, BLOQUEADO }`, sin prefijo `I` como `AgendaService`/`CitaService`. `AgendaServiceImpl` implementa ambas. Cada franja genera ⌊(fin − inicio) / intervalo⌋ turnos (mismo cálculo de capacidad que CU-16); los minutos sobrantes no generan turno y una franja que no admite al menos un turno se rechaza. El identificador del turno es determinista: `idAgenda + "#" + HH:mm`.
+- **Motivo / Justificación:** Principio de segregación de interfaces y coherencia con las métricas de ocupación de CU-16.
+- **Consecuencias:** CU-13 dependerá solo de `DisponibilidadAgendaService`.
+
+### D-013 · Prohibición de solapes por recurso y fecha
+- **Fecha:** 10/11/2026 · **Iteración:** 4 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** CU-14 exige que no existan franjas solapadas de un mismo recurso en una misma fecha.
+- **Decisión:** Dos franjas del mismo `TipoRecurso`, recurso y fecha no pueden solaparse. Los intervalos son semiabiertos `[inicio, fin)`, por lo que franjas contiguas (09:00–10:00 y 10:00–11:00) son válidas. Se valida en alta, modificación y `crearAgenda`. Se lanza `IllegalArgumentException` para datos inválidos o identificadores inexistentes e `IllegalStateException` para conflictos de negocio (solape, estado de turno incompatible).
+- **Motivo / Justificación:** Usar excepciones estándar evita crear excepciones compartidas nuevas en `modulo-common-interfaces`.
+- **Consecuencias:** Los clientes distinguen errores de entrada y conflictos de negocio por el tipo de excepción.
+
+### D-014 · Integridad entre agenda y citas al modificar, eliminar o bloquear
+- **Fecha:** 10/11/2026 · **Iteración:** 4 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** Las franjas y turnos de CU-14 serán referenciados por las citas de CU-13.
+- **Decisión:** Una franja con algún turno `OCUPADO` no puede modificarse ni eliminarse, y un turno `OCUPADO` no puede bloquearse: antes debe reprogramarse o cancelarse la cita (CU-13). Al modificar una franja se regeneran sus turnos conservando los bloqueos (y su motivo) de los turnos que empiezan a la misma hora. Por compatibilidad con el contrato previo, `crearAgenda` con un identificador existente se trata como modificación; `crearFranja` lo rechaza.
+- **Motivo / Justificación:** Evitar citas huérfanas y no perder bloqueos al reajustar horarios.
+- **Consecuencias:** Ninguna operación de CU-14 deja citas apuntando a turnos inexistentes.
+
+### D-015 · Bloqueos y desbloqueos con motivo obligatorio
+- **Fecha:** 10/11/2026 · **Iteración:** 4 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** CU-14 requiere registrar el motivo de cada bloqueo o desbloqueo de turnos.
+- **Decisión:** `bloquearTurno`, `desbloquearTurno` y `bloquearFranja` exigen motivo no vacío, que se guarda en `TurnoAgendaDTO.motivo` (solo el último). Solo se bloquean turnos `LIBRE` y solo se desbloquean turnos `BLOQUEADO`; `bloquearFranja` bloquea únicamente los turnos libres y devuelve los afectados.
+- **Motivo / Justificación:** Trazabilidad mínima del estado del turno sin introducir un registro de eventos.
+- **Consecuencias:** No se mantiene historial de bloqueos; si se exige trazabilidad completa, deberá añadirse un registro de eventos de agenda.
+
+### D-016 · Persistencia en memoria y cobertura con JaCoCo en `modulo-citas-agendas`
+- **Fecha:** 10/11/2026 · **Iteración:** 4 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** El módulo debe seguir MVC con persistencia simulada y cumplir RNF-10 (cobertura > 80 %).
+- **Decisión:** Persistencia mediante DAOs en memoria (`IFranjaRepository`/`FranjaRepositoryInMemory`, `ITurnoRepository`/`TurnoRepositoryInMemory`) inyectados por constructor en `AgendaServiceImpl`. JaCoCo 0.8.12 en el pom del módulo con umbral ≥ 80 % de instrucciones, igual que `modulo-notificaciones-calidad`.
+- **Motivo / Justificación:** Aislar el dominio con mocks en las pruebas y verificar la cobertura en cada `mvn test`.
+- **Consecuencias:** La validación oficial se realiza con JDK 17 (D-003); no se añaden ajustes de Mockito para versiones posteriores del JDK.
+
+### D-017 · Entrada de lista de espera como copia de la prescripción (CU-15)
+- **Fecha:** 10/11/2026 · **Iteración:** 7 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** CU-15 necesita la prioridad clínica y la fecha de prescripción de cada solicitud. `SolicitudPruebaDTO` es un POJO mutable que pertenece al módulo de prescripción, y `EstadoSolicitud` describe el ciclo de vida de la prescripción, no el de la lista de espera.
+- **Decisión:** `inscribir` recibe el `SolicitudPruebaDTO` completo, que debe estar `PENDIENTE_CITACION`, y copia sus datos en el nuevo record `EntradaListaEsperaDTO`, identificado por `idSolicitud`. `SolicitudPruebaDTO.fechaSolicitud` se toma como fecha de prescripción. La entrada tiene su propio estado, el nuevo enum `EstadoEntradaEspera { EN_ESPERA, CITADA, RETIRADA }`. Hay una lista por `tipoPruebaId`.
+- **Motivo / Justificación:** Que un cambio externo en el DTO no altere el orden sin pasar por el servicio, cumplir RNF-09 sin depender de `IPrescripcionService` (aún sin implementar) y no confundir la retirada de la lista con la cancelación de la prescripción.
+- **Consecuencias:** Los cambios de prioridad se hacen con `cambiarPrioridad`. Si el módulo de prescripción modifica la solicitud, la lista no se actualiza por sí sola.
+
+### D-018 · Orden de la lista de espera según RN-01
+- **Fecha:** 10/11/2026 · **Iteración:** 7 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** RN-01 ordena por prioridad clínica (`URGENTE` > `PREFERENTE` > `ORDINARIO`) y, a igual prioridad, FIFO por fecha de prescripción.
+- **Decisión:** El comparador `OrdenListaEspera` ordena por rango explícito de prioridad, después por fecha de prescripción (de más antigua a más reciente), después por fecha de inscripción y, por último, por `idSolicitud`. Un cambio de prioridad o una reincorporación conservan la fecha de prescripción y la de inscripción.
+- **Motivo / Justificación:** Un orden siempre igual y comprobable en los tests, sin depender del `ordinal()` del enum `Prioridad`.
+- **Consecuencias:** Una solicitud que cambia de prioridad se coloca en el nuevo nivel según su antigüedad real, y una cita cancelada no hace perder la posición.
+
+### D-019 · Contratos de CU-15 separados por cliente (ISP)
+- **Fecha:** 10/11/2026 · **Iteración:** 7 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** Admisión mantiene las listas, mientras que la citación (CU-13) y la reasignación de huecos (CU-23) solo necesitan candidatos y cambios de estado.
+- **Decisión:** Se añaden a `modulo-common-interfaces` `GestionListaEsperaService` (inscribir, cambiar prioridad, retirar, consultar lista y posición, obtener entrada) y `CandidatosListaEsperaService` (proponer candidatos para un turno, marcar como citada, reincorporar), sin prefijo `I`. `ListaEsperaServiceImpl` implementa ambas.
+- **Motivo / Justificación:** Principio de segregación de interfaces, igual que en D-012.
+- **Consecuencias:** CU-13 y CU-23 dependerán solo de `CandidatosListaEsperaService`.
+
+### D-020 · Los huecos de CU-15 se obtienen de las agendas de CU-14
+- **Fecha:** 10/11/2026 · **Iteración:** 7 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** CU-15 gestiona huecos, pero los turnos ya los modela CU-14, y la asignación formal del hueco corresponde a CU-13 (RN-02).
+- **Decisión:** Los huecos son los turnos `LIBRE` de `DisponibilidadAgendaService`; no hay un modelo de huecos propio. Una entrada es compatible con un turno si su `tipoPruebaId` coincide con el `idPruebaAsociada` de la franja del turno (`AgendaService.obtenerAgendaPorId`); si la franja no tiene prueba asociada (nula o vacía), admite cualquier prueba. `proponerCandidatos` no reserva ni ocupa el turno. La ventana de 48 h y la reasignación automática quedan para CU-23.
+- **Motivo / Justificación:** Evitar duplicar el modelo de turnos y no invadir CU-13 ni CU-23.
+- **Consecuencias:** CU-15 depende de los contratos de CU-14, por lo que su rama parte de la de CU-14. CU-13 debe llamar a `marcarCitada` al consolidar la cita y a `reincorporar` al cancelarla.
+
+### D-021 · Persistencia en memoria, errores y trazabilidad de la lista de espera
+- **Fecha:** 10/11/2026 · **Iteración:** 7 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** El módulo sigue MVC con persistencia simulada y debe cumplir RNF-10.
+- **Decisión:** Persistencia mediante `IListaEsperaRepository`/`ListaEsperaRepositoryInMemory`, inyectado por constructor junto con un `Clock` para la fecha de inscripción. Errores como en D-013: `IllegalArgumentException` para datos inválidos, duplicados o identificadores inexistentes, e `IllegalStateException` para estados incompatibles. Las entradas no se borran: retirar las deja en `RETIRADA` y una solicitud ya inscrita no puede volver a inscribirse. Cambio de prioridad, retirada y reincorporación exigen motivo; solo se guarda el último, como en D-015.
+- **Motivo / Justificación:** Coherencia con CU-14 y pruebas deterministas.
+- **Consecuencias:** No hay historial de cambios de prioridad; si se exige trazabilidad completa, deberá añadirse un registro de eventos de la lista de espera.
+
+### D-022 · Contratos de CU-13 y contratos de citas heredados
+- **Fecha:** 10/11/2026 · **Iteración:** 8 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** `ICitasAgendasService` mezcla CU-01, CU-08, CU-13 y CU-23, nadie lo implementa y asigna citas con fecha, hora y sala libres, sin pasar por los turnos de agenda. `CitaService`/`CitaServiceImpl` es un CRUD que permite crear citas sin turno ni lista de espera.
+- **Decisión:** Se añaden a `modulo-common-interfaces` `CitacionAdministrativaService` (asignar, reprogramar y cancelar citas) y `ConsultaCitasService` (consulta de solo lectura), sin prefijo `I` y separados por cliente. `CitacionServiceImpl` implementa ambas. `ICitasAgendasService`, `CitaService` y `CitaServiceImpl` se consideran **heredados**: no se modifican ni se usan en CU-13.
+- **Motivo / Justificación:** Principio de segregación de interfaces y garantizar RN-02 obligando a que toda cita ocupe un turno de CU-14 y salga de la lista de espera de CU-15.
+- **Consecuencias:** Mientras convivan, el almacén oficial de citas es el de `CitacionServiceImpl`. Retirar los contratos heredados queda pendiente de acuerdo del equipo.
+
+### D-023 · Enlace entre cita y turno en la persistencia
+- **Fecha:** 10/11/2026 · **Iteración:** 8 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** `CitaDTO` no tiene identificador de turno, y modificarlo afectaría a CU-16 (`modulo-analitica-estadisticas`).
+- **Decisión:** `CitaRegistro(cita, idTurno, motivoAsignacion, motivoReprogramacion)` se guarda en `ICitaRepository`/`CitaRepositoryInMemory` con copias defensivas, porque `CitaDTO` es mutable. Cada cita ocupa un único turno: `fechaHora` y `duracionMinutos` se toman del turno; si el turno es de sala se informa `salaId`, y si es de médico `medicoRadiologoId`; el otro campo queda a `null`. Los identificadores son legibles (`CITA-000001`) y los genera un `Supplier<String>` inyectado.
+- **Motivo / Justificación:** Mismo enfoque que D-011 para no modificar contratos existentes.
+- **Consecuencias:** Una cita no reserva a la vez sala y radiólogo; si se exige, habrá que ampliar el modelo.
+
+### D-024 · Orquestación de CU-13 con compensación
+- **Fecha:** 10/11/2026 · **Iteración:** 8 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** Asignar, reprogramar y cancelar modifican el turno (CU-14), la lista de espera (CU-15) y la cita, sin transacciones entre servicios.
+- **Decisión:** Las validaciones se hacen antes de modificar nada. Después:
+  - **Asignar:** `ocuparTurno` → `marcarCitada` → guardar la cita.
+  - **Reprogramar:** `ocuparTurno` (nuevo) → `liberarTurno` (antiguo) → guardar la cita.
+  - **Cancelar:** `liberarTurno` → `reincorporar` → guardar la cita.
+  
+  Si falla un paso, se deshacen los anteriores en orden inverso y se relanza la excepción original. Si una compensación falla, su excepción se añade como suprimida y se continúa con las demás.
+- **Motivo / Justificación:** Primero se asegura el recurso escaso (el turno) y lo último es la persistencia propia.
+- **Consecuencias:** Si falla también una compensación puede quedar un estado inconsistente, detectable por la excepción suprimida.
+
+### D-025 · Estados de la cita, de la lista de espera y de la solicitud
+- **Fecha:** 10/11/2026 · **Iteración:** 8 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Decisión:**
+  - Asignar crea la cita `PROGRAMADA` y la entrada de la lista pasa a `CITADA`.
+  - Reprogramar mantiene la cita `PROGRAMADA` (también si estaba `CONFIRMADA`) con la nueva fecha y hora; la lista no cambia.
+  - Cancelar deja la cita `CANCELADA` con motivo y siempre reincorpora la solicitud a la lista conservando su antigüedad (RN-01).
+  - Solo las citas `PROGRAMADA` o `CONFIRMADA` se pueden reprogramar o cancelar.
+  - CU-13 **no modifica `EstadoSolicitud`**: pertenece al módulo de prescripción y no hay contrato para cambiarlo (RNF-09).
+- **Motivo / Justificación:** CU-16 cuenta como ocupadas las citas `PROGRAMADA`, `CONFIRMADA` y `REALIZADA`, pero no las `REPROGRAMADA`.
+- **Consecuencias:** La solicitud sigue `PENDIENTE_CITACION` en el módulo de prescripción y en CU-16 aunque tenga cita. Queda pendiente acordar con Inés y Pablo un contrato para actualizarla.
+
+### D-026 · RN-01 y RN-02 en la asignación
+- **Fecha:** 10/11/2026 · **Iteración:** 8 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Decisión:**
+  - Al asignar se consultan los candidatos del turno sin límite (`Integer.MAX_VALUE`), para que ninguna solicitud quede fuera aunque esté al final de la lista.
+  - Se puede asignar cualquier candidato compatible; si no es el primero según RN-01, el motivo es obligatorio y se guarda en `CitaRegistro.motivoAsignacion`.
+  - No se asignan ni reprograman citas en turnos que ya han empezado según el `Clock` inyectado; cancelar se permite en cualquier cita activa.
+  - RN-02 se garantiza porque solo `CitacionAdministrativaService` ocupa o libera turnos por citas y marca entradas como citadas. La comprobación de roles corresponde a CU-18.
+- **Consecuencias:** Los saltos de orden quedan trazados, pero solo se guarda el motivo de la asignación y el de la última reprogramación.
+
+### D-027 · Consulta de solicitudes y disponibilidad de agendas (CU-08)
+- **Fecha:** 11/11/2026 · **Iteración:** 10 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** CU-08 debe mostrar al médico sus solicitudes y los huecos disponibles sin duplicar la regla de disponibilidad de CU-14 ni acoplar módulos de negocio.
+- **Decisión:** `ConsultaSolicitudesAgendasServiceImpl` consulta las solicitudes mediante `IPrescripcionService` y delega los huecos libres en `DisponibilidadAgendaService.consultarHuecosLibres`. CU-08 no mantiene un repositorio propio de agendas y devuelve copias defensivas de los DTO mutables de solicitud.
+- **Motivo / Justificación:** Reutilizar el contrato común de CU-14 mantiene una única fuente de verdad para el estado y filtrado de turnos, y cumple RNF-09.
+- **Consecuencias:** Por D-025, CU-13 no modifica `EstadoSolicitud`; por tanto, una solicitud ya citada puede seguir apareciendo como `PENDIENTE_CITACION` en CU-08. CU-08 muestra el estado recibido de prescripción y no lo infiere ni lo modifica. Cualquier sincronización futura requiere un contrato acordado con el módulo de prescripción.
+
+### D-031 · Reasignación de huecos liberados (CU-23)
+- **Fecha:** 12/11/2026 · **Iteración:** 17 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** Al cancelar una cita, CU-13 libera el turno y reincorpora la solicitud a la lista de espera. CU-23 permite ofrecer explícitamente ese hueco a otra solicitud compatible sin alterar RNF-09 ni duplicar la persistencia de CU-13.
+- **Decisión:**
+  - Solo se consideran turnos cuyo inicio sea estrictamente posterior al instante actual y estrictamente anterior a las 48 horas siguientes, calculados con el `Clock` inyectado. Se excluyen el instante exacto de 48 horas y los turnos ya empezados.
+  - Se excluye de la selección la solicitud cancelada, aunque `cancelarCita` ya la haya reincorporado a la lista de espera.
+  - Se conserva el orden de candidatos de RN-01. Si se selecciona una solicitud distinta del primer candidato, se proporciona el motivo obligatorio exigido por RN-01/RN-02.
+  - La persistencia se realiza únicamente mediante `CitacionAdministrativaService.asignarCita` (CU-13). Si falla, se propaga el error y no se intenta asignar a otro candidato.
+  - La invocación de CU-23 es explícita y no está enlazada automáticamente a `cancelarCita`.
+- **Motivo / Justificación:** Mantener una ventana temporal determinista, respetar el orden clínico, y asegurar que la ocupación del turno y la actualización de la lista sigan bajo la única vía administrativa de CU-13.
+- **Consecuencias:** Si no hay candidatos elegibles, el hueco permanece libre. La cancelación por sí sola no inicia la reasignación; el cliente debe invocar CU-23 expresamente.
+
+### D-032 · Reestructuración física de la arquitectura Cliente-Servidor (Frontend / Backend)
+- **Fecha:** 22/11/2026 · **Iteración:** 18 · **Responsables:** Jorge Prado Novillo (Coordinador)
+- **Contexto:** La profesora de prácticas requiere reflejar explícitamente en la estructura física del repositorio la arquitectura Cliente-Servidor exigida en el enunciado y en `RNF-11`, evitando la disposición plana previa de los submódulos en la raíz.
+- **Decisión:**
+  - Se reorganiza el repositorio en tres bloques jerárquicos principales:
+    1. `modulo-common-interfaces/`: Se mantiene en la raíz como capa transversal compartida de contratos (DTOs, Enums, Interfaces de Servicios y Puertos) entre Cliente y Servidor (RNF-09).
+    2. `backend/`: Nuevo módulo contenedor POM (`backend/pom.xml`) que agrupa y gestiona los 7 submódulos de negocio del servidor (`modulo-analitica-estadisticas`, `modulo-catalogo-configuracion`, `modulo-citas-agendas`, `modulo-notificaciones-calidad`, `modulo-prescripcion-seguimiento`, `modulo-realizacion-informes-dicom` y `modulo-usuarios-seguridad`).
+    3. `frontend/`: Nuevo submódulo JAR que modela la capa Cliente del sistema, compuesto por `SescamBackendGateway` (gateway desacoplado) y `SescamClientView` (vistas de usuario por rol).
+  - **Aislamiento estricto de dependencias:** `frontend` depende ÚNICAMENTE de `modulo-common-interfaces` (y dependencias de test JUnit 5 / Mockito). Se prohíbe cualquier acoplamiento directo entre `frontend` y las implementaciones de `backend/`.
+  - Se eliminó el fichero huérfano sin uso `EstadoDetalleSolicitudDTO.java` (0 bytes).
+- **Motivo / Justificación:** Cumplimiento normativo estricto de `RNF-11` (Cliente-Servidor) y `RNF-09` (Desacoplamiento e inversión de dependencias), facilitando despliegues independientes y clientes multicanal (Web, Escritorio, Móvil).
+- **Consecuencias:** Las rutas relativas de los submódulos de negocio cambian a `backend/<submodulo>`. Los paquetes Java internos `es.uclm.esi.iso2.sescam.*` se mantienen intactos, sin ninguna regresión en la lógica de negocio ni en los tests unitarios.
+
+### D-033 · Alerta prioritaria por hallazgo radiológico crítico (CU-24 / RN-06)
+- **Fecha:** 27/11/2026 · **Iteración:** 18 · **Responsable:** Marcos Díaz-Pavón Romero
+- **Contexto:** RN-06 exige que, si el radiólogo marca un hallazgo crítico inesperado, el sistema avise de forma síncrona, prioritaria y multicanal al facultativo prescriptor. El contrato `INotificacionesCalidadService.emitirAlertaHallazgoCritico(medicoPrescriptorId, informeId, detalleAlerta)` ya existía en `modulo-common-interfaces`.
+- **Decisión:**
+  - `NotificacionesCalidadService.emitirAlertaHallazgoCritico` reutiliza el mismo flujo de despacho de CU-02.1 (D-009): persiste la alerta como `PENDIENTE`, la envía por **todos** los canales `ICanalNotificacion` en la misma llamada (síncrona) y registra `ENVIADA`, `PARCIAL` o `FALLIDA`. Tipo `ALERTA_HALLAZGO_CRITICO`, destinatario el prescriptor y `referenciaEntidadId` el informe.
+  - Los tres parámetros son obligatorios; si falta alguno → `IllegalArgumentException`, sin persistir ni despachar. Un detalle de más de 2000 caracteres se recorta con `…` en lugar de rechazarse, para no perder el aviso (la columna `mensaje` admite 4000 y el texto completo está en el informe).
+  - Si algún canal falla se propaga `NotificacionDispatchException`; sin canales configurados, `IllegalStateException`. No se silencia ningún fallo: en una alerta clínica el emisor debe saber que el aviso no llegó completo.
+  - REST: `POST /api/notificaciones/alertas-hallazgo-critico` (201). Errores: 400 datos inválidos, 502 fallo de canal (con `notificacionId` y `estadoEnvio`), 503 sin canales.
+  - No se deduplican alertas: cada invocación es un aviso nuevo y trazable.
+- **Relación `<<extend>>` con CU-09:** CU-24 se dispara desde CU-09 (módulo 3, Jorge Prado). Por RNF-09 el módulo 3 no depende de este módulo, sino del contrato común: al firmar o guardar un informe con `informe.isHallazgoCritico() == true`, `RealizacionInformesService` debe invocar `INotificacionesCalidadService.emitirAlertaHallazgoCritico(informe.getMedicoPrescriptorId(), informe.getId(), informe.getHallazgos())`, inyectado por constructor.
+- **Motivo / Justificación:** Reutilizar el despacho multicanal ya probado de CU-02 mantiene un único punto de trazabilidad de entregas y cumple DIP.
+- **Consecuencias:** El punto de extensión en CU-09 queda pendiente de la implementación de CU-09 (iteración 15), que en `develop` todavía no existe. No hay canales con prioridad distinta: "prioritaria" se materializa en el tipo, el envío inmediato y el uso de todos los canales.
+
+### D-034 · Implementación de informes clínicos, visor DICOM y firma digital con trazabilidad (CU-09)
+- **Fecha:** 30/11/2026 · **Iteración:** 15 · **Responsable:** Jorge Prado Novillo
+- **Contexto:** CU-09 requiere redactar borradores, consultarlos, visualizar series DICOM en el visor clínico y firmar digitalmente informes radiológicos cumpliendo `RN-06` (D-033), `RN-07` (auditoría síncrona), `RNF-03` (puertos PACS/HCE) y `RNF-10` (JaCoCo ≥ 80%).
+- **Decisión:**
+  - Se introducen `IInformeRadiologicoRepository` / `InformeRadiologicoRepositoryInMemory` (copia defensiva en memoria thread-safe), `InformeClinicoServiceImpl`, `InformeNoEncontradoException` e `InformesDicomController` en `backend/modulo-realizacion-informes-dicom`.
+  - `RealizacionInformesService` mantiene los constructores previos (1 y 2 argumentos) por compatibilidad hacia atrás y añade un constructor con `InformeClinicoServiceImpl`, delegando `crearInforme`, `consultarInforme` y `firmarInformeDigitalmente`.
+  - Todo borrador creado en `crearInforme` valida el `StudyInstanceUID` contra `IPacsClient`, entra en estado `BORRADOR` o `PENDIENTE_FIRMA` (nunca `FIRMADO` directamente) y registra auditoría síncrona (`CREACION` / `LECTURA` / `FIRMA` / `SERIE_IMAGENES`) en `IAuditoriaService`.
+  - Al firmar digitalmente (`firmarInformeDigitalmente`) se publica el informe en `IHceClient`, se notifica disponibilidad al paciente (`INotificacionesCalidadService.notificarInformeDisponible`) y, si `informe.isHallazgoCritico()`, se invoca síncronamente `INotificacionesCalidadService.emitirAlertaHallazgoCritico` (D-033).
+  - Se activa `jacoco-maven-plugin:0.8.12` (umbral ≥ 80%) en `backend/modulo-realizacion-informes-dicom/pom.xml`.
+- **Consecuencias:** Queda desacoplado e integrado el flujo de CU-09/CU-24/CU-19 por interfaces; únicamente resta `CU-03` (`consultarHistorialPruebas`) en el Módulo 3 para la Iteración 16.
+
+### D-035 · Consulta longitudinal de historial de pruebas e informes validados (CU-03 / RN-05 / RN-07)
+- **Fecha:** 30/11/2026 · **Iteración:** 16 · **Responsable:** Jorge Prado Novillo
+- **Contexto:** CU-03 permite a `PACIENTE` y `MEDICO` (por herencia funcional `RN-05`) consultar el historial longitudinal de pruebas realizadas e informes radiológicos sin exponer borradores sin validar ni omitir la auditoría de lectura (`RN-07`).
+- **Decisión:**
+  - `InformeClinicoServiceImpl.consultarHistorialPruebas` consulta `IInformeRadiologicoRepository.buscarPorPacienteId`, filtra exclusivamente informes en estado `FIRMADO` o `ENMENDADO` y los devuelve ordenados cronológicamente de más reciente a más antiguo (`fechaFirma` o `fechaCreacion` con desempate por `id`).
+  - Se registra de forma síncrona el acceso `LECTURA` sobre `HISTORIA_CLINICA:<pacienteId>` en `IAuditoriaService`.
+  - Cuando se inyecta `IUsuariosSeguridadService`, se verifica el permiso RBAC `CONSULTAR_HISTORIAL` (`RN-05`), lanzando `SecurityException` ante accesos no autorizados.
+  - `RealizacionInformesService.consultarHistorialPruebas` e `InformesDicomController` completan la delegación del contrato común.
+- **Consecuencias:** Queda completado al 100% el Módulo 3 (`modulo-realizacion-informes-dicom`: CU-22, CU-10, CU-09 y CU-03) y cerrado el alcance funcional de la versión `v0.4.0`.
+
+---
+
+### D-036 · Rol Oficial de Coordinación del Proyecto, Gobierno de Pull Requests y Gestión de Versiones (SCMP)
+- **Fecha:** 01/12/2026 · **Iteración:** Transversal (0 a N) · **Acta asociada:** [Acta nº 7](docs/actas/Acta-07-2026-12-01.md) · **Responsable:** Jorge Prado Novillo (Coordinador)
+- **Contexto:** Conforme al Plan de Gestión de Configuración (Bloque 1 - Tema 2) y a la entrega final del Bloque 2 (15/12/2026), es necesario formalizar en el registro vivo de decisiones quién gobierna la integración del código, la aprobación de Pull Requests, el control de versiones SemVer, la validación de actas y el cumplimiento de los *Quality Gates* en todo el equipo.
+- **Decisión:**
+  - **Jorge Prado Novillo (`@jorgeeprado`)** asume oficialmente el rol de **Coordinador del Proyecto y Responsable de Gestión de Configuración (SCMP)**, compaginándolo con su responsabilidad como desarrollador del Módulo 3 (`backend/modulo-realizacion-informes-dicom`).
+  - **Gobierno de Ramas y Pull Requests (Git Flow estricto / RNF-10):**
+    1. Se prohíben los commits directos sobre `main` y los merges sin revisión sobre `develop`.
+    2. Toda tarea parte de `develop` (`feature/*`, `fix/*`, `docs/*`, `chore/*`) vinculada a su Issue correspondiente en GitHub con plantilla RADIT.
+    3. Toda Pull Request requiere validación de compilación y tests (`mvn clean test`), verificación de cero dependencias cruzadas (`RNF-09`), revisión del Coordinador o pares, y actualización coherente de `PLAN.md` y `DECISIONS.md`.
+  - **Gestión de Liberaciones SemVer:** Las *releases* hacia `main` (`v0.4.0`, `v0.5.0`, `v1.0.0`) se preparan mediante ramas `release/vX.Y.Z`, actualizando versiones Maven de forma homogénea, anotando el *tag* SemVer sobre `main` y retrofusionando a `develop`.
+  - **Validación de Actas y Wiki:** El Coordinador audita, valida y marca como definitivas todas las actas de reunión en `docs/actas/` y supervisa su sincronización en la Wiki del repositorio.
+- **Alternativas consideradas:** Gestión descentralizada sin aprobador de arquitectura/SCMP (descartada tras detectar desalineaciones en `CU-17`, ramas previas a la reestructuración `backend/` y divergencias de `pom.xml`).
+- **Motivo / Justificación:** Preservar la integridad arquitectónica (`RNF-09`), asegurar la trazabilidad documental exigida por la asignatura y garantizar liberaciones reproducibles.
+- **Consecuencias:** Ninguna PR o *release* puede consolidarse sin superar los *Quality Gates* establecidos por el Coordinador.
+
+---
+
+### D-037 · Registro Persistente del Prompt Maestro SDD (Spec-Driven Development) del Equipo
+- **Fecha:** 01/12/2026 · **Iteración:** Transversal (0 a N) · **Acta asociada:** [Acta nº 7](docs/actas/Acta-07-2026-12-01.md) · **Responsables:** Jorge Prado Novillo (Coordinador) y Equipo 3B2.02
+- **Contexto:** El enunciado oficial de Ingeniería del Software II exige evitar el antipatrón *vibe coding* y gestionar de forma persistente los *prompts* que guían a los agentes de IA bajo enfoque *Spec-Driven Development* (SDD) y *man-in-the-loop*. Durante el desarrollo paralelo por 7 integrantes se detectaron heterogeneidades menores (ausencia de `jacoco-maven-plugin` en algunos módulos, falta de pruebas explícitas ISO/IEC 25010 o capas MVC incompletas en `modulo-catalogo-configuracion`).
+- **Decisión:** Se institucionaliza y persiste el **Prompt Maestro SDD del Equipo 3B2.02** como contrato obligatorio de trabajo para cualquier agente de IA (GitHub Copilot Chat, Gemini CLI, Antigravity) que actúe sobre el repositorio:
+  ```text
+  PROMPT MAESTRO SDD — PROYECTO SESCAM (2026-ISO2-3B2.02)
+  1. Guardarraíles previos: Lee obligatoriamente CONTEXT.md, DECISIONS.md, PLAN.md y modulo-common-interfaces/ antes de proponer o escribir código. No inventes tecnologías ni cambies contratos comunes sin ADR previo.
+  2. Arquitectura Cliente-Servidor y Desacoplamiento (RNF-09 / RNF-11): Mantén 0 dependencias directas entre módulos de negocio de backend/modulo-* y desde frontend/ hacia backend/. Toda comunicación intermodular pasa exclusivamente por interfaces, puertos y DTOs de modulo-common-interfaces.
+  3. Homogeneidad MVC en 3 capas: Estructura cada caso de uso de forma uniforme en presentacion (controladores orientados a interfaces), dominio (reglas RN-01..RN-08, servicios y excepciones de negocio) y persistencia (interfaces DAO y repositorios con copias defensivas).
+  4. Calidad y Cobertura JaCoCo (RNF-10): Implementa pruebas unitarias JUnit 5 + Mockito aisladas por capa alcanzando >= 80% de cobertura en JaCoCo y verifica siempre que `mvn clean test` termina en BUILD SUCCESS.
+  5. Pruebas explícitas ISO/IEC 25010: Añade y ejecuta clases `*CalidadIso25010Test.java` verificando los RNFs aplicables al módulo (Eficiencia RNF-01/RNF-02, Seguridad RNF-05/RNF-06, Fiabilidad RNF-07 y Desacoplamiento RNF-09).
+  6. Modelado UML trazable: Genera o actualiza diagramas PlantUML (`.puml`) en `docs/diagramas/` listos para importación en Visual Paradigm 18.0 (nunca imágenes generadas ad-hoc).
+  7. Trazabilidad viva obligatoria: Antes de cerrar cualquier rama/PR hacia `develop`, actualiza el estado y fechas reales del caso de uso en `PLAN.md`, documenta las decisiones técnicas como nuevos ADRs en `DECISIONS.md` y referencia el Issue en GitHub.
+  ```
+- **Alternativas consideradas:** Prompts ad-hoc por desarrollador sin persistencia ni verificación común (rechazado por incumplir la trazabilidad SDD de la asignatura).
+- **Motivo / Justificación:** Alinear de forma determinista el código generado por IA con los principios SOLID, el Patrón MVC, ISO/IEC 25010 y la documentación viva del proyecto.
+- **Consecuencias:** Todo nuevo módulo, refactorización o cierre de caso de uso (`CU-03`, `CU-04`, `CU-17`, `CU-20`, `CU-01`, `frontend/`, `It. N`) debe cumplir íntegramente estos 7 puntos antes de aprobarse su PR en `develop`.
+
+---
+
+### D-038 · Cierre ISO/IEC 25010 de Módulo 3 (`CU-03`, `CU-09`, `CU-10`, `CU-22`), Cola HCE Resiliente y Desacoplamiento MVC
+- **Fecha:** 01/12/2026 · **Iteración:** 11, 12, 15 y 16 (Paso B) · **Responsable:** Jorge Prado Novillo
+- **Contexto:** Al auditar el Módulo 3 (`backend/modulo-realizacion-informes-dicom`) frente a los requisitos de calidad ISO/IEC 25010 (`RNF-01`, `RNF-02`, `RNF-05`, `RNF-06`, `RNF-07`, `RNF-09` y `RNF-10`), se detectaron mejoras necesarias en contratos e implementación: propagación explícita del solicitante en `CU-03` para impedir accesos indebidos entre pacientes (`PAC-*` vs `USU-*`), tolerancia a fallos de `IHceClient` en `CU-03` y `CU-09`, validación de alergia al contraste y auditoría en `CU-22`, copias defensivas en repositorio, eliminación del puenteo de `RN-04` en la firma simple de `CU-10` y desacoplamiento total de controladores hacia `IRealizacionInformesService`.
+- **Decisión:**
+  - Se añaden métodos `default` retrocompatibles en `IRealizacionInformesService` (`consultarHistorialPruebas(pacienteId, usuarioSolicitanteId)`, `cargarSerieDicomVisor(studyInstanceUID, usuarioId, pacienteId)`, `registrarRealizacionPrueba(dto, pacienteId, tipoPruebaId, esResonanciaMagnetica)`, `consultarRegistroPorCita`, `consultarRegistroPorStudyInstanceUID`) y metadatos adicionales en `RegistroRealizacionDTO` (`pacienteId`, `tipoPruebaId`, `tipoContraste`, `resonanciaMagnetica`, `salaTecnicaId`), preservando los constructores anteriores.
+  - `InformeClinicoServiceImpl` consulta `IHceClient` con degradación segura (`"HCE_NO_DISPONIBLE"`) en `CU-03`, bloquea con `SecurityException` cualquier lectura ajena de rol `PACIENTE` (`RNF-05`), mantiene herencia de `MEDICO` (`RN-05`), resuelve identidades `PAC-*` ↔ `USU-*` (`registrarVinculoPacienteUsuario` y consulta vía `IUsuariosSeguridadService.obtenerPaciente`) y encola firmas pendientes de publicación en HCE (`colaReintentosHce` + `reintentarPublicacionesHcePendientes()`, `RNF-07`).
+  - `ConsentimientoService` valida `isAlergiaContrasteYodado()` y audita síncronamente firmas/validaciones; `ConsentimientoRepositoryInMemory` aplica copias defensivas; `RegistroRealizacion` mapea los nuevos campos; `RealizacionPruebasServiceImpl` respeta `RN-04` desde el DTO y audita creaciones; `InformesDicomController` y `RealizacionPruebasController` pasan a depender estrictamente de `IRealizacionInformesService`.
+  - Se añade `ModuloRealizacionInformesCalidadIso25010Test` verificando `RNF-01` (200 peticiones concurrentes <= 1,5 s), `RNF-02` (serie DICOM 50 MB <= 3 s), `RNF-05`/`RNF-06` y `RNF-07`.
+- **Alternativas consideradas:** Romper la firma de los métodos existentes en `IRealizacionInformesService` (descartado para no romper `frontend/` ni tests de compatibilidad de `develop`).
+- **Motivo / Justificación:** Garantizar compatibilidad binaria, cero dependencias cruzadas (`RNF-09`) y cumplimiento verificable de ISO/IEC 25010 en el Módulo 3.
+- **Consecuencias:** Módulo 3 queda cerrado al 100 % en las 3 capas MVC con 68/68 tests en verde y cobertura JaCoCo de 92,96 % instrucciones / 81,21 % ramas.
+
+### D-039 · Umbral de cobertura JaCoCo para analítica (CU-21 / RNF-10)
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 24 · **Responsable:** Javier Gómez-Lobo Ramírez
+- **Contexto:** El Módulo 7 no verificaba cobertura mínima, aunque RNF-10 exige al menos un 80 % y los módulos comparables usan JaCoCo 0.8.12.
+- **Decisión:** Configurar `jacoco-maven-plugin:0.8.12` en `backend/modulo-analitica-estadisticas/pom.xml`, generar el informe durante `test` y ejecutar `check` en `verify`, con regla de instrucciones `BUNDLE` de mínimo 0.80.
+- **Motivo / Justificación:** Hacer el umbral medible y bloqueante en la validación Maven del módulo, manteniendo el patrón y versión del resto del backend.
+- **Consecuencias:** La compilación de verificación del módulo falla explícitamente si la cobertura de instrucciones queda por debajo del umbral.
+
+### D-040 · Autorización del cuadro global mediante RBAC existente (CU-21 / RNF-05 / RNF-09)
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 24 · **Responsable:** Javier Gómez-Lobo Ramírez
+- **Contexto:** El método de CU-21 no recibía identidad ni comprobaba permisos. El contrato común `IUsuariosSeguridadService` ya permite consultar permisos, y la matriz RBAC reserva `EXPORTAR_ESTADISTICAS` a `ADMIN_SISTEMA`.
+- **Decisión:** El contrato `IAnaliticaEstadisticasService.generarCuadroMandoGlobal` recibe el ID del solicitante; el servicio verifica `EXPORTAR_ESTADISTICAS` antes de consultar los datos y lanza `SecurityException` cuando se deniega. El controlador y `SescamBackendGateway` propagan el mismo ID; no se acepta un rol enviado por el cliente como prueba de identidad.
+- **Motivo / Justificación:** Aplicar el control en dominio y reutilizar el servicio de seguridad compartido sin importar implementaciones concretas de otros módulos.
+- **Consecuencias:** Los consumidores deben pasar un ID previamente autenticado. `DIRECCION` no existe como rol en el modelo RBAC actual; habilitarla requiere una decisión de equipo y actualización de esa matriz.
+
+### D-041 · Diagramas PlantUML versionados para CU-21
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 24 · **Responsable:** Javier Gómez-Lobo Ramírez
+- **Contexto:** El DoD de CU-21 exige documentación visual del caso de uso y de la solución MVC, pero el repositorio no dispone de artefactos diagramáticos para el Módulo 7.
+- **Decisión:** Versionar en `docs/diagramas/modulo-analitica-estadisticas/` los diagramas PlantUML de casos de uso, clases MVC y secuencia, con metadatos de iteración, versión y autor para su importación o recreación en Visual Paradigm 18.0.
+- **Motivo / Justificación:** Mantener diagramas editables, revisables en Git y alineados con la implementación.
+- **Consecuencias:** Los diagramas son fuente de documentación UML, no un archivo nativo `.vpp`; la secuencia refleja que CU-21 no consulta el catálogo, usado por otras operaciones analíticas.
+
+### D-042 · Incidencias y encuestas de satisfacción sin cambios en el contrato común (CU-04 / RN-05)
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 20 · **Responsable:** Marcos Díaz-Pavón Romero
+- **Contexto:** CU-04 requiere registrar y consultar incidencias y encuestas con validación, trazabilidad y RBAC. El contrato `registrarIncidenciaOEncuesta(IncidenciaDTO)` no identifica al solicitante ni ofrece consulta, y `TipoIncidencia` no tiene un valor para encuestas.
+- **Decisión:**
+  - No se modifica `modulo-common-interfaces`. Una **encuesta** es un `IncidenciaDTO` sin `tipo`, con puntuación de 1 a 5 y `citaId` obligatorio; el comentario es opcional. Una **incidencia** lleva `tipo` y descripción, sin puntuación; `citaId` es obligatorio en `REACCION_ADVERSA_CONTRASTE` y `PACIENTE_NO_PRESENTADO`. La descripción admite hasta 2000 caracteres. El servidor asigna `id` y `fechaRegistro`.
+  - La lógica reside en `GestionIncidenciasService` (interfaz interna `IGestionIncidenciasService`); `NotificacionesCalidadService` delega en ella. La persistencia usa `IIncidenciaRepository` con adaptadores JPA y en memoria (patrón de D-010).
+  - REST: `POST /api/notificaciones/incidencias` (201) y `GET /api/notificaciones/incidencias?pacienteId=`, con la cabecera `X-Usuario-Id`. Errores: 400 datos inválidos, 401 sin usuario, 403 sin permiso, 503 dependencia no disponible.
+  - RBAC con `IUsuariosSeguridadService.verificarPermiso`: sobre uno mismo, `COMUNICAR_INCIDENCIA` o `REALIZAR_ENCUESTA` (el médico los hereda, RN-05); sobre otro paciente, o para `PACIENTE_NO_PRESENTADO`, `REGISTRAR_INCIDENCIA`. La encuesta solo la cumplimenta el propio paciente.
+  - La cita se verifica con `ConsultaCitasService`: debe existir y pertenecer al paciente.
+  - Las incidencias `CLINICA` y `REACCION_ADVERSA_CONTRASTE` se auditan en `IAuditoriaService` antes de persistir (`CREACION`) y antes de devolverse (`LECTURA`).
+  - Fallo cerrado: si un puerto necesario no está configurado o falla, o falla el repositorio, se responde 503 y no se persiste nada nuevo.
+- **Alternativas consideradas:** Añadir `ENCUESTA_SATISFACCION` a `TipoIncidencia` o un método `default` con el solicitante en el contrato común (descartadas para no afectar al resto de módulos).
+- **Motivo / Justificación:** Cumplir CU-04 respetando RNF-09 y sin dejar datos clínicos sin traza (RN-07 / RNF-06).
+- **Consecuencias:**
+  - El método del contrato común (usado por `SescamBackendGateway`) valida, verifica la cita y audita con actor `NO_IDENTIFICADO`, pero **no aplica RBAC**: su consumidor debe haber autorizado la operación.
+  - `X-Usuario-Id` presupone una autenticación previa; este módulo no valida tokens SSO. La condición "sobre uno mismo" exige que el identificador de usuario coincida con `pacienteId`.
+  - La aplicación integradora debe inyectar los puertos de los módulos 1 y 5. En la matriz actual, `ADMINISTRATIVO_ADMISION` no tiene `REGISTRAR_INCIDENCIA`.
+  - No se impide registrar más de una encuesta para la misma cita.
+  - Los diagramas de CU-04 se versionan en `docs/diagramas/modulo-notificaciones-calidad/`, siguiendo D-041.
