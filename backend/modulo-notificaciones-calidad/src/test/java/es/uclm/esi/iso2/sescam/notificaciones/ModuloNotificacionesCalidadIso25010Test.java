@@ -130,8 +130,9 @@ class ModuloNotificacionesCalidadIso25010Test {
                 assertTimeout(LIMITE_TRANSACCIONAL, () -> {
                     List<Future<IncidenciaDTO>> resultados = new ArrayList<>();
                     for (int i = 0; i < 200; i++) {
+                        String citaId = "cita-" + i;
                         resultados.add(usuarios.submit(
-                                () -> service.registrar(encuesta(), "paciente-1", "ip")));
+                                () -> service.registrar(encuesta(citaId), "paciente-1", "ip")));
                     }
                     for (Future<IncidenciaDTO> resultado : resultados) {
                         resultado.get();
@@ -146,7 +147,7 @@ class ModuloNotificacionesCalidadIso25010Test {
         @Test
         void consultarUnHistorialVoluminosoRespondeDentroDelLimite() {
             for (int i = 0; i < 2000; i++) {
-                service.registrar(encuesta());
+                service.registrar(encuesta("cita-" + i));
             }
 
             List<IncidenciaDTO> resultado = assertTimeout(LIMITE_TRANSACCIONAL,
@@ -161,7 +162,7 @@ class ModuloNotificacionesCalidadIso25010Test {
             assertEquals(201, estado(registro("paciente-1", jsonEncuesta(4))));
 
             assertTimeout(LIMITE_TRANSACCIONAL, () -> {
-                assertEquals(201, estado(registro("paciente-1", jsonEncuesta(5))));
+                assertEquals(201, estado(registro("paciente-1", jsonEncuesta(5).replace("cita-1", "cita-2"))));
                 assertEquals(200, estado(consulta("paciente-1", "paciente-1")));
             });
         }
@@ -257,7 +258,9 @@ class ModuloNotificacionesCalidadIso25010Test {
                     repositorioCaido, seguridad, citas, auditoria, Clock.systemUTC()));
 
             for (MockHttpServletRequestBuilder peticion : List.of(
-                    registro("paciente-1", jsonEncuesta(4)), consulta("paciente-1", "paciente-1"))) {
+                    registro("paciente-1", jsonEncuesta(4)),
+                    registro("paciente-1", jsonIncidencia(TipoIncidencia.TECNICA)),
+                    consulta("paciente-1", "paciente-1"))) {
                 var respuesta = conCaida.perform(peticion).andReturn().getResponse();
                 assertEquals(503, respuesta.getStatus());
                 assertFalse(respuesta.getContentAsString(StandardCharsets.UTF_8).contains("secreto"));
@@ -405,7 +408,11 @@ class ModuloNotificacionesCalidadIso25010Test {
     }
 
     private static IncidenciaDTO encuesta() {
-        return new IncidenciaDTO(null, "paciente-1", "cita-1", null, null, 4, null);
+        return encuesta("cita-1");
+    }
+
+    private static IncidenciaDTO encuesta(String citaId) {
+        return new IncidenciaDTO(null, "paciente-1", citaId, null, null, 4, null);
     }
 
     private static IncidenciaDTO incidencia(TipoIncidencia tipo) {

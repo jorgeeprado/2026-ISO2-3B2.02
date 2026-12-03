@@ -30,6 +30,9 @@ public class NotificacionController {
     /** Identificador del usuario ya autenticado, propagado por la capa de acceso (D-042). */
     static final String CABECERA_USUARIO = "X-Usuario-Id";
 
+    static final int TAMANO_PAGINA_POR_DEFECTO = 20;
+    static final int TAMANO_PAGINA_MAXIMO = 100;
+
     private final INotificacionesCalidadService service;
     private final IGestionIncidenciasService incidencias;
 
@@ -100,14 +103,36 @@ public class NotificacionController {
         return service.consultarNotificaciones(usuarioId);
     }
 
+    /**
+     * CU-02.2 con paginación opcional (D-043). Sin {@code pagina} ni {@code tamano} devuelve la lista completa.
+     */
     @GetMapping
-    public List<NotificacionDTO> consultarNotificacionesPorUsuario(
+    public List<NotificacionDTO> consultarNotificacionesPaginadas(
             @RequestParam("usuarioId") String usuarioId,
             @RequestParam(name = "leida", required = false) Boolean leida,
             @RequestParam(name = "fechaDesde", required = false)
                     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaDesde,
             @RequestParam(name = "fechaHasta", required = false)
-                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaHasta) {
+                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaHasta,
+            @RequestParam(name = "pagina", required = false) Integer pagina,
+            @RequestParam(name = "tamano", required = false) Integer tamano) {
+        if (pagina == null && tamano == null) {
+            return consultarNotificacionesPorUsuario(usuarioId, leida, fechaDesde, fechaHasta);
+        }
+        int numero = pagina == null ? 0 : pagina;
+        int limite = tamano == null ? TAMANO_PAGINA_POR_DEFECTO : tamano;
+        if (numero < 0 || limite < 1 || limite > TAMANO_PAGINA_MAXIMO) {
+            throw new IllegalArgumentException(
+                    "pagina debe ser 0 o mayor y tamano debe estar entre 1 y " + TAMANO_PAGINA_MAXIMO);
+        }
+        return consultarNotificacionesPorUsuario(usuarioId, leida, fechaDesde, fechaHasta).stream()
+                .skip((long) numero * limite)
+                .limit(limite)
+                .toList();
+    }
+
+    public List<NotificacionDTO> consultarNotificacionesPorUsuario(
+            String usuarioId, Boolean leida, LocalDateTime fechaDesde, LocalDateTime fechaHasta) {
         return service.consultarNotificacionesPorUsuario(
                 new FiltroNotificacionDTO(usuarioId, leida, fechaDesde, fechaHasta));
     }

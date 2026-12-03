@@ -186,12 +186,13 @@ public class NotificacionesCalidadService implements INotificacionesCalidadServi
 
         int enviados = 0;
         int fallidos = 0;
-        NotificacionDeliveryException primerError = null;
+        Exception primerError = null;
         for (ICanalNotificacion canal : canales) {
             try {
                 canal.enviar(copiar(dto));
                 enviados++;
-            } catch (NotificacionDeliveryException error) {
+            } catch (NotificacionDeliveryException | RuntimeException error) {
+                // Un canal defectuoso no impide intentar los demás (D-043).
                 fallidos++;
                 if (primerError == null) {
                     primerError = error;
