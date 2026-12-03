@@ -6,36 +6,35 @@ import es.uclm.esi.iso2.sescam.common.dto.PacienteDTO;
 import es.uclm.esi.iso2.sescam.common.dto.UsuarioDTO;
 import es.uclm.esi.iso2.sescam.common.enums.RolUsuario;
 import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
-import es.uclm.esi.iso2.sescam.common.interfaces.IUsuariosSeguridadService;
 import es.uclm.esi.iso2.sescam.common.ports.IHceClient;
 import es.uclm.esi.iso2.sescam.common.ports.IPacsClient;
 import es.uclm.esi.iso2.sescam.common.ports.ISisAdmisionClient;
 import es.uclm.esi.iso2.sescam.common.ports.ISsoClient;
-import es.uclm.esi.iso2.sescam.usuarios.persistencia.IAutorizacionIntegracionRepository;
 import es.uclm.esi.iso2.sescam.usuarios.persistencia.IConfiguracionIntegracionRepository;
+import es.uclm.esi.iso2.sescam.usuarios.persistencia.IPacienteRepository;
+import es.uclm.esi.iso2.sescam.usuarios.persistencia.IUsuarioRepository;
 
 import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
 /**
- * Servicio de dominio para el caso de uso CU-20: Gestionar integración con sistemas hospitalarios externos.
+ * Servicio de dominio especializado para el caso de uso CU-20:
+ * Gestionar integración con sistemas hospitalarios externos (SSO, Admisión/HIS, RIS/PACS y HCE).
  * <p>
- * Implementa {@link IUsuariosSeguridadService} orquestando exclusivamente interfaces de {@code modulo-common-interfaces}
- * ({@link ISsoClient}, {@link ISisAdmisionClient}, {@link IPacsClient}, {@link IHceClient} y {@link IAuditoriaService})
- * y repositorios locales desacoplados, cumpliendo RNF-04, RNF-05, RNF-06, RNF-09 y RN-05.
+ * Actúa como colaborador interno de {@link UsuariosSeguridadService} (siguiendo el mismo patrón de delegación
+ * que {@link PacienteService} para CU-12), reutilizando {@link IUsuarioRepository} y la matriz RBAC única
+ * definida en {@link UsuariosSeguridadService}. Cumple RNF-04, RNF-05, RNF-06, RNF-07 y RNF-09.
  */
-public class IntegracionSistemasService implements IUsuariosSeguridadService {
+public class IntegracionSistemasService {
 
     public static final long TIMEOUT_SSO_OBJETIVO_MS = 300L;
     public static final int DEFAULT_TIMEOUT_EXTERNO_MS = 3000;
@@ -49,6 +48,7 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
     private static final String HEALTH_CHECK_CIP = "HEALTH_CHECK_CIP";
     private static final String HEALTH_CHECK_DICOM_UID = "1.2.840.HEALTH.CHECK";
     private static final String MASCARA_CREDENCIAL = "********";
+    private static final String IP_LOCAL = "127.0.0.1";
 
     private static final List<String> SISTEMAS_SOPORTADOS = List.of(
             SISTEMA_SSO, SISTEMA_ADMISION, SISTEMA_PACS, SISTEMA_HCE);
@@ -65,10 +65,9 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
             Map.entry("HCE", SISTEMA_HCE)
     );
 
-    private static final Map<RolUsuario, Set<String>> PERMISOS_POR_ROL = inicializarMatrizPermisos();
-
     private final IConfiguracionIntegracionRepository configuracionRepository;
-    private final IAutorizacionIntegracionRepository autorizacionRepository;
+    private final IUsuarioRepository usuarioRepository;
+    private final IPacienteRepository pacienteRepository;
     private final ISisAdmisionClient sisAdmisionClient;
     private final ISsoClient ssoClient;
     private final IAuditoriaService auditoriaService;
@@ -76,16 +75,28 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
     private final IHceClient hceClient;
 
     public IntegracionSistemasService(IConfiguracionIntegracionRepository configuracionRepository,
-                                      IAutorizacionIntegracionRepository autorizacionRepository,
+                                      IUsuarioRepository usuarioRepository,
                                       ISisAdmisionClient sisAdmisionClient,
                                       ISsoClient ssoClient,
                                       IAuditoriaService auditoriaService) {
-        this(configuracionRepository, autorizacionRepository, sisAdmisionClient,
-                ssoClient, auditoriaService, null, null);
+        this(configuracionRepository, usuarioRepository, null,
+                sisAdmisionClient, ssoClient, auditoriaService, null, null);
     }
 
     public IntegracionSistemasService(IConfiguracionIntegracionRepository configuracionRepository,
-                                      IAutorizacionIntegracionRepository autorizacionRepository,
+                                      IUsuarioRepository usuarioRepository,
+                                      ISisAdmisionClient sisAdmisionClient,
+                                      ISsoClient ssoClient,
+                                      IAuditoriaService auditoriaService,
+                                      IPacsClient pacsClient,
+                                      IHceClient hceClient) {
+        this(configuracionRepository, usuarioRepository, null,
+                sisAdmisionClient, ssoClient, auditoriaService, pacsClient, hceClient);
+    }
+
+    public IntegracionSistemasService(IConfiguracionIntegracionRepository configuracionRepository,
+                                      IUsuarioRepository usuarioRepository,
+                                      IPacienteRepository pacienteRepository,
                                       ISisAdmisionClient sisAdmisionClient,
                                       ISsoClient ssoClient,
                                       IAuditoriaService auditoriaService,
@@ -93,76 +104,29 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
                                       IHceClient hceClient) {
         this.configuracionRepository = Objects.requireNonNull(
                 configuracionRepository, "El repositorio de configuración de integración no puede ser nulo");
-        this.autorizacionRepository = Objects.requireNonNull(
-                autorizacionRepository, "El repositorio de autorización no puede ser nulo");
-        this.sisAdmisionClient = Objects.requireNonNull(
-                sisAdmisionClient, "El cliente de SisAdmision no puede ser nulo");
-        this.ssoClient = Objects.requireNonNull(
-                ssoClient, "El cliente de SSO corporativo no puede ser nulo");
-        this.auditoriaService = Objects.requireNonNull(
-                auditoriaService, "El servicio de auditoría no puede ser nulo");
+        this.usuarioRepository = Objects.requireNonNull(
+                usuarioRepository, "El repositorio de usuarios no puede ser nulo");
+        this.pacienteRepository = pacienteRepository;
+        this.sisAdmisionClient = sisAdmisionClient;
+        this.ssoClient = ssoClient;
+        this.auditoriaService = auditoriaService;
         this.pacsClient = pacsClient;
         this.hceClient = hceClient;
     }
 
-    private static Map<RolUsuario, Set<String>> inicializarMatrizPermisos() {
-        Map<RolUsuario, Set<String>> matriz = new EnumMap<>(RolUsuario.class);
-
-        Set<String> permisosPaciente = Set.of(
-                "CONSULTAR_CITAS",
-                "SOLICITAR_CAMBIO_CITA",
-                "SOLICITAR_CANCELACION_CITA",
-                "FIRMAR_CONSENTIMIENTO",
-                "CONSULTAR_HISTORIAL",
-                "COMUNICAR_INCIDENCIA"
-        );
-        matriz.put(RolUsuario.PACIENTE, permisosPaciente);
-
-        // RN-05: El rol MEDICO hereda funcionalmente todos los permisos de PACIENTE
-        Set<String> permisosMedico = new HashSet<>(permisosPaciente);
-        permisosMedico.addAll(Set.of(
-                "PRESCRIBIR_PRUEBA",
-                "PRESCRIBIR_SEGUIMIENTO",
-                "REGISTRAR_REALIZACION",
-                "CREAR_INFORME",
-                "FIRMAR_INFORME",
-                "EMITIR_ALERTA_CRITICA",
-                "CONSULTAR_ESTADISTICAS_MEDICO"
-        ));
-        matriz.put(RolUsuario.MEDICO, Collections.unmodifiableSet(permisosMedico));
-
-        matriz.put(RolUsuario.ADMINISTRATIVO_ADMISION, Set.of(
-                "ASIGNAR_CITA",
-                "REPROGRAMAR_CITA",
-                "CANCELAR_CITA",
-                "GESTIONAR_AGENDA",
-                "GESTIONAR_LISTA_ESPERA",
-                "GESTIONAR_PACIENTE",
-                "SINCRONIZAR_ADMISION",
-                "GENERAR_INFORME_OPERATIVO"
-        ));
-
-        matriz.put(RolUsuario.ADMIN_SISTEMA, Set.of(
-                "CONFIGURAR_INTEGRACION",
-                "CONSULTAR_ESTADO_INTEGRACION",
-                "LISTAR_INTEGRACIONES",
-                "SINCRONIZAR_ADMISION",
-                "GESTIONAR_ROLES",
-                "AUDITORIA_CONSULTA",
-                "CONFIGURAR_CATALOGO",
-                "GENERAR_CUADRO_MANDO"
-        ));
-
-        return Collections.unmodifiableMap(matriz);
-    }
-
-    @Override
-    public UsuarioDTO autenticarUsuario(String username, String tokenSso) {
+    /**
+     * Autentica a un usuario federado contra el SSO corporativo respetando RNF-04 (<= 300 ms)
+     * y registrando traza síncrona e inmutable en auditoría (RNF-06).
+     */
+    public UsuarioDTO autenticarUsuarioSso(String username, String tokenSso) {
         if (username == null || username.isBlank() || tokenSso == null || tokenSso.isBlank()) {
             String usuarioAudit = (username == null || username.isBlank()) ? "ANONIMO" : username.trim();
             registrarAuditoria(usuarioAudit, "N/A", "AUTENTICACION_SSO_INVALIDA",
                     "INTEGRACION_SSO", "PASARELA_SSO");
             throw new IllegalArgumentException("El nombre de usuario y el token SSO son obligatorios");
+        }
+        if (ssoClient == null) {
+            throw new IllegalStateException("El puerto de SSO corporativo (ISsoClient) no ha sido inyectado");
         }
 
         String usuarioLimpio = username.trim();
@@ -182,7 +146,7 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
         long inicioNs = System.nanoTime();
         UsuarioDTO autenticado;
         try {
-            autenticado = ssoClient.validarTokenFederado(tokenSso);
+            autenticado = ssoClient.validarTokenFederado(tokenSso.trim());
         } catch (RuntimeException ex) {
             long latenciaMs = calcularLatenciaMs(inicioNs);
             throw manejarFalloComunicacion("SSO corporativo", SISTEMA_SSO,
@@ -199,38 +163,47 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
                     "RNF-04: La validación SSO superó el límite de " + limiteSlaMs + " ms (" + latenciaMs + " ms)");
         }
 
-        if (autenticado == null || !autenticado.isActivo()) {
+        if (autenticado == null) {
             registrarAuditoria(usuarioLimpio, "N/A", "AUTENTICACION_SSO_RECHAZADA",
                     "INTEGRACION_SSO", "PASARELA_SSO");
-            throw new AccesoDenegadoIntegracionException(
-                    "Token federado SSO inválido o cuenta de usuario inactiva");
+            throw new AutenticacionException("El token federado SSO proporcionado no es válido o ha expirado");
         }
 
-        if (autenticado.getUsername() == null || autenticado.getUsername().isBlank()) {
-            autenticado.setUsername(usuarioLimpio);
-        } else if (!autenticado.getUsername().equalsIgnoreCase(usuarioLimpio)) {
+        if (autenticado.getUsername() == null || !autenticado.getUsername().equalsIgnoreCase(usuarioLimpio)) {
             registrarAuditoria(usuarioLimpio, "N/A", "AUTENTICACION_SSO_RECHAZADA",
                     "INTEGRACION_SSO", "PASARELA_SSO");
-            throw new AccesoDenegadoIntegracionException(
-                    "La identidad devuelta por el SSO corporativo no coincide con el usuario solicitado");
+            throw new AutenticacionException(
+                    "El usuario asociado al token SSO no coincide con las credenciales solicitadas");
         }
 
-        if (autenticado.getId() != null && !autenticado.getId().isBlank() && autenticado.getRol() != null) {
-            autorizacionRepository.asignarRolUsuario(autenticado.getId(), autenticado.getRol());
+        if (!autenticado.isActivo()) {
+            registrarAuditoria(usuarioLimpio, "N/A", "AUTENTICACION_SSO_RECHAZADA",
+                    "INTEGRACION_SSO", "PASARELA_SSO");
+            throw new AutenticacionException(
+                    "La cuenta de usuario se encuentra inactiva o bloqueada en el censo corporativo");
         }
 
+        if (autenticado.getId() == null || autenticado.getId().isBlank()) {
+            autenticado.setId("USU-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT));
+        }
+        if (autenticado.getRol() == null) {
+            autenticado.setRol(RolUsuario.PACIENTE);
+        }
+
+        usuarioRepository.guardar(autenticado);
         registrarEstadoConectividad(SISTEMA_SSO, true, "OPERATIVO", latenciaMs, true,
                 "Autenticación federada SSO completada en " + latenciaMs + " ms");
-        String idAudit = (autenticado.getId() != null && !autenticado.getId().isBlank())
-                ? autenticado.getId() : usuarioLimpio;
-        registrarAuditoria(idAudit, "N/A", "AUTENTICACION_SSO_OK", "INTEGRACION_SSO", "PASARELA_SSO");
+        registrarAuditoria("SISTEMA_SEGURIDAD", autenticado.getId(),
+                "LOGIN_SSO_EXITOSO", "SSO_CORPORATIVO", IP_LOCAL);
         return autenticado;
     }
 
-    @Override
+    /**
+     * Crea o actualiza la configuración de conectividad hacia un sistema hospitalario externo (RNF-05 / RNF-04).
+     */
     public ConfiguracionSistemaExternoDTO configurarSistemaExterno(String administradorId,
                                                                    ConfiguracionSistemaExternoDTO configuracion) {
-        exigirRol(administradorId, Set.of(RolUsuario.ADMIN_SISTEMA), "PANEL_INTEGRACIONES");
+        exigirPermiso(administradorId, "CONFIG_SISTEMA", "PANEL_INTEGRACIONES");
 
         if (configuracion == null) {
             throw new IllegalArgumentException("La configuración del sistema externo no puede ser nula");
@@ -259,9 +232,11 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
         return enmascararCredencial(guardada);
     }
 
-    @Override
+    /**
+     * Consulta la configuración de un sistema hospitalario externo enmascarando credenciales.
+     */
     public ConfiguracionSistemaExternoDTO obtenerConfiguracionSistemaExterno(String administradorId, String sistema) {
-        exigirRol(administradorId, Set.of(RolUsuario.ADMIN_SISTEMA), "PANEL_INTEGRACIONES");
+        exigirPermiso(administradorId, "SUPERVISAR_CONECTORES", "PANEL_INTEGRACIONES");
         String sistemaNormalizado = normalizarSistemaRequerido(sistema);
 
         ConfiguracionSistemaExternoDTO encontrada = configuracionRepository
@@ -274,9 +249,11 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
         return enmascararCredencial(encontrada);
     }
 
-    @Override
+    /**
+     * Lista todas las configuraciones de conectores externos registradas con credenciales enmascaradas.
+     */
     public List<ConfiguracionSistemaExternoDTO> listarConfiguracionesSistemasExternos(String administradorId) {
-        exigirRol(administradorId, Set.of(RolUsuario.ADMIN_SISTEMA), "PANEL_INTEGRACIONES");
+        exigirPermiso(administradorId, "SUPERVISAR_CONECTORES", "PANEL_INTEGRACIONES");
 
         List<ConfiguracionSistemaExternoDTO> configs = configuracionRepository.listarConfiguraciones();
         List<ConfiguracionSistemaExternoDTO> sanitizadas = new ArrayList<>(configs.size());
@@ -288,16 +265,20 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
         return sanitizadas;
     }
 
-    @Override
+    /**
+     * Ejecuta una sonda de salud (health-check) sobre un sistema hospitalario externo concreto.
+     */
     public EstadoIntegracionDTO verificarEstadoSistemaExterno(String administradorId, String sistema) {
-        exigirRol(administradorId, Set.of(RolUsuario.ADMIN_SISTEMA), "PANEL_INTEGRACIONES");
+        exigirPermiso(administradorId, "SUPERVISAR_CONECTORES", "PANEL_INTEGRACIONES");
         String sistemaNormalizado = normalizarSistemaRequerido(sistema);
         return ejecutarHealthCheckSistema(administradorId, sistemaNormalizado);
     }
 
-    @Override
+    /**
+     * Ejecuta un panel global de health-check sobre SSO, Admisión, RIS/PACS y HCE.
+     */
     public List<EstadoIntegracionDTO> verificarEstadoTodosSistemasExternos(String administradorId) {
-        exigirRol(administradorId, Set.of(RolUsuario.ADMIN_SISTEMA), "PANEL_INTEGRACIONES");
+        exigirPermiso(administradorId, "SUPERVISAR_CONECTORES", "PANEL_INTEGRACIONES");
         List<EstadoIntegracionDTO> resultados = new ArrayList<>(SISTEMAS_SOPORTADOS.size());
         for (String sistema : SISTEMAS_SOPORTADOS) {
             resultados.add(ejecutarHealthCheckSistema(administradorId, sistema));
@@ -305,16 +286,20 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
         return resultados;
     }
 
-    @Override
+    /**
+     * Sincroniza datos demográficos de un paciente desde el censo maestro de Admisión/HIS (ISisAdmisionClient).
+     */
     public PacienteDTO sincronizarPacienteDesdeAdmision(String usuarioSolicitanteId, String cip) {
-        exigirRol(usuarioSolicitanteId,
-                Set.of(RolUsuario.ADMIN_SISTEMA, RolUsuario.ADMINISTRATIVO_ADMISION),
-                "INTEGRACION_ADMISION");
+        exigirPermiso(usuarioSolicitanteId, "SINCRONIZAR_ADMISION", "INTEGRACION_ADMISION");
 
         if (cip == null || cip.isBlank()) {
             registrarAuditoria(usuarioSolicitanteId, "N/A", "SINCRONIZACION_ADMISION_INVALIDA",
                     "INTEGRACION_ADMISION", "CONSOLA_ADMIN");
             throw new IllegalArgumentException("El CIP del paciente es obligatorio para sincronizar con Admisión");
+        }
+        if (sisAdmisionClient == null) {
+            throw new SistemaExternoNoDisponibleException(
+                    "El puerto de Admisión/HIS (ISisAdmisionClient) no está configurado");
         }
 
         String cipLimpio = cip.trim().toUpperCase(Locale.ROOT);
@@ -360,6 +345,9 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
         }
 
         PacienteDTO persistido = configuracionRepository.guardarPacienteSincronizado(paciente);
+        if (pacienteRepository != null) {
+            pacienteRepository.guardar(persistido);
+        }
         registrarEstadoConectividad(SISTEMA_ADMISION, true, "OPERATIVO", latenciaMs, true,
                 "Sincronización demográfica completada en " + latenciaMs + " ms");
         String pacienteAudit = (persistido.getId() != null && !persistido.getId().isBlank())
@@ -369,40 +357,14 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
         return persistido;
     }
 
-    @Override
-    public PacienteDTO darAltaPaciente(PacienteDTO paciente) {
-        throw new UnsupportedOperationException("Operación perteneciente a CU-12 (Gestión de Pacientes).");
-    }
-
-    @Override
-    public PacienteDTO modificarPaciente(PacienteDTO paciente) {
-        throw new UnsupportedOperationException("Operación perteneciente a CU-12 (Gestión de Pacientes).");
-    }
-
-    @Override
-    public boolean darBajaLogicaPaciente(String pacienteId) {
-        throw new UnsupportedOperationException("Operación perteneciente a CU-12 (Gestión de Pacientes).");
-    }
-
-    @Override
-    public PacienteDTO obtenerPaciente(String pacienteId) {
-        if (pacienteId == null || pacienteId.isBlank()) {
-            throw new IllegalArgumentException("El identificador o CIP del paciente es obligatorio");
+    /**
+     * Recupera un paciente previamente sincronizado desde el caché local de integración.
+     */
+    public Optional<PacienteDTO> buscarPacienteSincronizado(String identificadorOCip) {
+        if (identificadorOCip == null || identificadorOCip.isBlank()) {
+            return Optional.empty();
         }
-        return configuracionRepository.buscarPacienteSincronizado(pacienteId)
-                .orElseThrow(() -> new IntegracionExternaException(
-                        "No constan datos demográficos sincronizados para [" + pacienteId.trim() + "]"));
-    }
-
-    @Override
-    public boolean verificarPermiso(String usuarioId, String accionRequerida) {
-        if (usuarioId == null || usuarioId.isBlank() || accionRequerida == null || accionRequerida.isBlank()) {
-            return false;
-        }
-        return autorizacionRepository.obtenerRolUsuario(usuarioId.trim())
-                .map(rol -> PERMISOS_POR_ROL.getOrDefault(rol, Collections.emptySet())
-                        .contains(accionRequerida.trim().toUpperCase(Locale.ROOT)))
-                .orElse(false);
+        return configuracionRepository.buscarPacienteSincronizado(identificadorOCip);
     }
 
     private EstadoIntegracionDTO ejecutarHealthCheckSistema(String administradorId, String sistemaNormalizado) {
@@ -418,7 +380,9 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
             return deshabilitado;
         }
 
-        if ((SISTEMA_PACS.equals(sistemaNormalizado) && pacsClient == null)
+        if ((SISTEMA_SSO.equals(sistemaNormalizado) && ssoClient == null)
+                || (SISTEMA_ADMISION.equals(sistemaNormalizado) && sisAdmisionClient == null)
+                || (SISTEMA_PACS.equals(sistemaNormalizado) && pacsClient == null)
                 || (SISTEMA_HCE.equals(sistemaNormalizado) && hceClient == null)) {
             EstadoIntegracionDTO noConfigurado = registrarEstadoConectividad(
                     sistemaNormalizado, false, "NO_CONFIGURADO", 0L, false,
@@ -515,19 +479,33 @@ public class IntegracionSistemasService implements IUsuariosSeguridadService {
                 "Sistema externo " + nombreLegible + " no disponible temporalmente", ex);
     }
 
-    private void exigirRol(String usuarioId, Set<RolUsuario> rolesPermitidos, String recurso) {
+    private void exigirPermiso(String usuarioId, String accionRequerida, String recurso) {
         String actor = (usuarioId == null || usuarioId.isBlank()) ? "ANONIMO" : usuarioId.trim();
-        RolUsuario rol = autorizacionRepository.obtenerRolUsuario(actor).orElse(null);
-        if (rol == null || !rolesPermitidos.contains(rol)) {
+        Optional<UsuarioDTO> optUser = buscarUsuarioPorIdOUsername(actor);
+        if (optUser.isEmpty() || !optUser.get().isActivo()
+                || !UsuariosSeguridadService.tienePermisoRol(optUser.get().getRol(), accionRequerida)) {
             registrarAuditoria(actor, "N/A", "ACCESO_DENEGADO_INTEGRACION", recurso, "CONSOLA_ADMIN");
             throw new AccesoDenegadoIntegracionException(
-                    "RNF-05: Acceso denegado. La operación requiere rol autorizado " + rolesPermitidos);
+                    "RNF-05: Acceso denegado. La operación [" + accionRequerida + "] requiere permiso RBAC autorizado");
         }
+    }
+
+    private Optional<UsuarioDTO> buscarUsuarioPorIdOUsername(String idOUsername) {
+        if (idOUsername == null || idOUsername.isBlank()) {
+            return Optional.empty();
+        }
+        Optional<UsuarioDTO> porId = usuarioRepository.buscarPorId(idOUsername);
+        if (porId.isPresent()) {
+            return porId;
+        }
+        return usuarioRepository.buscarPorUsername(idOUsername);
     }
 
     private void registrarAuditoria(String usuarioId, String pacienteId, String accion,
                                     String recurso, String ipOrigen) {
-        auditoriaService.registrarAccesoClinico(usuarioId, pacienteId, accion, recurso, ipOrigen);
+        if (auditoriaService != null) {
+            auditoriaService.registrarAccesoClinico(usuarioId, pacienteId, accion, recurso, ipOrigen);
+        }
     }
 
     private EstadoIntegracionDTO registrarEstadoConectividad(String sistema, boolean disponible, String estado,

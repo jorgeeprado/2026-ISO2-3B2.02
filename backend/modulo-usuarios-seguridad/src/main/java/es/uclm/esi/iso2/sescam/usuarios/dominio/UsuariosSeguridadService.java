@@ -1,22 +1,29 @@
 package es.uclm.esi.iso2.sescam.usuarios.dominio;
 
+import es.uclm.esi.iso2.sescam.common.dto.ConfiguracionSistemaExternoDTO;
+import es.uclm.esi.iso2.sescam.common.dto.EstadoIntegracionDTO;
 import es.uclm.esi.iso2.sescam.common.dto.PacienteDTO;
 import es.uclm.esi.iso2.sescam.common.dto.UsuarioDTO;
 import es.uclm.esi.iso2.sescam.common.enums.RolUsuario;
 import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
 import es.uclm.esi.iso2.sescam.common.interfaces.IUsuariosSeguridadService;
+import es.uclm.esi.iso2.sescam.common.ports.IHceClient;
+import es.uclm.esi.iso2.sescam.common.ports.IPacsClient;
 import es.uclm.esi.iso2.sescam.common.ports.ISisAdmisionClient;
 import es.uclm.esi.iso2.sescam.common.ports.ISsoClient;
+import es.uclm.esi.iso2.sescam.usuarios.persistencia.IConfiguracionIntegracionRepository;
 import es.uclm.esi.iso2.sescam.usuarios.persistencia.IPacienteRepository;
 import es.uclm.esi.iso2.sescam.usuarios.persistencia.IUsuarioRepository;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Implementación principal del contrato transversal {@link IUsuariosSeguridadService} para el Módulo 5.
@@ -68,11 +75,14 @@ public class UsuariosSeguridadService implements IUsuariosSeguridadService {
             "MODIFICAR_PACIENTE",
             "BAJA_PACIENTE",
             "CONSULTAR_PACIENTE",
+            "SINCRONIZAR_ADMISION",
             "REPORTES_DEMORA"
     );
 
     public static final Set<String> PERMISOS_ADMIN_SISTEMA = Set.of(
             "CONFIG_SISTEMA",
+            "CONFIGURAR_INTEGRACION",
+            "CONSULTAR_ESTADO_INTEGRACION",
             "GESTION_ROLES",
             "ADMIN_USUARIOS",
             "CONSULTAR_AUDITORIA",
@@ -84,9 +94,10 @@ public class UsuariosSeguridadService implements IUsuariosSeguridadService {
     private final ISsoClient ssoClient;
     private final IAuditoriaService auditoriaService;
     private final PacienteService pacienteService;
+    private final IntegracionSistemasService integracionSistemasService;
 
     // =========================================================================
-    // Constructores sobrecargados (CU-12 / CU-18)
+    // Constructores sobrecargados (CU-12 / CU-18 / CU-20)
     // =========================================================================
 
     public UsuariosSeguridadService(IPacienteRepository pacienteRepository) {
@@ -105,6 +116,7 @@ public class UsuariosSeguridadService implements IUsuariosSeguridadService {
         this.usuarioRepository = null;
         this.ssoClient = null;
         this.auditoriaService = auditoriaService;
+        this.integracionSistemasService = null;
     }
 
     public UsuariosSeguridadService(IUsuarioRepository usuarioRepository) {
@@ -122,6 +134,7 @@ public class UsuariosSeguridadService implements IUsuariosSeguridadService {
         this.ssoClient = ssoClient;
         this.auditoriaService = auditoriaService;
         this.pacienteService = null;
+        this.integracionSistemasService = null;
     }
 
     public UsuariosSeguridadService(IUsuarioRepository usuarioRepository,
@@ -129,11 +142,45 @@ public class UsuariosSeguridadService implements IUsuariosSeguridadService {
                                     ISsoClient ssoClient,
                                     ISisAdmisionClient sisAdmisionClient,
                                     IAuditoriaService auditoriaService) {
+        this(usuarioRepository, pacienteRepository, null, ssoClient, sisAdmisionClient,
+                null, null, auditoriaService);
+    }
+
+    public UsuariosSeguridadService(IUsuarioRepository usuarioRepository,
+                                    IConfiguracionIntegracionRepository configuracionIntegracionRepository,
+                                    ISsoClient ssoClient,
+                                    ISisAdmisionClient sisAdmisionClient,
+                                    IPacsClient pacsClient,
+                                    IHceClient hceClient,
+                                    IAuditoriaService auditoriaService) {
+        this(usuarioRepository, null, configuracionIntegracionRepository,
+                ssoClient, sisAdmisionClient, pacsClient, hceClient, auditoriaService);
+    }
+
+    public UsuariosSeguridadService(IUsuarioRepository usuarioRepository,
+                                    IPacienteRepository pacienteRepository,
+                                    IConfiguracionIntegracionRepository configuracionIntegracionRepository,
+                                    ISsoClient ssoClient,
+                                    ISisAdmisionClient sisAdmisionClient,
+                                    IPacsClient pacsClient,
+                                    IHceClient hceClient,
+                                    IAuditoriaService auditoriaService) {
         this.usuarioRepository = usuarioRepository;
         this.ssoClient = ssoClient;
         this.auditoriaService = auditoriaService;
         this.pacienteService = (pacienteRepository != null)
                 ? new PacienteService(pacienteRepository, sisAdmisionClient, auditoriaService)
+                : null;
+        this.integracionSistemasService = (configuracionIntegracionRepository != null && usuarioRepository != null)
+                ? new IntegracionSistemasService(
+                        configuracionIntegracionRepository,
+                        usuarioRepository,
+                        pacienteRepository,
+                        sisAdmisionClient,
+                        ssoClient,
+                        auditoriaService,
+                        pacsClient,
+                        hceClient)
                 : null;
     }
 
@@ -172,6 +219,11 @@ public class UsuariosSeguridadService implements IUsuariosSeguridadService {
     public PacienteDTO obtenerPaciente(String pacienteId) {
         if (pacienteService != null) {
             return pacienteService.obtenerPaciente(pacienteId);
+        }
+        if (integracionSistemasService != null) {
+            return integracionSistemasService.buscarPacienteSincronizado(pacienteId)
+                    .orElseThrow(() -> new IntegracionExternaException(
+                            "No constan datos demográficos sincronizados para [" + pacienteId + "]"));
         }
         throw new UnsupportedOperationException(
                 "El caso de uso CU-12 (Gestión de Pacientes) no está configurado sin un repositorio de pacientes.");
@@ -394,42 +446,50 @@ public class UsuariosSeguridadService implements IUsuariosSeguridadService {
             return false;
         }
 
-        String accionLimpia = accionRequerida.trim().toUpperCase();
-        boolean autorizado = false;
-
-        switch (rol) {
-            case ADMIN_SISTEMA:
-                autorizado = true;
-                break;
-
-            case ADMINISTRATIVO_ADMISION:
-                autorizado = PERMISOS_ADMINISTRATIVO_ADMISION.contains(accionLimpia);
-                break;
-
-            case PACIENTE:
-                autorizado = PERMISOS_PACIENTE.contains(accionLimpia);
-                break;
-
-            case MEDICO:
-                autorizado = PERMISOS_MEDICO_ESPECIFICOS.contains(accionLimpia)
-                        || PERMISOS_PACIENTE.contains(accionLimpia);
-                break;
-
-            default:
-                autorizado = false;
-                break;
-        }
+        String accionLimpia = accionRequerida.trim().toUpperCase(Locale.ROOT);
+        boolean autorizado = tienePermisoRol(rol, accionLimpia);
 
         registrarAuditoriaSegura("VERIFICACION_RBAC_" + (autorizado ? "OK" : "DENIED"), user.getId(), "CONTROL_ACCESO_RBAC");
         return autorizado;
     }
 
+    /**
+     * Evalúa si un {@link RolUsuario} dispone de un permiso concreto en la matriz RBAC oficial del módulo.
+     * Contempla la herencia funcional de MEDICO sobre PACIENTE (RN-05).
+     */
+    public static boolean tienePermisoRol(RolUsuario rol, String accionRequerida) {
+        if (rol == null || accionRequerida == null || accionRequerida.trim().isEmpty()) {
+            return false;
+        }
+        String accionLimpia = accionRequerida.trim().toUpperCase(Locale.ROOT);
+        switch (rol) {
+            case ADMIN_SISTEMA:
+                return true;
+
+            case ADMINISTRATIVO_ADMISION:
+                return PERMISOS_ADMINISTRATIVO_ADMISION.contains(accionLimpia);
+
+            case PACIENTE:
+                return PERMISOS_PACIENTE.contains(accionLimpia);
+
+            case MEDICO:
+                return PERMISOS_MEDICO_ESPECIFICOS.contains(accionLimpia)
+                        || PERMISOS_PACIENTE.contains(accionLimpia);
+
+            default:
+                return false;
+        }
+    }
+
     // =========================================================================
-    // CU-18 / CU-20: Autenticación federada contra SSO Corporativo (ISsoClient)
+    // CU-18 / CU-20: Autenticación federada contra SSO Corporativo (ISsoClient / RNF-04)
     // =========================================================================
 
     @Override
     public UsuarioDTO autenticarUsuario(String username, String tokenSso) {
+        if (integracionSistemasService != null) {
+            return integracionSistemasService.autenticarUsuarioSso(username, tokenSso);
+        }
         if (usuarioRepository == null) {
             throw new UnsupportedOperationException(
                     "El caso de uso CU-18 / CU-20 (Autenticación federada SSO) requiere la configuración de IUsuarioRepository.");
@@ -444,7 +504,27 @@ public class UsuariosSeguridadService implements IUsuariosSeguridadService {
             throw new IllegalStateException("El puerto de SSO corporativo (ISsoClient) no ha sido inyectado");
         }
 
-        UsuarioDTO federado = ssoClient.validarTokenFederado(tokenSso.trim());
+        long inicioNs = System.nanoTime();
+        UsuarioDTO federado;
+        try {
+            federado = ssoClient.validarTokenFederado(tokenSso.trim());
+        } catch (RuntimeException ex) {
+            if (esExcepcionTimeout(ex)) {
+                registrarAuditoriaSegura("AUTENTICACION_SSO_TIMEOUT", username.trim(), "SSO_CORPORATIVO");
+                throw new TimeoutIntegracionException("RNF-04: Timeout al validar token en SSO corporativo", ex);
+            }
+            registrarAuditoriaSegura("AUTENTICACION_SSO_FALLO", username.trim(), "SSO_CORPORATIVO");
+            throw new SistemaExternoNoDisponibleException("SSO corporativo no disponible temporalmente", ex);
+        }
+
+        long latenciaMs = Math.max(0L, (System.nanoTime() - inicioNs) / 1_000_000L);
+        if (latenciaMs > IntegracionSistemasService.TIMEOUT_SSO_OBJETIVO_MS) {
+            registrarAuditoriaSegura("AUTENTICACION_SSO_TIMEOUT", username.trim(), "SSO_CORPORATIVO");
+            throw new TimeoutIntegracionException(
+                    "RNF-04: La validación SSO superó el límite de "
+                            + IntegracionSistemasService.TIMEOUT_SSO_OBJETIVO_MS + " ms (" + latenciaMs + " ms)");
+        }
+
         if (federado == null) {
             throw new AutenticacionException("El token federado SSO proporcionado no es válido o ha expirado");
         }
@@ -468,6 +548,67 @@ public class UsuariosSeguridadService implements IUsuariosSeguridadService {
         usuarioRepository.guardar(federado);
         registrarAuditoriaSegura("LOGIN_SSO_EXITOSO", federado.getId(), "SSO_CORPORATIVO");
         return federado;
+    }
+
+    // =========================================================================
+    // CU-20: Integración técnica con sistemas hospitalarios externos (RF-20)
+    // =========================================================================
+
+    @Override
+    public ConfiguracionSistemaExternoDTO configurarSistemaExterno(String administradorId,
+                                                                   ConfiguracionSistemaExternoDTO configuracion) {
+        return exigirIntegracionService().configurarSistemaExterno(administradorId, configuracion);
+    }
+
+    @Override
+    public ConfiguracionSistemaExternoDTO obtenerConfiguracionSistemaExterno(String administradorId, String sistema) {
+        return exigirIntegracionService().obtenerConfiguracionSistemaExterno(administradorId, sistema);
+    }
+
+    @Override
+    public List<ConfiguracionSistemaExternoDTO> listarConfiguracionesSistemasExternos(String administradorId) {
+        return exigirIntegracionService().listarConfiguracionesSistemasExternos(administradorId);
+    }
+
+    @Override
+    public EstadoIntegracionDTO verificarEstadoSistemaExterno(String administradorId, String sistema) {
+        return exigirIntegracionService().verificarEstadoSistemaExterno(administradorId, sistema);
+    }
+
+    @Override
+    public List<EstadoIntegracionDTO> verificarEstadoTodosSistemasExternos(String administradorId) {
+        return exigirIntegracionService().verificarEstadoTodosSistemasExternos(administradorId);
+    }
+
+    @Override
+    public PacienteDTO sincronizarPacienteDesdeAdmision(String usuarioSolicitanteId, String cip) {
+        return exigirIntegracionService().sincronizarPacienteDesdeAdmision(usuarioSolicitanteId, cip);
+    }
+
+    private IntegracionSistemasService exigirIntegracionService() {
+        if (integracionSistemasService == null) {
+            throw new UnsupportedOperationException(
+                    "El caso de uso CU-20 (Integración con sistemas externos) requiere configurar IConfiguracionIntegracionRepository e IUsuarioRepository.");
+        }
+        return integracionSistemasService;
+    }
+
+    private boolean esExcepcionTimeout(Throwable ex) {
+        Throwable actual = ex;
+        while (actual != null) {
+            if (actual instanceof TimeoutIntegracionException || actual instanceof TimeoutException) {
+                return true;
+            }
+            String msg = actual.getMessage();
+            if (msg != null) {
+                String lower = msg.toLowerCase(Locale.ROOT);
+                if (lower.contains("timeout") || lower.contains("timed out") || lower.contains("tiempo de espera")) {
+                    return true;
+                }
+            }
+            actual = actual.getCause();
+        }
+        return false;
     }
 
     // =========================================================================
