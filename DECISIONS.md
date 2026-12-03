@@ -424,3 +424,31 @@
   - Plantilla `.github/pull_request_template.md` con los apartados *Uso de IA* (qué hizo la IA y qué revisaron los humanos), `Closes #N` y la casilla de aprobación.
   - Al terminar, se mueve la tarjeta de la issue en el tablero.
 - **Consecuencias:** Las PR anteriores no pueden aprobarse retroactivamente; queda registrado aquí como desviación del proceso.
+
+### D-047 · CU-17 implementa `ICatalogoConfiguracionService`; `CatalogoService` queda heredado
+- **Fecha:** 03/12/2026 · **Iteración:** 1 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** El contrato oficial del Módulo 6 es `ICatalogoConfiguracionService` (`PruebaCatalogoDTO`), que consumen `AnaliticaEstadisticasServiceImpl` y `SescamBackendGateway`, pero no lo implementaba ninguna clase. Solo existía `CatalogoServiceImpl`, que implementaba el contrato antiguo `CatalogoService` con `PruebaDiagnosticaDTO` y que no usaba nadie.
+- **Decisión:** `CatalogoConfiguracionServiceImpl` (dominio) implementa `ICatalogoConfiguracionService` y recibe por constructor un `ITipoPruebaRepository` (persistencia), con la implementación en memoria `TipoPruebaRepositoryInMemory` sobre `ConcurrentHashMap`. El repositorio guarda `TipoPruebaRegistro`, un `record` inmutable; el dominio convierte DTO ↔ registro en cada operación, de modo que los DTO recibidos y devueltos son siempre copias. `CatalogoConfiguracionController` (presentación) delega en el contrato sin lógica propia. Se eliminan `CatalogoServiceImpl`, `CatalogoServiceImplTest` y `ModuloCatalogoTest`.
+- **Motivo / Justificación:** Alinear el módulo con el contrato que ya usan el Módulo 7 y el frontend, siguiendo las capas y el estilo de CU-15 (D-020, D-021).
+- **Consecuencias:** `CatalogoService` y `PruebaDiagnosticaDTO` se mantienen en `modulo-common-interfaces` como contrato heredado sin implementación; no se borran para no tocar el módulo común (RNF-09). Cierra la desalineación anotada en `PLAN.md` y en la Issue #6.
+
+### D-048 · Reglas de validación del catálogo de pruebas y RN-04 (CU-17)
+- **Fecha:** 03/12/2026 · **Iteración:** 1 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** `guardarTipoPrueba` crea o actualiza un tipo de prueba y el contrato no fija qué datos son obligatorios.
+- **Decisión:** Son obligatorios `id`, `codigo`, `nombre` (no vacíos) y `modalidad`. `duracionEstimadaMinutos` debe estar entre `DURACION_MINIMA_MINUTOS` (1) y `DURACION_MAXIMA_MINUTOS` (480). Si la modalidad es `RM` o `requiereContraste` es `true`, `requiereConsentimientoInformado` debe ser `true` (RN-04). Estos fallos lanzan `IllegalArgumentException`. El código es único: si otro `id` ya lo usa se lanza `IllegalStateException`. Se sigue la convención de D-013.
+- **Motivo / Justificación:** RN-04 bloquea la realización de pruebas de RM o con contraste sin consentimiento; si el catálogo ya marca esas pruebas como que lo requieren, los módulos que lo consultan no pueden olvidarlo. El código se usa para buscar tipos de prueba, así que no puede repetirse.
+- **Consecuencias:** Los tipos de prueba ya existentes que no cumplan estas reglas no pueden volver a guardarse hasta corregirlos. La comparación del código distingue mayúsculas y minúsculas.
+
+### D-049 · Baja lógica y consulta de tipos de prueba inactivos (CU-17 / CU-11)
+- **Fecha:** 03/12/2026 · **Iteración:** 1 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** `desactivarTipoPrueba` da de baja un tipo de prueba, pero la analítica (CU-11) sigue necesitando la modalidad de pruebas antiguas y trata `null` en `obtenerTipoPrueba` como prueba inexistente.
+- **Decisión:** La baja es lógica: se guarda el registro con `activa = false` y nunca se borra. `desactivarTipoPrueba` devuelve `true` si estaba activa, `false` si ya estaba inactiva y lanza `IllegalArgumentException` si el id no existe o es vacío. `obtenerTipoPrueba` busca primero por id y después por código, devuelve también los inactivos y devuelve `null` si no existe; con id vacío o nulo lanza `IllegalArgumentException`. `listarCatalogoActivo` devuelve solo los activos ordenados por código. Un tipo inactivo se reactiva guardándolo con `activa = true`.
+- **Motivo / Justificación:** Conservar el histórico para la analítica y los informes sin ofrecer pruebas dadas de baja al prescribir.
+- **Consecuencias:** Los consumidores que prescriben o citan deben comprobar `isActiva()` si obtienen el tipo de prueba con `obtenerTipoPrueba`.
+
+### D-050 · Alcance de CU-17 en la iteración: sin catálogo de salas ni parámetros globales
+- **Fecha:** 03/12/2026 · **Iteración:** 1 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** `PLAN.md` describe CU-17 como catálogo de pruebas y salas, y la matriz de la wiki como catálogo de pruebas y parámetros del sistema. `ICatalogoConfiguracionService` solo cubre tipos de prueba.
+- **Decisión:** CU-17 se limita al catálogo de tipos de prueba del contrato. No se implementa un catálogo de salas (CU-14 identifica las salas con `idRecurso` y `TipoRecurso`) ni la configuración de parámetros globales.
+- **Motivo / Justificación:** Ampliar el alcance exigiría cambiar `modulo-common-interfaces`, que no se modifica en este caso de uso.
+- **Consecuencias:** Las salas siguen siendo identificadores libres en las agendas de CU-14. Si se necesitan salas o parámetros globales, deberán tratarse en otra decisión con su cambio de contrato.
