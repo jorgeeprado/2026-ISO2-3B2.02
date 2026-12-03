@@ -1,0 +1,38 @@
+@startuml
+allowmixing
+' Fase PUD: Construcción | Iteración: 23 | Versión: v0.4.0 | Autor: @javiglr
+' Diagrama de clases de análisis (estereotipos boundary / control / entity)
+actor "Personal de Admisión" as Admision
+
+class "PantallaInformeOperativo" as UI <<boundary>>
+class "GestorInformeOperativo" as Ctrl <<control>>
+class "AgendaMedica" as Agenda <<entity>> {
+  horaInicio
+  horaFin
+  intervaloMinutos
+}
+class "Cita" as Cita <<entity>> {
+  fechaHora
+  estado
+  solicitudId
+}
+class "SolicitudPrueba" as Solicitud <<entity>> {
+  fechaSolicitud
+  estado
+}
+class "InformeOperativo" as Informe <<entity>> {
+  periodo
+  citasProgramadas / realizadas / canceladas
+  porcentajeCancelaciones
+  tiempoMedioEsperaDias
+  porcentajeOcupacionAgendas
+  pendientesEnListaEspera
+}
+
+Admision -- UI
+UI --> Ctrl : generar(fechaInicio, fechaFin)
+Ctrl --> Agenda : capacidad (huecos)
+Ctrl --> Cita : ocupación, cancelaciones
+Ctrl --> Solicitud : demora y pendientes
+Ctrl --> Informe : calcula y guarda
+@enduml

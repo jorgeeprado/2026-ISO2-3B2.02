@@ -1,0 +1,30 @@
+@startuml
+allowmixing
+' Fase PUD: Construcción | Iteración: 24 | Versión: v1.0.0 | Autor: @javiglr
+' Diagrama de clases de análisis (estereotipos boundary / control / entity)
+actor "ADMIN_SISTEMA / Dirección" as Admin
+
+class "PantallaCuadroMando" as UI <<boundary>>
+class "GestorCuadroMandoGlobal" as Ctrl <<control>>
+class "ServicioSeguridad (RBAC)" as Seg <<control>>
+class "InformeOperativo" as Informe <<entity>> {
+  totales de citas
+  tiempoMedioEsperaDias
+  porcentajeOcupacionAgendas
+  pendientesEnListaEspera
+}
+class "SolicitudPrueba" as Solicitud <<entity>>
+class "CuadroMandoGlobal" as Cuadro <<entity>> {
+  totalSolicitudes
+  totales de citas
+  porcentajeCancelaciones
+  medias ponderadas de espera y ocupación
+}
+
+Admin -- UI
+UI --> Ctrl : generar(usuarioId)
+Ctrl --> Seg : verificar EXPORTAR_ESTADISTICAS
+Ctrl --> Informe : agrega (CU-16)
+Ctrl --> Solicitud : cuenta
+Ctrl --> Cuadro : calcula
+@enduml

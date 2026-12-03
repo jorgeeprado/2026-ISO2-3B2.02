@@ -1,0 +1,39 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 23 | Versión: v0.4.0 | Autor: @javiglr
+actor "Personal de Admisión" as Admision
+participant AnaliticaEstadisticasController as Controller
+participant AnaliticaEstadisticasServiceImpl as Service
+participant IEstadisticasRepositorio as Repositorio
+participant EstadisticaOperativaDTO as Informe
+
+Admision -> Controller : generarInformeOperativoAgendas(fechaInicio, fechaFin)
+alt fechas nulas o fechaInicio > fechaFin
+  Controller --> Admision : IllegalArgumentException / NullPointerException
+else intervalo válido
+  Controller -> Service : generarInformeOperativoAgendas(fechaInicio, fechaFin)
+  Service -> Repositorio : buscarCitasEnPeriodo(fechaInicio, fechaFin)
+  Repositorio --> Service : List<CitaDTO>
+  Service -> Repositorio : buscarAgendasEnPeriodo(fechaInicio, fechaFin)
+  Repositorio --> Service : List<AgendaMedicaDTO>
+  Service -> Repositorio : buscarSolicitudesEnPeriodo(fechaInicio, fechaFin)
+  Repositorio --> Service : List<SolicitudPruebaDTO>
+  Service -> Service : capacidad = Σ (horaFin − horaInicio) / intervaloMinutos
+  Service -> Service : contar programadas, realizadas, canceladas y ocupadas
+  loop por cada cita que ocupa hueco
+    Service -> Repositorio : buscarSolicitudPorId(solicitudId)
+    Repositorio --> Service : SolicitudPruebaDTO
+    Service -> Service : demora = fechaHora cita − fechaSolicitud
+  end
+  Service -> Informe : «create» EstadisticaOperativaDTO(periodo, totales,\ndemoraMedia, %ocupación, pendientes)
+  Service -> Informe : setPorcentajeCancelaciones(canceladas / programadas)
+  Service -> Repositorio : guardarEstadisticaOperativa(informe)
+  Service --> Controller : EstadisticaOperativaDTO
+  Controller --> Admision : informe operativo
+end
+
+note over Service, Repositorio
+  El informe guardado es el que consolida CU-21.
+  Una cita sin solicitud asociada, o con fecha anterior
+  a la solicitud, lanza IllegalStateException.
+end note
+@enduml
