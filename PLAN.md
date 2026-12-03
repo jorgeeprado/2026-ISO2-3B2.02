@@ -5,7 +5,7 @@
 > **Directriz Metodológica:** 1 Requisito Funcional = 1 Caso de Uso = 1 Iteración  
 > **Fecha de Entrega Bloque 1:** 13 de Noviembre de 2026  
 > **Fecha de Entrega Bloque 2 (Final):** 15 de Diciembre de 2026  
-> **Estado actual de versiones:** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`) · `develop` en `0.5.0-SNAPSHOT` (incluye PR #59 `CU-07`, PR #85 Paso A y cierre Módulo 3 Paso B)
+> **Estado actual de versiones:** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`) · `develop` en `0.5.0-SNAPSHOT` (`560` tests CI en verde tras PRs #59, #74, #85–#94 y Fase 1 UML en `docs/diagramas/`)
 
 ---
 
@@ -51,7 +51,7 @@
 - **Release v0.4.0 (Liberada en `main` el 30/11/2026 · PR #82 / `97ea2ca`) · Hito 3 (Ejecución, Visor DICOM e Informes - Oleada 3):**  
   Checklist/Consentimiento (`CU-22`), Realización de prueba (`CU-10`), Auditoría inmutable (`CU-19`), Notificaciones (`CU-02`), Visor/Informes DICOM (`CU-09` con alerta `CU-24`) e Historial base (`CU-03`), retrofusionada en `develop` mediante PR #83 (`0.5.0-SNAPSHOT`). Tag `v0.4.0` verificado en `main` (`97ea2ca`).
 - **Release v0.5.0 (En curso en `develop` — ciclo `0.5.0-SNAPSHOT`) · Hito 4 (Cierre Funcional de Oleada 4 y Calidad ISO 25010):**  
-  Módulo 3 cerrado al 100 % (`IHceClient`, aislamiento `RNF-05`, resiliencia `RNF-07`, `ModuloRealizacionInformesCalidadIso25010Test`, `D-038`) y `CU-07` integrado (`PR #59`). `CU-04` (Marcos) integrado en `develop` (`PR #88`, `D-042`). Pendiente a cargo de compañeros: rebase/integración PR `#74` `CU-20` (Carlos), alineación `CU-17` y cierre `CU-01` (Pedro/Pablo), más `SescamClientViewTest`, homogeneización JaCoCo ≥ 80% y suites `*CalidadIso25010Test.java` por módulo.
+  Integrados en `develop`: Módulo 3 al 100 % (`D-038`), `CU-07` (`PR #59`), `CU-21` (`PR #87`, `D-039..D-041`), `CU-04` y mejoras M4 (`PR #88`, `PR #91`, `D-042`/`D-043`), `CU-20` (`PR #74` con JaCoCo en Módulo 5), CI GitHub Actions + JaCoCo en los 9 módulos de código (`PR #92`), registro de desviaciones (`PR #93`, `D-044..D-046`) y diagramas de M7 (`PR #94`) + Fase 1 global (`docs/diagramas/`). **Pendiente:** alineación `CU-17` y cierre `CU-01` (Pedro/Pablo), `SescamClientViewTest` y suites `*CalidadIso25010Test.java` en los módulos que faltan.
 - **Release v1.0.0 (Objetivo 15/12/2026) · Hito Final (Transición / Iteración N):**  
   Integración global Cliente-Servidor E2E (`#68`, portal web HTTP), diagramas `.puml` en `docs/diagramas/` importables en Visual Paradigm 18.0, actas definitivas (`docs/actas/` y Wiki), manual de usuario, imputación de horas y liberación final validada a `main`.
 
@@ -69,9 +69,9 @@
 
 | Iteración | Caso de Uso | Módulo | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | RADIT Principal |
 | :---: | :--- | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **It. 1** | **CU-17:** Configurar catálogo de pruebas y salas | `modulo-catalogo-configuracion` | Pedro / Pablo | 08/11/2026 | En curso | ⚠️ Parcial / Desalineado (PR #30 usa `CatalogoService`; falta `ICatalogoConfiguracionService`, MVC y JaCoCo) | `v0.2.0` → `v0.5.0` | R, A, D, I, T |
-| **It. 2** | **CU-18:** Gestionar roles y permisos de usuarios (RBAC) | `modulo-usuarios-seguridad` | Carlos | 18/11/2026 | 22/11/2026 | ✅ Implementado en `develop` / `main` (PR #54; falta JaCoCo en `pom.xml`) | `v0.2.0` | R, A, D, I, T |
-| **It. 3** | **CU-12:** Gestionar alta, modificación y baja de pacientes | `modulo-usuarios-seguridad` | Carlos | 10/11/2026 | 12/11/2026 | ✅ Implementado en `develop` / `main` (PR #45; falta JaCoCo en `pom.xml`) | `v0.2.0` | R, A, D, I, T |
+| **It. 1** | **CU-17:** Configurar catálogo de pruebas y salas | `modulo-catalogo-configuracion` | Pedro / Pablo | 08/11/2026 | En curso | ⚠️ Parcial / Desalineado (PR #30 usa `CatalogoService`; falta `ICatalogoConfiguracionService` y MVC; JaCoCo 80 % añadido en PR #92) | `v0.2.0` → `v0.5.0` | R, A, D, I, T |
+| **It. 2** | **CU-18:** Gestionar roles y permisos de usuarios (RBAC) | `modulo-usuarios-seguridad` | Carlos | 18/11/2026 | 22/11/2026 | ✅ Implementado en `develop` / `main` (PR #54; JaCoCo OK desde PR #74) | `v0.2.0` | R, A, D, I, T |
+| **It. 3** | **CU-12:** Gestionar alta, modificación y baja de pacientes | `modulo-usuarios-seguridad` | Carlos | 10/11/2026 | 12/11/2026 | ✅ Implementado en `develop` / `main` (PR #45; JaCoCo OK desde PR #74) | `v0.2.0` | R, A, D, I, T |
 | **It. 4** | **CU-14:** Gestionar agendas diarias de médicos y salas | `modulo-citas-agendas` | Pedro / Pablo | 08/11/2026 | 10/11/2026 | ✅ Implementado en `develop` / `main` (PR #39; JaCoCo OK) | `v0.2.0` | R, A, D, I, T |
 
 ### Oleada 2: Flujo Core de Prescripción y Citación
@@ -93,7 +93,7 @@
 | :---: | :--- | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
 | **It. 11** | **CU-22:** Firmar consentimiento informado y checklist seguridad | `modulo-realizacion-informes-dicom` | **Jorge** | 04/11/2026 | 01/12/2026 | ✅ Completado al 100 % en `develop` (PR #23 / Paso B `D-038`: alergia yodo, auditoría y copias defensivas) | `v0.4.0` → `v0.5.0` | R, A, D, I, T |
 | **It. 12** | **CU-10:** Registrar realización de prueba e incidencias | `modulo-realizacion-informes-dicom` | **Jorge** | 04/11/2026 | 01/12/2026 | ✅ Completado al 100 % en `develop` (PR #24 / Paso B `D-038`: entidad/DTO completos, `RN-04` e interfaz MVC) | `v0.4.0` → `v0.5.0` | R, A, D, I, T |
-| **It. 13** | **CU-19:** Auditar actividades y accesos a datos clínicos | `modulo-usuarios-seguridad` | Carlos | 19/11/2026 | 22/11/2026 | ✅ Implementado en `develop` / `main` (PR #55; falta JaCoCo en `pom.xml`) | `v0.4.0` | R, A, D, I, T |
+| **It. 13** | **CU-19:** Auditar actividades y accesos a datos clínicos | `modulo-usuarios-seguridad` | Carlos | 19/11/2026 | 22/11/2026 | ✅ Implementado en `develop` / `main` (PR #55; JaCoCo OK desde PR #74) | `v0.4.0` | R, A, D, I, T |
 | **It. 14** | **CU-02:** Emitir y consultar notificaciones y recordatorios | `modulo-notificaciones-calidad` | Marcos | 07/11/2026 | 07/11/2026 | ✅ Implementado en `develop` / `main` (PR #28, PR #29; JaCoCo OK) · Paginación opcional, pruebas ISO 25010 y trazabilidad (`D-043`) | `v0.4.0` | R, A, D, I, T |
 | **It. 15** | **CU-09:** Crear y consultar informes clínicos y visor DICOM | `modulo-realizacion-informes-dicom` | **Jorge** | 30/11/2026 | 01/12/2026 | ✅ Completado al 100 % en `develop` (PR #80 / Paso B `D-038`: cola reintentos HCE `RNF-07` e interfaz MVC) | `v0.4.0` → `v0.5.0` | R, A, D, I, T |
 | **It. 16** | **CU-03:** Consultar historial de pruebas realizadas | `modulo-realizacion-informes-dicom` | **Jorge** | 30/11/2026 | 01/12/2026 | ✅ Completado al 100 % (Paso B `D-038`: `IHceClient`, aislamiento `RNF-05`, auditoría y 92,96 % JaCoCo + ISO 25010) | `v0.5.0` | R, A, D, I, T |
@@ -107,12 +107,12 @@
 | **It. 18** | **CU-24:** Emitir alerta clínica por hallazgo radiológico crítico | `modulo-notificaciones-calidad` | Marcos | 27/11/2026 | 29/11/2026 | ✅ Implementado e integrado con CU-09 (PR #61, PR #80) · Despacho tolerante a fallos y pruebas ISO 25010 (`D-043`) | `v0.4.0` | R, A, D, I, T |
 | **It. 19** | **CU-05:** Consultar información de seguimiento periódico | `modulo-prescripcion-seguimiento` | Inés | 25/11/2026 | 27/11/2026 | ✅ Implementado en `develop` / `main` (PR #60; JaCoCo OK) | `v0.4.0` | R, A, D, I, T |
 | **It. 20** | **CU-04:** Comunicar incidencias y encuestas de satisfacción | `modulo-notificaciones-calidad` | Marcos | 01/12/2026 | 01/12/2026 | ✅ Completado e integrado en `develop` (`PR #88`, `D-042`); 96,81 % JaCoCo + ISO 25010 · Una encuesta por cita (`D-043`) | `v1.0.0` | R, A, D, I, T |
-| **It. 21** | **CU-20:** Gestionar integración con sistemas externos (SSO/HCE/PACS) | `modulo-usuarios-seguridad` | Carlos | 29/11/2026 | En curso | ⚠️ Parcial en `develop` (SSO/Admisión); rama `feature/CU-20` (`84fd9dc`) sin rebasar/mergear | `v0.5.0` / `v1.0.0` | R, A, D, I, T |
-| **It. 22** | **CU-11:** Consultar estadísticas de prescripción médica | `modulo-analitica-estadisticas` | Javier | 09/11/2026 | 09/11/2026 | ✅ Implementado en `develop` / `main` (PR #36; falta JaCoCo en `pom.xml`) | `v0.4.0` | R, A, D, I, T |
-| **It. 23** | **CU-16:** Generar informes operativos de ocupación y demoras | `modulo-analitica-estadisticas` | Javier | 09/11/2026 | 09/11/2026 | ✅ Implementado en `develop` / `main` (PR #37; falta JaCoCo en `pom.xml`) | `v0.4.0` | R, A, D, I, T |
-| **It. 24** | **CU-21:** Generar estadísticas globales y cuadros de mando | `modulo-analitica-estadisticas` | Javier | 01/12/2026 | 01/12/2026 | ✅ Completado en `feature/CU-21-estadisticas-globales`; cobertura JaCoCo ≥80 % | `v1.0.0` | R, A, D, I, T |
+| **It. 21** | **CU-20:** Gestionar integración con sistemas externos (SSO/HCE/PACS) | `modulo-usuarios-seguridad` | Carlos | 29/11/2026 | 03/12/2026 | ✅ Implementado en `develop` (PR #74: `IntegracionSistemasService`, Controller, 4 adaptadores y JaCoCo OK) | `v1.0.0` | R, A, D, I, T |
+| **It. 22** | **CU-11:** Consultar estadísticas de prescripción médica | `modulo-analitica-estadisticas` | Javier | 09/11/2026 | 09/11/2026 | ✅ Implementado en `develop` / `main` (PR #36; JaCoCo OK PR #87; diagramas `.puml` PR #94) | `v0.4.0` | R, A, D, I, T |
+| **It. 23** | **CU-16:** Generar informes operativos de ocupación y demoras | `modulo-analitica-estadisticas` | Javier | 09/11/2026 | 09/11/2026 | ✅ Implementado en `develop` / `main` (PR #37; JaCoCo OK PR #87; diagramas `.puml` PR #94) | `v0.4.0` | R, A, D, I, T |
+| **It. 24** | **CU-21:** Generar estadísticas globales y cuadros de mando | `modulo-analitica-estadisticas` | Javier | 01/12/2026 | 01/12/2026 | ✅ Completado en `develop` (PR #87 `D-039..D-041`; 97,13 % JaCoCo + ISO 25010; diagramas PR #94) | `v1.0.0` | R, A, D, I, T |
 
 ### Cierre del Proyecto
 | Iteración | Alcance | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | Coste Asignado |
 | :---: | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/ISO 25010, diagramas `.puml`/Visual Paradigm 18.0, actas, manual de usuario y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (It. N.1 en PR #84; Paso A PR #85 y Paso B Módulo 3 completados; pendientes Paso C–E con compañeros) | `v1.0.0` | 2.000,00 € |
+| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/CI (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (`#69` CI/JaCoCo + `D-044..D-046` completados PR #92/#93; Fase 1 UML + Acta 8 en curso; `It. N.1` PR #84 por rebasar) | `v1.0.0` | 2.000,00 € |

@@ -1,0 +1,35 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 10. Diseño - Módulo 6 Catálogo y Configuración
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface CatalogoService {
+    +registrarPrueba(es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+    +obtenerPruebaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+    +listarTodasLasPruebas() : java.util.List
+    +eliminarPrueba(String) : boolean
+  }
+  interface ICatalogoConfiguracionService {
+    +obtenerTipoPrueba(String) : PruebaCatalogoDTO
+    +listarCatalogoActivo() : java.util.List
+    +guardarTipoPrueba(PruebaCatalogoDTO) : PruebaCatalogoDTO
+    +desactivarTipoPrueba(String) : boolean
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.catalogo.dominio" {
+  class CatalogoServiceImpl {
+    -pruebasPorId : java.util.Map
+    +CatalogoServiceImpl()
+    ~CatalogoServiceImpl(java.util.Map)
+    +registrarPrueba(es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+    +obtenerPruebaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+    +listarTodasLasPruebas() : java.util.List
+    +eliminarPrueba(String) : boolean
+  }
+}
+
+CatalogoServiceImpl ..|> CatalogoService
+@enduml

@@ -8,7 +8,7 @@ Closes #<!-- número de la issue; mueve su tarjeta del tablero al terminar -->
 - **Qué revisamos los humanos (quién y qué se comprobó):**
 
 ## Validación
-- [ ] El CI (`Java CI with Maven`) está en verde.
+- [ ] El CI (`Build con Maven` / check `build`) está en verde.
 - [ ] `mvn -B verify` pasa en local (tests Surefire y umbral JaCoCo).
 - [ ] Documentación actualizada si aplica (`PLAN.md`, `DECISIONS.md`, wiki, diagramas).
 

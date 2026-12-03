@@ -1,0 +1,122 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 04. Diseño - Frontend Cliente (SESCAM UI y Gateway)
+
+package "es.uclm.esi.iso2.sescam.frontend.ui" {
+  class SescamClientView {
+    +renderEncabezado(UsuarioDTO) : String
+    +obtenerOpcionesMenuPorRol(RolUsuario) : java.util.List
+    +esAccesoPermitidoEnMenu(RolUsuario, String) : boolean
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.frontend.client" {
+  class SescamBackendGateway {
+    -usuariosSeguridadService : IUsuariosSeguridadService
+    -prescripcionService : IPrescripcionService
+    -citasAgendasService : ICitasAgendasService
+    -realizacionInformesService : IRealizacionInformesService
+    -notificacionesCalidadService : INotificacionesCalidadService
+    -catalogoConfiguracionService : ICatalogoConfiguracionService
+    -analiticaEstadisticasService : IAnaliticaEstadisticasService
+    +SescamBackendGateway(IUsuariosSeguridadService, IPrescripcionService, ICitasAgendasService, IRealizacionInformesService, INotificacionesCalidadService, ICatalogoConfiguracionService, IAnaliticaEstadisticasService)
+    +autenticar(String, String) : UsuarioDTO
+    +verificarAcceso(String, String) : boolean
+    +registrarPaciente(PacienteDTO) : PacienteDTO
+    +consultarPaciente(String) : PacienteDTO
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +listarPrescripcionesPaciente(String) : java.util.List
+    +listarCitasPaciente(String) : java.util.List
+    +confirmarCita(String) : boolean
+    +solicitarCambioCita(String, String) : CitaDTO
+    +consultarHistorialInformes(String) : java.util.List
+    +firmarConsentimiento(ConsentimientoDTO) : ConsentimientoDTO
+    +consultarNotificaciones(String) : java.util.List
+    +emitirAlertaHallazgoCritico(String, String, String) : NotificacionDTO
+    +reportarIncidenciaOEncuesta(IncidenciaDTO) : IncidenciaDTO
+    +obtenerCatalogoActivo() : java.util.List
+    +obtenerInformeDemoras(java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    +obtenerCuadroMando(String) : java.util.Map
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface IUsuariosSeguridadService {
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +verificarPermiso(String, String) : boolean
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+  }
+  interface IPrescripcionService {
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+  }
+  interface ICitasAgendasService {
+    +consultarCita(String) : CitaDTO
+    +listarCitasPorPaciente(String) : java.util.List
+    +confirmarCita(String) : boolean
+    +solicitarCambioCita(String, String) : CitaDTO
+    +solicitarCancelacionCita(String, String) : boolean
+    +asignarCitaDefinitiva(String, java.time.LocalDateTime, String, String) : CitaDTO
+    +reprogramarCita(String, java.time.LocalDateTime, String) : CitaDTO
+    +cancelarCitaDefinitiva(String, String) : boolean
+    +reasignarHuecosLiberados(String, java.time.LocalDateTime) : java.util.List
+  }
+  interface IRealizacionInformesService {
+    +consultarHistorialPruebas(String) : java.util.List
+    +consultarHistorialPruebas(String, String) : java.util.List
+    +crearInforme(InformeRadiologicoDTO) : InformeRadiologicoDTO
+    +consultarInforme(String) : InformeRadiologicoDTO
+    +firmarInformeDigitalmente(String, String, String) : InformeRadiologicoDTO
+    +cargarSerieDicomVisor(String, String, String) : byte[]
+    +registrarRealizacionPrueba(RegistroRealizacionDTO) : RegistroRealizacionDTO
+    +registrarRealizacionPrueba(RegistroRealizacionDTO, String, String, boolean) : RegistroRealizacionDTO
+    +consultarRegistroPorCita(String) : java.util.Optional
+    +consultarRegistroPorStudyInstanceUID(String) : java.util.Optional
+    +firmarConsentimientoInformado(ConsentimientoDTO) : ConsentimientoDTO
+    +validarConsentimientoPrevio(String, String) : boolean
+  }
+  interface INotificacionesCalidadService {
+    +enviarRecordatorioCita(String, String) : NotificacionDTO
+    +notificarInformeDisponible(String, String) : NotificacionDTO
+    +emitirAlertaHallazgoCritico(String, String, String) : NotificacionDTO
+    +consultarNotificaciones(String) : java.util.List
+    +consultarNotificacionesPorUsuario(FiltroNotificacionDTO) : java.util.List
+    +marcarComoLeida(Long) : NotificacionDTO
+    +registrarIncidenciaOEncuesta(IncidenciaDTO) : IncidenciaDTO
+  }
+  interface ICatalogoConfiguracionService {
+    +obtenerTipoPrueba(String) : PruebaCatalogoDTO
+    +listarCatalogoActivo() : java.util.List
+    +guardarTipoPrueba(PruebaCatalogoDTO) : PruebaCatalogoDTO
+    +desactivarTipoPrueba(String) : boolean
+  }
+  interface IAnaliticaEstadisticasService {
+    +consultarEstadisticasPrescripcionMedico(String) : java.util.Map
+    +generarInformeOperativoAgendas(java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    +generarCuadroMandoGlobal(String) : java.util.Map
+  }
+}
+
+SescamBackendGateway --> IUsuariosSeguridadService : usuariosSeguridadService
+SescamBackendGateway --> IPrescripcionService : prescripcionService
+SescamBackendGateway --> ICitasAgendasService : citasAgendasService
+SescamBackendGateway --> IRealizacionInformesService : realizacionInformesService
+SescamBackendGateway --> INotificacionesCalidadService : notificacionesCalidadService
+SescamBackendGateway --> ICatalogoConfiguracionService : catalogoConfiguracionService
+SescamBackendGateway --> IAnaliticaEstadisticasService : analiticaEstadisticasService
+@enduml

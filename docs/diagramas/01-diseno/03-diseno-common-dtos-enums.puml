@@ -1,0 +1,379 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 03. Diseño - Módulo Común (DTOs y Enumeraciones)
+
+package "es.uclm.esi.iso2.sescam.common.dto" {
+  class AgendaMedicaDTO <<record>> {
+    -idAgenda : String
+    -idMedico : String
+    -idPruebaAsociada : String
+    -fecha : LocalDate
+    -horaInicio : LocalTime
+    -horaFin : LocalTime
+    -intervaloMinutos : int
+    +AgendaMedicaDTO(String, String, String, LocalDate, LocalTime, LocalTime, int)
+  }
+  class AuditoriaAccesoDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -timestamp : java.time.LocalDateTime
+    -usuarioId : String
+    -rolUsuario : String
+    -pacienteIdAfectado : String
+    -accion : String
+    -recursoAccedido : String
+    -ipOrigen : String
+    +AuditoriaAccesoDTO()
+    +AuditoriaAccesoDTO(String, java.time.LocalDateTime, String, String, String, String, String, String)
+  }
+  class CitaDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -solicitudId : String
+    -pacienteId : String
+    -tipoPruebaId : String
+    -fechaHora : java.time.LocalDateTime
+    -duracionMinutos : int
+    -salaId : String
+    -medicoRadiologoId : String
+    -estado : EstadoCita
+    -motivoCancelacion : String
+    +CitaDTO()
+    +CitaDTO(String, String, String, String, java.time.LocalDateTime, int, String, String, EstadoCita, String)
+  }
+  class ConfiguracionSistemaExternoDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -sistema : String
+    -endpointUrl : String
+    -protocolo : String
+    -identificadorCliente : String
+    -credencial : String
+    -timeoutMs : int
+    -habilitado : boolean
+    -ultimaActualizacion : java.time.LocalDateTime
+    +ConfiguracionSistemaExternoDTO()
+    +ConfiguracionSistemaExternoDTO(String, String, String, String, String, String, int, boolean, java.time.LocalDateTime)
+    +isHabilitado() : boolean
+  }
+  class ConsentimientoDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -pacienteId : String
+    -tipoPruebaId : String
+    -fechaFirma : java.time.LocalDateTime
+    -firmado : boolean
+    -checklistSeguridadCompletado : boolean
+    -alergiaContrasteYodado : boolean
+    -portaMarcapasosOImplanteMetalico : boolean
+    -valorFiltradoGlomerular : double
+    -firmaDigitalHash : String
+    +ConsentimientoDTO()
+    +ConsentimientoDTO(String, String, String, java.time.LocalDateTime, boolean, boolean, boolean, boolean, double, String)
+    +isFirmado() : boolean
+    +isChecklistSeguridadCompletado() : boolean
+    +isAlergiaContrasteYodado() : boolean
+    +isPortaMarcapasosOImplanteMetalico() : boolean
+  }
+  class EntradaListaEsperaDTO <<record>> {
+    -idSolicitud : String
+    -pacienteId : String
+    -tipoPruebaId : String
+    -prioridad : Prioridad
+    -fechaPrescripcion : LocalDateTime
+    -fechaInscripcion : LocalDateTime
+    -estado : EstadoEntradaEspera
+    -idCita : String
+    -motivo : String
+    +EntradaListaEsperaDTO(String, String, String, Prioridad, LocalDateTime, LocalDateTime, EstadoEntradaEspera, String, String)
+  }
+  class EstadisticaOperativaDTO {
+    -{static} serialVersionUID : long
+    -fechaInicio : java.time.LocalDate
+    -fechaFin : java.time.LocalDate
+    -totalCitasProgramadas : int
+    -totalCitasRealizadas : int
+    -totalCitasCanceladas : int
+    -tiempoMedioEsperaDias : double
+    -porcentajeOcupacionAgendas : double
+    -porcentajeCancelaciones : double
+    -solicitudesPendientesEnListaEspera : int
+    +EstadisticaOperativaDTO()
+    +EstadisticaOperativaDTO(java.time.LocalDate, java.time.LocalDate, int, int, int, double, double, int)
+  }
+  class EstadoIntegracionDTO {
+    -{static} serialVersionUID : long
+    -sistema : String
+    -disponible : boolean
+    -estado : String
+    -latenciaMs : long
+    -cumpleSla : boolean
+    -mensajeDetalle : String
+    -fechaComprobacion : java.time.LocalDateTime
+    +EstadoIntegracionDTO()
+    +EstadoIntegracionDTO(String, boolean, String, long, boolean, String, java.time.LocalDateTime)
+    +isDisponible() : boolean
+    +isCumpleSla() : boolean
+  }
+  class FiltroNotificacionDTO {
+    -usuarioId : String
+    -leida : Boolean
+    -fechaDesde : java.time.LocalDateTime
+    -fechaHasta : java.time.LocalDateTime
+    +FiltroNotificacionDTO()
+    +FiltroNotificacionDTO(String, Boolean, java.time.LocalDateTime, java.time.LocalDateTime)
+  }
+  class IncidenciaDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -pacienteId : String
+    -citaId : String
+    -tipo : TipoIncidencia
+    -descripcion : String
+    -puntuacionSatisfaccion : Integer
+    -fechaRegistro : java.time.LocalDateTime
+    +IncidenciaDTO()
+    +IncidenciaDTO(String, String, String, TipoIncidencia, String, Integer, java.time.LocalDateTime)
+  }
+  class InformeRadiologicoDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -citaId : String
+    -pacienteId : String
+    -medicoPrescriptorId : String
+    -medicoRadiologoId : String
+    -studyInstanceUID : String
+    -fechaCreacion : java.time.LocalDateTime
+    -fechaFirma : java.time.LocalDateTime
+    -hallazgos : String
+    -conclusionDiagnostica : String
+    -hallazgoCritico : boolean
+    -estado : EstadoInforme
+    -firmaDigitalHash : String
+    +InformeRadiologicoDTO()
+    +InformeRadiologicoDTO(String, String, String, String, String, String, java.time.LocalDateTime, java.time.LocalDateTime, String, String, boolean, EstadoInforme, String)
+    +isHallazgoCritico() : boolean
+  }
+  class MedicoDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -numeroColegiado : String
+    -nombre : String
+    -apellidos : String
+    -especialidad : String
+    -servicio : String
+    -email : String
+    +MedicoDTO()
+    +MedicoDTO(String, String, String, String, String, String, String)
+  }
+  class NotificacionDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -notificacionId : Long
+    -destinatarioId : String
+    -tipo : TipoNotificacion
+    -titulo : String
+    -mensaje : String
+    -fechaEmision : java.time.LocalDateTime
+    -leida : boolean
+    -referenciaEntidadId : String
+    +NotificacionDTO()
+    +NotificacionDTO(String, String, TipoNotificacion, String, String, java.time.LocalDateTime, boolean, String)
+    +NotificacionDTO(String, Long, String, TipoNotificacion, String, String, java.time.LocalDateTime, boolean, String)
+    +isLeida() : boolean
+  }
+  class PacienteDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -cip : String
+    -dni : String
+    -nombre : String
+    -apellidos : String
+    -fechaNacimiento : java.time.LocalDate
+    -telefono : String
+    -email : String
+    -activo : boolean
+    +PacienteDTO()
+    +PacienteDTO(String, String, String, String, String, java.time.LocalDate, String, String, boolean)
+    +isActivo() : boolean
+  }
+  class PruebaCatalogoDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -codigo : String
+    -nombre : String
+    -modalidad : ModalidadPrueba
+    -duracionEstimadaMinutos : int
+    -requiereContraste : boolean
+    -requiereConsentimientoInformado : boolean
+    -instruccionesPreparacion : String
+    -admiteSeguimientoPeriodico : boolean
+    -activa : boolean
+    +PruebaCatalogoDTO()
+    +PruebaCatalogoDTO(String, String, String, ModalidadPrueba, int, boolean, boolean, String, boolean, boolean)
+    +isRequiereContraste() : boolean
+    +isRequiereConsentimientoInformado() : boolean
+    +isAdmiteSeguimientoPeriodico() : boolean
+    +isActiva() : boolean
+  }
+  class PruebaDiagnosticaDTO <<record>> {
+    -idPrueba : String
+    -nombre : String
+    -modalidad : String
+    -duracionMinutos : int
+    -requiereContraste : boolean
+    +PruebaDiagnosticaDTO(String, String, String, int, boolean)
+  }
+  class RegistroRealizacionDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -citaId : String
+    -pacienteId : String
+    -tipoPruebaId : String
+    -studyInstanceUID : String
+    -fechaHoraEjecucion : java.time.LocalDateTime
+    -medicoRadiologoId : String
+    -contrasteAdministrado : boolean
+    -tipoContraste : String
+    -resonanciaMagnetica : boolean
+    -dosisRadiacionMgy : double
+    -incidenciasTecnicasClinicas : String
+    -consentimientoPrevioValidado : boolean
+    -salaTecnicaId : String
+    +RegistroRealizacionDTO()
+    +RegistroRealizacionDTO(String, String, String, java.time.LocalDateTime, String, boolean, double, String, boolean)
+    +isContrasteAdministrado() : boolean
+    +isResonanciaMagnetica() : boolean
+    +isConsentimientoPrevioValidado() : boolean
+  }
+  class SolicitudPruebaDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -pacienteId : String
+    -medicoPrescriptorId : String
+    -tipoPruebaId : String
+    -prioridad : Prioridad
+    -indicacionClinica : String
+    -justificacionDiagnostica : String
+    -fechaSolicitud : java.time.LocalDateTime
+    -estado : EstadoSolicitud
+    -esSeguimientoPeriodico : boolean
+    -periodicidadMeses : Integer
+    +SolicitudPruebaDTO()
+    +SolicitudPruebaDTO(String, String, String, String, Prioridad, String, String, java.time.LocalDateTime, EstadoSolicitud, boolean, Integer)
+    +isEsSeguimientoPeriodico() : boolean
+  }
+  class TurnoAgendaDTO <<record>> {
+    -idTurno : String
+    -idAgenda : String
+    -tipoRecurso : TipoRecurso
+    -idRecurso : String
+    -fecha : LocalDate
+    -horaInicio : LocalTime
+    -horaFin : LocalTime
+    -estado : EstadoTurno
+    -motivo : String
+    -idCita : String
+    +TurnoAgendaDTO(String, String, TipoRecurso, String, LocalDate, LocalTime, LocalTime, EstadoTurno, String, String)
+  }
+  class UsuarioDTO {
+    -{static} serialVersionUID : long
+    -id : String
+    -username : String
+    -nombre : String
+    -apellidos : String
+    -email : String
+    -rol : RolUsuario
+    -activo : boolean
+    +UsuarioDTO()
+    +UsuarioDTO(String, String, String, String, String, RolUsuario, boolean)
+    +isActivo() : boolean
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.enums" {
+  enum EstadoCita {
+    -SOLICITADA
+    -PROGRAMADA
+    -CONFIRMADA
+    -REALIZADA
+    -CANCELADA
+    -REPROGRAMADA
+  }
+  enum EstadoEntradaEspera {
+    -EN_ESPERA
+    -CITADA
+    -RETIRADA
+  }
+  enum EstadoInforme {
+    -BORRADOR
+    -PENDIENTE_FIRMA
+    -FIRMADO
+    -ENMENDADO
+  }
+  enum EstadoSolicitud {
+    -PENDIENTE_CITACION
+    -CITADA
+    -EN_CURSO
+    -COMPLETADA
+    -CANCELADA
+  }
+  enum EstadoTurno {
+    -LIBRE
+    -OCUPADO
+    -BLOQUEADO
+  }
+  enum ModalidadPrueba {
+    -RX
+    -US
+    -MAMOGRAFIA
+    -TAC
+    -RM
+  }
+  enum Prioridad {
+    -URGENTE
+    -PREFERENTE
+    -ORDINARIO
+  }
+  enum RolUsuario {
+    -PACIENTE
+    -MEDICO
+    -ADMINISTRATIVO_ADMISION
+    -ADMIN_SISTEMA
+  }
+  enum TipoIncidencia {
+    -CLINICA
+    -TECNICA
+    -PACIENTE_NO_PRESENTADO
+    -REACCION_ADVERSA_CONTRASTE
+    -RECLAMACION_PACIENTE
+  }
+  enum TipoNotificacion {
+    -RECORDATORIO_CITA
+    -PREPARACION_PREVIA
+    -INFORME_DISPONIBLE
+    -ALERTA_HALLAZGO_CRITICO
+    -CANCELACION_CITA
+    -REPROGRAMACION_CITA
+  }
+  enum TipoRecurso {
+    -MEDICO
+    -SALA
+  }
+}
+
+CitaDTO --> EstadoCita : estado
+IncidenciaDTO --> TipoIncidencia : tipo
+InformeRadiologicoDTO --> EstadoInforme : estado
+NotificacionDTO --> TipoNotificacion : tipo
+PruebaCatalogoDTO --> ModalidadPrueba : modalidad
+SolicitudPruebaDTO --> Prioridad : prioridad
+SolicitudPruebaDTO --> EstadoSolicitud : estado
+UsuarioDTO --> RolUsuario : rol
+EntradaListaEsperaDTO --> Prioridad : prioridad
+EntradaListaEsperaDTO --> EstadoEntradaEspera : estado
+TurnoAgendaDTO --> TipoRecurso : tipoRecurso
+TurnoAgendaDTO --> EstadoTurno : estado
+@enduml

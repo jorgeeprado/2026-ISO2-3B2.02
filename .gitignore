@@ -29,6 +29,10 @@ out/
 
 # Visual Paradigm workspace & lock files
 *.vpp.bak
+*.vpp.bak*
+*.vpp.lck
+.*.vpp.lck
+*.vpp.tmp
 .vpprefdata/
 
 # OS generated files
