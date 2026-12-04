@@ -1,0 +1,54 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 16 | Versión: v0.5.0 | Autor: @jorgeeprado
+skinparam packageStyle rectangle
+
+package "Presentación" {
+  class InformesDicomController {
+    - realizacionInformesService: IRealizacionInformesService
+    + consultarHistorialPaciente(pacienteId: String): List<InformeRadiologicoDTO>
+    + consultarHistorialPacientePorUsuario(pacienteId: String, usuarioSolicitanteId: String): List<InformeRadiologicoDTO>
+  }
+}
+
+package "Dominio" {
+  class RealizacionInformesService
+  class InformeClinicoServiceImpl {
+    - informeRepository: IInformeRadiologicoRepository
+    - hceClient: IHceClient
+    - auditoriaService: IAuditoriaService
+    - usuariosSeguridadService: IUsuariosSeguridadService
+    - vinculoPacienteUsuario: Map<String, String>
+    + consultarHistorialPruebas(pacienteId: String): List<InformeRadiologicoDTO>
+    + consultarHistorialPruebas(pacienteId: String, usuarioSolicitanteId: String): List<InformeRadiologicoDTO>
+    - esPropietarioDelHistorial(pacienteId: String, usuarioSolicitanteId: String): boolean
+    - {static} esInformeValidado(informe: InformeRadiologicoDTO): boolean
+    - {static} fechaOrdenHistorial(informe: InformeRadiologicoDTO): LocalDateTime
+  }
+}
+
+package "Persistencia" {
+  interface IInformeRadiologicoRepository
+  class InformeRadiologicoRepositoryInMemory
+}
+
+package "Contratos compartidos (modulo-common-interfaces)" {
+  interface IRealizacionInformesService
+  interface IUsuariosSeguridadService
+  interface IAuditoriaService
+  interface IHceClient
+  class InformeRadiologicoDTO
+  class PacienteDTO
+  enum EstadoInforme
+}
+
+InformesDicomController --> IRealizacionInformesService
+IRealizacionInformesService <|.. RealizacionInformesService
+RealizacionInformesService --> InformeClinicoServiceImpl
+InformeClinicoServiceImpl --> IInformeRadiologicoRepository
+InformeClinicoServiceImpl --> IUsuariosSeguridadService : RBAC + paciente
+InformeClinicoServiceImpl --> IAuditoriaService : RN-07 LECTURA
+InformeClinicoServiceImpl --> IHceClient : antecedentes RNF-07
+InformeRadiologicoRepositoryInMemory ..|> IInformeRadiologicoRepository
+InformeClinicoServiceImpl ..> PacienteDTO
+InformeRadiologicoDTO --> EstadoInforme
+@enduml

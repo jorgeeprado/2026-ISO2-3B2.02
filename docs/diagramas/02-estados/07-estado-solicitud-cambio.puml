@@ -1,0 +1,29 @@
+@startuml
+' Fase PUD: Construcción | Versión: v0.5.0 | Autor: @jorgeeprado
+' Fuente real: modulo-citas-agendas/.../SolicitudCambioRegistro.java, AutogestionCitasServiceImpl.java (CU-01 / RN-02)
+
+title Máquina de Estados — EstadoSolicitudCambio (Módulo 1 · Autogestión CU-01 / RN-02)
+
+hide empty description
+skinparam state {
+  BackgroundColor #F2F3F4
+  BorderColor #566573
+  ArrowColor #566573
+}
+
+[*] --> PENDIENTE : solicitarCambioCita(citaId, motivo) /\nsolicitarCancelacionCita(citaId, motivo)\n[cita.estado IN {PROGRAMADA, CONFIRMADA}]
+
+PENDIENTE --> ACEPTADA : resolución favorable por Admisión (CU-13 / RN-02)\n[consolida reprogramación o cancelación definitiva]
+PENDIENTE --> RECHAZADA : resolución denegada por Admisión (RN-02)
+
+ACEPTADA --> [*]
+RECHAZADA --> [*]
+
+note bottom of PENDIENTE
+  Fidelidad al código real (develop):
+  AutogestionCitasServiceImpl registra únicamente solicitudes en PENDIENTE
+  y lanza UnsupportedOperationException ante mutación directa de cita (RN-02).
+  ACEPTADA y RECHAZADA forman el enum SolicitudCambioRegistro.EstadoSolicitudCambio
+  para la consolidación administrativa (CU-13).
+end note
+@enduml

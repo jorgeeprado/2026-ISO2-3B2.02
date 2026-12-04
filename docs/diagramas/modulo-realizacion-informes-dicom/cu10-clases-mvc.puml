@@ -1,0 +1,59 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 12 | Versión: v0.5.0 | Autor: @jorgeeprado
+skinparam packageStyle rectangle
+
+package "Presentación" {
+  class RealizacionPruebasController {
+    - realizacionInformesService: IRealizacionInformesService
+    + registrarEjecucionPrueba(registro: RegistroRealizacionDTO, pacienteId: String, tipoPruebaId: String, esRM: boolean): RegistroRealizacionDTO
+    + consultarRegistroPorCita(citaId: String): Optional<RegistroRealizacionDTO>
+    + consultarRegistroPorStudyInstanceUID(studyInstanceUID: String): Optional<RegistroRealizacionDTO>
+  }
+}
+
+package "Dominio" {
+  class RealizacionInformesService
+  class RealizacionPruebasServiceImpl {
+    - registroRepository: IRegistroRealizacionRepository
+    - consentimientoService: ConsentimientoService
+    - pacsClient: IPacsClient
+    - auditoriaService: IAuditoriaService
+    + registrarRealizacion(registro, pacienteId, tipoPruebaId, esRM): RegistroRealizacionDTO
+    + registrarRealizacionPrueba(registro): RegistroRealizacionDTO
+    + consultarPorCitaId(citaId): Optional<RegistroRealizacionDTO>
+    + consultarPorStudyInstanceUID(studyUID): Optional<RegistroRealizacionDTO>
+  }
+  class ConsentimientoService
+  class RegistroRealizacion {
+    + {static} desdeDTO(dto): RegistroRealizacion
+    + aDTO(): RegistroRealizacionDTO
+  }
+  class EstudioDicomNoValidoException
+  class ConsentimientoRequeridoException
+}
+
+package "Persistencia" {
+  interface IRegistroRealizacionRepository
+  class RegistroRealizacionRepositoryInMemory
+}
+
+package "Contratos compartidos (modulo-common-interfaces)" {
+  interface IRealizacionInformesService
+  interface IPacsClient
+  interface IAuditoriaService
+  class RegistroRealizacionDTO
+}
+
+RealizacionPruebasController --> IRealizacionInformesService
+IRealizacionInformesService <|.. RealizacionInformesService
+RealizacionInformesService --> RealizacionPruebasServiceImpl
+RealizacionPruebasServiceImpl --> IRegistroRealizacionRepository
+RealizacionPruebasServiceImpl --> ConsentimientoService : valida RN-04
+RealizacionPruebasServiceImpl --> IPacsClient : validarEstudioDicom
+RealizacionPruebasServiceImpl --> IAuditoriaService : RN-07
+RealizacionPruebasServiceImpl ..> RegistroRealizacion : <<create>>
+RealizacionPruebasServiceImpl ..> EstudioDicomNoValidoException
+RealizacionPruebasServiceImpl ..> ConsentimientoRequeridoException
+RegistroRealizacionRepositoryInMemory ..|> IRegistroRealizacionRepository
+RegistroRealizacion ..> RegistroRealizacionDTO
+@enduml

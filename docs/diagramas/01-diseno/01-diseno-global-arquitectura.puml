@@ -379,14 +379,17 @@ package "es.uclm.esi.iso2.sescam.usuarios.dominio" {
 }
 
 package "es.uclm.esi.iso2.sescam.catalogo.dominio" {
-  class CatalogoServiceImpl {
-    -pruebasPorId : java.util.Map
-    +CatalogoServiceImpl()
-    ~CatalogoServiceImpl(java.util.Map)
-    +registrarPrueba(es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
-    +obtenerPruebaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
-    +listarTodasLasPruebas() : java.util.List
-    +eliminarPrueba(String) : boolean
+  class CatalogoConfiguracionServiceImpl {
+    +{static} DURACION_MINIMA_MINUTOS : int
+    +{static} DURACION_MAXIMA_MINUTOS : int
+    -repositorio : ITipoPruebaRepository
+    +CatalogoConfiguracionServiceImpl(ITipoPruebaRepository)
+    +obtenerTipoPrueba(String) : PruebaCatalogoDTO
+    +listarCatalogoActivo() : java.util.List
+    +guardarTipoPrueba(PruebaCatalogoDTO) : PruebaCatalogoDTO
+    +desactivarTipoPrueba(String) : boolean
+    -{static} validar(PruebaCatalogoDTO) : void
+    -{static} validarTexto(String, String) : void
   }
 }
 
@@ -439,7 +442,7 @@ package "es.uclm.esi.iso2.sescam.common.ports" {
 }
 
 AnaliticaEstadisticasServiceImpl ..|> IAnaliticaEstadisticasService
-CatalogoServiceImpl ..|> CatalogoService
+CatalogoConfiguracionServiceImpl ..|> ICatalogoConfiguracionService
 AutogestionCitasServiceImpl ..|> ICitasAgendasService
 RealizacionInformesService ..|> IRealizacionInformesService
 NotificacionesCalidadService ..|> INotificacionesCalidadService

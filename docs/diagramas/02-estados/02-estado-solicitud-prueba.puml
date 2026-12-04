@@ -1,0 +1,36 @@
+@startuml
+' Fase PUD: Elaboración / Construcción | Versión: v0.5.0 | Autor: @jorgeeprado
+' Fuente real: modulo-common-interfaces/.../EstadoSolicitud.java, PrescripcionService.java, ListaEsperaServiceImpl.java, AnaliticaEstadisticasServiceImpl.java
+
+title Máquina de Estados — EstadoSolicitud (Módulo 2 · Prescripción y Seguimiento)
+
+hide empty description
+skinparam state {
+  BackgroundColor #D5E8D4
+  BorderColor #1E8449
+  ArrowColor #1E8449
+}
+
+[*] --> PENDIENTE_CITACION : prescribirPruebaPuntual() /\nprescribirSeguimientoPeriodico() /\nautogenerarSiguienteCicloSeguimiento()
+
+PENDIENTE_CITACION --> CITADA : asignarCita() / marcarCitada()\n(CU-13 + CU-15)
+CITADA --> PENDIENTE_CITACION : cancelarCita() -> reincorporar()\n(devuelve solicitud a lista de espera)
+
+CITADA --> EN_CURSO : inicio de realización de prueba\n(estaActiva() incluye PENDIENTE_CITACION, CITADA, EN_CURSO)
+EN_CURSO --> COMPLETADA : prueba realizada e informada\n(cierre de ciclo diagnóstico)
+
+PENDIENTE_CITACION --> CANCELADA : anulación médica o baja lógica
+CITADA --> CANCELADA : cancelación definitiva de solicitud
+
+COMPLETADA --> COMPLETADA : autogenerarSiguienteCicloSeguimiento()\n[seguimientoPeriodico && estado == COMPLETADA] (RN-03)\n-> crea nueva solicitud PENDIENTE_CITACION
+
+COMPLETADA --> [*]
+CANCELADA --> [*]
+
+note bottom of COMPLETADA
+  Fidelidad al código real (develop):
+  PrescripcionService inicializa siempre con PENDIENTE_CITACION
+  y exige COMPLETADA en el ciclo previo para autogenerar el siguiente (RN-03).
+  CITADA, EN_CURSO y CANCELADA completan el enum oficial EstadoSolicitud.
+end note
+@enduml

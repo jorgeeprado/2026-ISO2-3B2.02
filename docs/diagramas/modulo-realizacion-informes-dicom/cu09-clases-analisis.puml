@@ -1,0 +1,37 @@
+@startuml
+allowmixing
+' Fase PUD: Construcción | Iteración: 15 | Versión: v0.5.0 | Autor: @jorgeeprado
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+
+actor "Médico" as Medico
+actor "RIS/PACS" as PACS
+actor "Historia Clínica" as HCE
+
+class "ConsolaInformesVisorDicom" as UI <<boundary>>
+class "PasarelaPacs" as PacsPort <<boundary>>
+class "PasarelaHce" as HcePort <<boundary>>
+class "GestorInformesClinicos" as Ctrl <<control>>
+class "GestorNotificacionesYAlertas" as Notif <<control>>
+class "InformeRadiologico" as Informe <<entity>> {
+  id : String
+  citaId : String
+  pacienteId : String
+  medicoPrescriptorId : String
+  medicoRadiologoId : String
+  studyInstanceUID : String
+  hallazgos : String
+  conclusionDiagnostica : String
+  hallazgoCritico : boolean
+  estado : EstadoInforme
+  firmaDigitalHash : String
+}
+
+Medico -- UI
+UI --> Ctrl : crear / firmar / cargar visor DICOM
+Ctrl --> Informe : redacta, firma SHA-256 y encola HCE
+Ctrl --> PacsPort : valida y recupera serie DICOM
+PacsPort -- PACS
+Ctrl --> HcePort : consulta antecedentes y publica informe
+HcePort -- HCE
+Ctrl --> Notif : avisa disponible (CU-02) y alerta crítica (CU-24)
+@enduml

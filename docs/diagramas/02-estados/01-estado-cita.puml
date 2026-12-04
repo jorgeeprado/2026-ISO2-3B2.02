@@ -1,0 +1,40 @@
+@startuml
+' Fase PUD: Elaboración / Construcción | Versión: v0.5.0 | Autor: @jorgeeprado
+' Fuente real: modulo-common-interfaces/.../EstadoCita.java, CitacionServiceImpl.java, AutogestionCitasServiceImpl.java, AnaliticaEstadisticasServiceImpl.java
+
+title Máquina de Estados — EstadoCita (Módulo 1 · Citas y Agendas)
+
+hide empty description
+skinparam state {
+  BackgroundColor #D6EAF8
+  BorderColor #1B4F72
+  ArrowColor #1B4F72
+}
+
+[*] --> SOLICITADA : Prescripción / inicio\nde flujo asistencial
+[*] --> PROGRAMADA : asignarCita(idSolicitud, idTurno, motivo)\n[turno == LIBRE] (CitacionServiceImpl)
+
+SOLICITADA --> PROGRAMADA : asignarCita()\n[ocupa turno y marca lista espera]
+PROGRAMADA --> CONFIRMADA : confirmarAsistencia(citaId)\n[estado == PROGRAMADA] (AutogestionCitasServiceImpl)
+PROGRAMADA --> REPROGRAMADA : solicitud cambio aceptada / reprogramarCita()\n[nuevoTurno == LIBRE, compensación D-024]
+CONFIRMADA --> REPROGRAMADA : reprogramarCita(idCita, idTurnoNuevo, motivo)
+REPROGRAMADA --> PROGRAMADA : nuevo turno asignado\n(cita.setEstado(PROGRAMADA))
+
+PROGRAMADA --> REALIZADA : ejecución de prueba en radiología\n(AnaliticaEstadisticasServiceImpl)
+CONFIRMADA --> REALIZADA : ejecución de prueba confirmada
+
+PROGRAMADA --> CANCELADA : cancelarCita(idCita, motivo)\n[libera turno + reincorpora solicitud]
+CONFIRMADA --> CANCELADA : cancelarCita(idCita, motivo)
+
+REALIZADA --> [*]
+CANCELADA --> [*]
+
+note bottom of REPROGRAMADA
+  Fidelidad al código real (develop):
+  CitacionServiceImpl crea con PROGRAMADA,
+  reprograma fijando PROGRAMADA sobre el nuevo
+  turno y cancela con CANCELADA. AutogestionCitasServiceImpl
+  valida PROGRAMADA/CONFIRMADA (RN-02) y AnaliticaEstadisticasServiceImpl
+  explota PROGRAMADA, CONFIRMADA, REALIZADA y CANCELADA.
+end note
+@enduml
