@@ -2,7 +2,8 @@ package es.uclm.esi.iso2.sescam.integracion;
 
 import es.uclm.esi.iso2.sescam.analitica.dominio.AnaliticaEstadisticasServiceImpl;
 import es.uclm.esi.iso2.sescam.analitica.persistencia.EstadisticasRepositorioEnMemoria;
-import es.uclm.esi.iso2.sescam.catalogo.dominio.CatalogoServiceImpl;
+import es.uclm.esi.iso2.sescam.catalogo.dominio.CatalogoConfiguracionServiceImpl;
+import es.uclm.esi.iso2.sescam.catalogo.persistencia.TipoPruebaRepositoryInMemory;
 import es.uclm.esi.iso2.sescam.citas.dominio.AgendaServiceImpl;
 import es.uclm.esi.iso2.sescam.citas.dominio.AutogestionCitasServiceImpl;
 import es.uclm.esi.iso2.sescam.citas.dominio.CitacionServiceImpl;
@@ -36,8 +37,10 @@ import es.uclm.esi.iso2.sescam.informes.dominio.RealizacionPruebasServiceImpl;
 import es.uclm.esi.iso2.sescam.informes.persistencia.ConsentimientoRepositoryInMemory;
 import es.uclm.esi.iso2.sescam.informes.persistencia.InformeRadiologicoRepositoryInMemory;
 import es.uclm.esi.iso2.sescam.informes.persistencia.RegistroRealizacionRepositoryInMemory;
+import es.uclm.esi.iso2.sescam.notificaciones.dominio.GestionIncidenciasService;
 import es.uclm.esi.iso2.sescam.notificaciones.dominio.ICanalNotificacion;
 import es.uclm.esi.iso2.sescam.notificaciones.dominio.NotificacionesCalidadService;
+import es.uclm.esi.iso2.sescam.notificaciones.persistencia.IncidenciaRepositoryInMemory;
 import es.uclm.esi.iso2.sescam.notificaciones.persistencia.NotificacionRepositoryInMemory;
 import es.uclm.esi.iso2.sescam.prescripcion.dominio.PrescripcionService;
 import es.uclm.esi.iso2.sescam.prescripcion.persistencia.PrescripcionRepositoryInMemory;
@@ -72,6 +75,7 @@ public final class SescamApplicationBootstrap {
     private final RegistroRealizacionRepositoryInMemory registroRealizacionRepository = new RegistroRealizacionRepositoryInMemory();
     private final InformeRadiologicoRepositoryInMemory informeRepository = new InformeRadiologicoRepositoryInMemory();
     private final NotificacionRepositoryInMemory notificacionRepository = new NotificacionRepositoryInMemory();
+    private final IncidenciaRepositoryInMemory incidenciaRepository = new IncidenciaRepositoryInMemory();
     private final EstadisticasRepositorioEnMemoria estadisticasRepository = new EstadisticasRepositorioEnMemoria();
 
     private final List<NotificacionDTO> mensajesEntregadosCanal = new CopyOnWriteArrayList<>();
@@ -86,6 +90,7 @@ public final class SescamApplicationBootstrap {
     private final AutogestionCitasServiceImpl autogestionCitasService;
     private final ConsultaSolicitudesAgendasServiceImpl consultaSolicitudesAgendasService;
     private final ReasignacionHuecosServiceImpl reasignacionHuecosService;
+    private final GestionIncidenciasService gestionIncidenciasService;
     private final NotificacionesCalidadService notificacionesCalidadService;
     private final ConsentimientoService consentimientoService;
     private final RealizacionPruebasServiceImpl realizacionPruebasService;
@@ -155,13 +160,8 @@ public final class SescamApplicationBootstrap {
         this.usuariosSeguridadService = new UsuariosSeguridadService(
                 usuarioRepository, pacienteRepository, ssoClient, sisAdmisionClient, auditoriaService);
 
-        // Módulo 6: Catálogo + Adaptador al contrato común canónico
-        CatalogoServiceImpl catalogoLegacy = new CatalogoServiceImpl();
-        this.catalogoConfiguracionService = new CatalogoConfiguracionBridgeAdapter(catalogoLegacy);
-
-        // Módulo 4: Notificaciones y Calidad
-        this.notificacionesCalidadService = new NotificacionesCalidadService(
-                notificacionRepository, List.of(canalSimulado), clock);
+        // Módulo 6: Catálogo y Configuración (CU-17)
+        this.catalogoConfiguracionService = new CatalogoConfiguracionServiceImpl(new TipoPruebaRepositoryInMemory());
 
         // Módulo 2: Prescripción y Seguimiento
         this.prescripcionService = new PrescripcionService(prescripcionRepository, usuariosSeguridadService);
@@ -174,6 +174,12 @@ public final class SescamApplicationBootstrap {
         this.consultaSolicitudesAgendasService = new ConsultaSolicitudesAgendasServiceImpl(prescripcionService, agendaService);
         this.reasignacionHuecosService = new ReasignacionHuecosServiceImpl(agendaService, listaEsperaService, citacionService, clock);
 
+        // Módulo 4: Notificaciones y Calidad (incluye CU-04 GestionIncidenciasService cableado con ConsultaCitasService)
+        this.gestionIncidenciasService = new GestionIncidenciasService(
+                incidenciaRepository, usuariosSeguridadService, citacionService, auditoriaService, clock);
+        this.notificacionesCalidadService = new NotificacionesCalidadService(
+                notificacionRepository, List.of(canalSimulado), clock, gestionIncidenciasService);
+
         // Módulo 3: Consentimientos, Realización técnica DICOM e Informes + CU-03 + alerta CU-24 + auditoría CU-19
         this.consentimientoService = new ConsentimientoService(consentimientoRepository);
         this.realizacionPruebasService = new RealizacionPruebasServiceImpl(
@@ -184,9 +190,9 @@ public final class SescamApplicationBootstrap {
         this.realizacionInformesService = new RealizacionInformesService(
                 consentimientoService, realizacionPruebasService, informeClinicoService);
 
-        // Módulo 7: Analítica y Estadísticas Operativas
+        // Módulo 7: Analítica y Estadísticas Operativas (CU-11 / CU-16 / CU-21)
         this.analiticaEstadisticasService = new AnaliticaEstadisticasServiceImpl(
-                estadisticasRepository, catalogoConfiguracionService, clock);
+                estadisticasRepository, catalogoConfiguracionService, usuariosSeguridadService, clock);
 
         // Fachada cliente completamente cableada
         this.gateway = SescamBackendGateway.builder()
@@ -266,6 +272,7 @@ public final class SescamApplicationBootstrap {
     public RealizacionPruebasServiceImpl getRealizacionPruebasService() { return realizacionPruebasService; }
     public InformeClinicoServiceImpl getInformeClinicoService() { return informeClinicoService; }
     public EstadisticasRepositorioEnMemoria getEstadisticasRepository() { return estadisticasRepository; }
+    public IncidenciaRepositoryInMemory getIncidenciaRepository() { return incidenciaRepository; }
     public List<NotificacionDTO> getMensajesEntregadosCanal() { return mensajesEntregadosCanal; }
     public Map<String, InformeRadiologicoDTO> getInformesPublicadosHce() { return informesPublicadosHce; }
 }

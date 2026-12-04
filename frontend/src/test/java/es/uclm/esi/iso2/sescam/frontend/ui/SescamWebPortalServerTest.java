@@ -231,7 +231,7 @@ class SescamWebPortalServerTest {
         when(auditoriaService.consultarAuditorias(null, null, "PAC-1")).thenReturn(List.of(aud));
         assertTrue(get("/api/auditoria?pacienteId=PAC-1").body().contains("CONSULTA_HISTORIAL"));
 
-        when(analiticaService.generarCuadroMandoGlobal()).thenReturn(Map.of("totalPruebas", 5));
+        when(analiticaService.generarCuadroMandoGlobal("ADMIN-1")).thenReturn(Map.of("totalPruebas", 5));
         assertTrue(get("/api/cuadro-mando").body().contains("\"totalPruebas\":5"));
     }
 

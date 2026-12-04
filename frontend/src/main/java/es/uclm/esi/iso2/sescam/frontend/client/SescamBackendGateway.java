@@ -294,8 +294,8 @@ public class SescamBackendGateway {
         return analiticaEstadisticasService.generarInformeOperativoAgendas(inicio, fin);
     }
 
-    public Map<String, Object> obtenerCuadroMando() {
-        return analiticaEstadisticasService.generarCuadroMandoGlobal();
+    public Map<String, Object> obtenerCuadroMando(String usuarioId) {
+        return analiticaEstadisticasService.generarCuadroMandoGlobal(usuarioId);
     }
 
     // Getters de los contratos

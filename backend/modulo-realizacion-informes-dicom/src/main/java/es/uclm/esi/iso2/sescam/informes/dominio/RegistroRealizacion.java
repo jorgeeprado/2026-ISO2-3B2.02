@@ -24,6 +24,7 @@ public class RegistroRealizacion implements Serializable {
     private String incidenciasTecnicasClinicas;
     private boolean consentimientoPrevioValidado;
     private String salaTecnicaId;
+    private boolean resonanciaMagnetica;
 
     public RegistroRealizacion() {
     }
@@ -50,13 +51,18 @@ public class RegistroRealizacion implements Serializable {
         RegistroRealizacion r = new RegistroRealizacion();
         r.setId(dto.getId());
         r.setCitaId(dto.getCitaId());
+        r.setPacienteId(dto.getPacienteId());
+        r.setTipoPruebaId(dto.getTipoPruebaId());
         r.setStudyInstanceUID(dto.getStudyInstanceUID());
         r.setFechaHoraEjecucion(dto.getFechaHoraEjecucion());
         r.setMedicoRadiologoId(dto.getMedicoRadiologoId());
         r.setContrasteAdministrado(dto.isContrasteAdministrado());
+        r.setTipoContraste(dto.getTipoContraste());
+        r.setResonanciaMagnetica(dto.isResonanciaMagnetica());
         r.setDosisRadiacionMgy(dto.getDosisRadiacionMgy());
         r.setIncidenciasTecnicasClinicas(dto.getIncidenciasTecnicasClinicas());
         r.setConsentimientoPrevioValidado(dto.isConsentimientoPrevioValidado());
+        r.setSalaTecnicaId(dto.getSalaTecnicaId());
         return r;
     }
 
@@ -64,13 +70,18 @@ public class RegistroRealizacion implements Serializable {
         RegistroRealizacionDTO dto = new RegistroRealizacionDTO();
         dto.setId(this.id);
         dto.setCitaId(this.citaId);
+        dto.setPacienteId(this.pacienteId);
+        dto.setTipoPruebaId(this.tipoPruebaId);
         dto.setStudyInstanceUID(this.studyInstanceUID);
         dto.setFechaHoraEjecucion(this.fechaHoraEjecucion);
         dto.setMedicoRadiologoId(this.medicoRadiologoId);
         dto.setContrasteAdministrado(this.contrasteAdministrado);
+        dto.setTipoContraste(this.tipoContraste);
+        dto.setResonanciaMagnetica(this.resonanciaMagnetica);
         dto.setDosisRadiacionMgy(this.dosisRadiacionMgy);
         dto.setIncidenciasTecnicasClinicas(this.incidenciasTecnicasClinicas);
         dto.setConsentimientoPrevioValidado(this.consentimientoPrevioValidado);
+        dto.setSalaTecnicaId(this.salaTecnicaId);
         return dto;
     }
 
@@ -112,5 +123,8 @@ public class RegistroRealizacion implements Serializable {
 
     public String getSalaTecnicaId() { return salaTecnicaId; }
     public void setSalaTecnicaId(String salaTecnicaId) { this.salaTecnicaId = salaTecnicaId; }
+
+    public boolean isResonanciaMagnetica() { return resonanciaMagnetica; }
+    public void setResonanciaMagnetica(boolean resonanciaMagnetica) { this.resonanciaMagnetica = resonanciaMagnetica; }
 }
 

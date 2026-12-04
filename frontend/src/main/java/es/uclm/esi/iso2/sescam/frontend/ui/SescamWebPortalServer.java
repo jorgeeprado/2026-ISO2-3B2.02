@@ -202,8 +202,10 @@ public class SescamWebPortalServer implements AutoCloseable {
             enviarJson(ex, 200, jsonArr(trazas.stream().map(SescamWebPortalServer::auditoriaAMap).toList()));
         }));
 
-        server.createContext("/api/cuadro-mando", ex -> ejecutarSeguro(ex, () ->
-                enviarJson(ex, 200, jsonObj(gateway.obtenerCuadroMando()))));
+        server.createContext("/api/cuadro-mando", ex -> ejecutarSeguro(ex, () -> {
+            Map<String, String> q = parseQuery(ex.getRequestURI().getRawQuery());
+            enviarJson(ex, 200, jsonObj(gateway.obtenerCuadroMando(q.getOrDefault("usuarioId", "ADMIN-1"))));
+        }));
     }
 
     @FunctionalInterface
@@ -216,6 +218,8 @@ public class SescamWebPortalServer implements AutoCloseable {
             action.run();
         } catch (IllegalArgumentException | IllegalStateException e) {
             enviarJson(ex, 400, jsonObj(Map.of("error", e.getMessage() != null ? e.getMessage() : "Peticion invalida")));
+        } catch (SecurityException e) {
+            enviarJson(ex, 403, jsonObj(Map.of("error", e.getMessage() != null ? e.getMessage() : "Acceso denegado")));
         } catch (Exception e) {
             enviarJson(ex, 500, jsonObj(Map.of("error", e.getMessage() != null ? e.getMessage() : "Error interno")));
         }

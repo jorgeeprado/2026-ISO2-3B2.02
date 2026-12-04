@@ -51,7 +51,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class SescamEndToEndIntegrationTest {
 
     @Test
-    @DisplayName("E2E Clínico Real (sin mocks internos): SSO -> Pacientes -> Catálogo -> Prescripción -> Agendas/Espera RN-01 -> Citación/Reasignación -> Consentimiento/DICOM RN-04 -> Informe Crítico CU-24 -> Historial CU-03 -> Auditoría RN-07 -> Analítica")
+    @DisplayName("E2E Clínico Real (sin mocks internos): SSO -> Pacientes -> Catálogo -> Prescripción -> Agendas/Espera RN-01 -> Citación/Reasignación -> Consentimiento/DICOM RN-04 -> Informe Crítico CU-24 -> Historial CU-03 -> Auditoría RN-07 -> Calidad CU-04 -> Analítica")
     void testFlujoClinicoCompletoMultiModuloSinMocks() {
         SescamApplicationBootstrap bootstrap = new SescamApplicationBootstrap().seedDemoData();
         SescamBackendGateway gw = bootstrap.getGateway();
@@ -67,7 +67,7 @@ class SescamEndToEndIntegrationTest {
         assertNotNull(pacCenso);
         assertEquals("Carlos", pacCenso.getNombre());
 
-        // 3. Catálogo de pruebas (Módulo 6 vía BridgeAdapter / CU-17)
+        // 3. Catálogo de pruebas (Módulo 6 real / CU-17)
         PruebaCatalogoDTO rm = gw.guardarTipoPrueba(new PruebaCatalogoDTO(
                 "RM-CEREBRAL", "RM-01", "Resonancia Magnetica Cerebral", ModalidadPrueba.RM,
                 40, false, true, "Retirar objetos metalicos", true, true));
@@ -188,18 +188,30 @@ class SescamEndToEndIntegrationTest {
         assertTrue(trazasPac1.stream().anyMatch(a -> "FIRMA".equals(a.getAccion())));
         assertTrue(trazasPac1.stream().anyMatch(a -> "LECTURA".equals(a.getAccion())));
 
-        // 8. Estado CU-04 (planificado en iteración posterior) y Analítica (Módulo 7 / CU-11, CU-16, CU-21)
+        // 8. Incidencias y Encuestas de Satisfacción (Módulo 4 / CU-04) y Analítica (Módulo 7 / CU-11, CU-16, CU-21)
         IncidenciaDTO inc = new IncidenciaDTO(
                 null, "PAC-1", citaUrgente.getId(), TipoIncidencia.RECLAMACION_PACIENTE,
-                "Demora leve en sala", 4, LocalDateTime.now());
-        assertThrows(UnsupportedOperationException.class, () -> gw.reportarIncidenciaOEncuesta(inc));
+                "Demora leve en sala", null, null);
+        IncidenciaDTO incRegistrada = gw.reportarIncidenciaOEncuesta(inc);
+        assertNotNull(incRegistrada.getId());
+        assertEquals(TipoIncidencia.RECLAMACION_PACIENTE, incRegistrada.getTipo());
+
+        IncidenciaDTO encuesta = new IncidenciaDTO(
+                null, "PAC-1", citaUrgente.getId(), null,
+                "Atencion radiologica excelente", 5, null);
+        IncidenciaDTO encRegistrada = gw.reportarIncidenciaOEncuesta(encuesta);
+        assertNotNull(encRegistrada.getId());
+        assertEquals(5, encRegistrada.getPuntuacionSatisfaccion());
+        assertEquals(2, bootstrap.getIncidenciaRepository().buscarPorPaciente("PAC-1").size());
+        assertThrows(IllegalArgumentException.class, () -> gw.reportarIncidenciaOEncuesta(encuesta),
+                "D-043: No debe permitirse duplicar la encuesta de satisfacción para una misma cita");
 
         bootstrap.getEstadisticasRepository().guardarSolicitud(urgCreada);
         Map<String, Object> statsMedico = gw.consultarEstadisticasMedico("MED-1");
         assertFalse(statsMedico.isEmpty());
         EstadisticaOperativaDTO demoras = gw.obtenerInformeDemoras(LocalDate.now().minusDays(7), LocalDate.now().plusDays(1));
         assertNotNull(demoras);
-        assertFalse(gw.obtenerCuadroMando().isEmpty());
+        assertFalse(gw.obtenerCuadroMando("ADMIN-1").isEmpty());
     }
 
     @Test

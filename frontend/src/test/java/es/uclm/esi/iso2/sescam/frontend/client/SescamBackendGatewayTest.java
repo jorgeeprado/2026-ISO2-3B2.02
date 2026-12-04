@@ -172,11 +172,11 @@ class SescamBackendGatewayTest {
 
         EstadisticaOperativaDTO est = new EstadisticaOperativaDTO();
         when(analiticaService.generarInformeOperativoAgendas(any(), any())).thenReturn(est);
-        when(analiticaService.generarCuadroMandoGlobal()).thenReturn(Map.of("total", 100));
+        when(analiticaService.generarCuadroMandoGlobal("admin-1")).thenReturn(Map.of("total", 100));
 
         assertEquals(1, gateway.obtenerCatalogoActivo().size());
         assertNotNull(gateway.obtenerInformeDemoras(LocalDate.now(), LocalDate.now()));
-        assertEquals(100, gateway.obtenerCuadroMando().get("total"));
+        assertEquals(100, gateway.obtenerCuadroMando("admin-1").get("total"));
     }
 
     @Test

@@ -11,13 +11,18 @@ public class RegistroRealizacionDTO implements Serializable {
 
     private String id;
     private String citaId;
+    private String pacienteId;
+    private String tipoPruebaId;
     private String studyInstanceUID; // Identificador universal del estudio DICOM
     private LocalDateTime fechaHoraEjecucion;
     private String medicoRadiologoId;
     private boolean contrasteAdministrado;
+    private String tipoContraste;
+    private boolean resonanciaMagnetica;
     private double dosisRadiacionMgy; // Dosis de radiación registrada
     private String incidenciasTecnicasClinicas;
     private boolean consentimientoPrevioValidado; // Bloqueo si false conforme a RN-04
+    private String salaTecnicaId;
 
     public RegistroRealizacionDTO() {}
 
@@ -42,6 +47,12 @@ public class RegistroRealizacionDTO implements Serializable {
     public String getCitaId() { return citaId; }
     public void setCitaId(String citaId) { this.citaId = citaId; }
 
+    public String getPacienteId() { return pacienteId; }
+    public void setPacienteId(String pacienteId) { this.pacienteId = pacienteId; }
+
+    public String getTipoPruebaId() { return tipoPruebaId; }
+    public void setTipoPruebaId(String tipoPruebaId) { this.tipoPruebaId = tipoPruebaId; }
+
     public String getStudyInstanceUID() { return studyInstanceUID; }
     public void setStudyInstanceUID(String studyInstanceUID) { this.studyInstanceUID = studyInstanceUID; }
 
@@ -54,6 +65,12 @@ public class RegistroRealizacionDTO implements Serializable {
     public boolean isContrasteAdministrado() { return contrasteAdministrado; }
     public void setContrasteAdministrado(boolean contrasteAdministrado) { this.contrasteAdministrado = contrasteAdministrado; }
 
+    public String getTipoContraste() { return tipoContraste; }
+    public void setTipoContraste(String tipoContraste) { this.tipoContraste = tipoContraste; }
+
+    public boolean isResonanciaMagnetica() { return resonanciaMagnetica; }
+    public void setResonanciaMagnetica(boolean resonanciaMagnetica) { this.resonanciaMagnetica = resonanciaMagnetica; }
+
     public double getDosisRadiacionMgy() { return dosisRadiacionMgy; }
     public void setDosisRadiacionMgy(double dosisRadiacionMgy) { this.dosisRadiacionMgy = dosisRadiacionMgy; }
 
@@ -62,5 +79,8 @@ public class RegistroRealizacionDTO implements Serializable {
 
     public boolean isConsentimientoPrevioValidado() { return consentimientoPrevioValidado; }
     public void setConsentimientoPrevioValidado(boolean consentimientoPrevioValidado) { this.consentimientoPrevioValidado = consentimientoPrevioValidado; }
+
+    public String getSalaTecnicaId() { return salaTecnicaId; }
+    public void setSalaTecnicaId(String salaTecnicaId) { this.salaTecnicaId = salaTecnicaId; }
 }
 

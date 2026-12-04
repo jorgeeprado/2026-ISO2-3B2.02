@@ -1,0 +1,56 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 22 | Versión: v0.4.0 | Autor: @javiglr
+skinparam packageStyle rectangle
+
+package "Presentación" {
+  class AnaliticaEstadisticasController {
+    - service: IAnaliticaEstadisticasService
+    + consultarEstadisticasPrescripcionMedico(medicoId: String): Map<String, Object>
+  }
+}
+
+package "Dominio" {
+  class AnaliticaEstadisticasServiceImpl {
+    - repositorio: IEstadisticasRepositorio
+    - catalogo: ICatalogoConfiguracionService
+    - clock: Clock
+    + consultarEstadisticasPrescripcionMedico(medicoId: String): Map<String, Object>
+    - contarPorPrioridad(solicitudes): Map<String, Integer>
+    - contarPorModalidad(medicoId, solicitudes): Map<String, Integer>
+    - calcularEsperaPorPrioridad(solicitudes, ahora): Map<String, Double>
+    - calcularMediaEspera(solicitudes, ahora): double
+    - estaEnEspera(solicitud): boolean
+  }
+}
+
+package "Persistencia" {
+  interface IEstadisticasRepositorio {
+    + buscarSolicitudesPorMedico(medicoId: String): List<SolicitudPruebaDTO>
+    + registrarModalidadTipoPrueba(tipoPruebaId: String, modalidad: ModalidadPrueba)
+  }
+  class EstadisticasRepositorioEnMemoria
+}
+
+package "Contratos compartidos (modulo-common-interfaces)" {
+  interface IAnaliticaEstadisticasService
+  interface ICatalogoConfiguracionService {
+    + obtenerTipoPrueba(id: String): PruebaCatalogoDTO
+  }
+  class SolicitudPruebaDTO
+  class PruebaCatalogoDTO
+  enum Prioridad
+  enum ModalidadPrueba
+  enum EstadoSolicitud
+}
+
+AnaliticaEstadisticasController --> IAnaliticaEstadisticasService
+IAnaliticaEstadisticasService <|.. AnaliticaEstadisticasServiceImpl
+AnaliticaEstadisticasServiceImpl --> IEstadisticasRepositorio
+EstadisticasRepositorioEnMemoria ..|> IEstadisticasRepositorio
+AnaliticaEstadisticasServiceImpl --> ICatalogoConfiguracionService : modalidad (CU-17)
+AnaliticaEstadisticasServiceImpl ..> SolicitudPruebaDTO
+AnaliticaEstadisticasServiceImpl ..> PruebaCatalogoDTO
+SolicitudPruebaDTO --> Prioridad
+SolicitudPruebaDTO --> EstadoSolicitud
+PruebaCatalogoDTO --> ModalidadPrueba
+@enduml

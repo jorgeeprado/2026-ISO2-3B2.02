@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -113,11 +114,33 @@ class RealizacionInformesServiceTest {
         InformeRadiologicoDTO dto = new InformeRadiologicoDTO();
         dto.setId("INF-1");
         when(informeClinicoServiceMock.consultarHistorialPruebas("P1")).thenReturn(List.of(dto));
+        when(informeClinicoServiceMock.consultarHistorialPruebas("P1", "MED-1")).thenReturn(List.of(dto));
 
         List<InformeRadiologicoDTO> historial = service.consultarHistorialPruebas("P1");
+        List<InformeRadiologicoDTO> historialPorUsuario = service.consultarHistorialPruebas("P1", "MED-1");
 
         assertEquals(1, historial.size());
         assertEquals("INF-1", historial.get(0).getId());
+        assertEquals(1, historialPorUsuario.size());
         verify(informeClinicoServiceMock).consultarHistorialPruebas("P1");
+        verify(informeClinicoServiceMock).consultarHistorialPruebas("P1", "MED-1");
+    }
+
+    @Test
+    @DisplayName("Debe delegar visor DICOM y sobrecargas de realizacion de pruebas por interfaz comun")
+    void testDelegacionVisorYConsultasRealizacion() {
+        byte[] dicom = new byte[]{1, 2, 3};
+        when(informeClinicoServiceMock.cargarSerieDicomVisor("UID-1", "RAD-1", "PAC-1")).thenReturn(dicom);
+        assertArrayEquals(dicom, service.cargarSerieDicomVisor("UID-1", "RAD-1", "PAC-1"));
+
+        RegistroRealizacionDTO reg = new RegistroRealizacionDTO();
+        reg.setId("REG-1");
+        when(realizacionPruebasServiceMock.registrarRealizacion(reg, "PAC-1", "PRU-RM", true)).thenReturn(reg);
+        when(realizacionPruebasServiceMock.consultarPorCitaId("CITA-1")).thenReturn(Optional.of(reg));
+        when(realizacionPruebasServiceMock.consultarPorStudyInstanceUID("UID-1")).thenReturn(Optional.of(reg));
+
+        assertSame(reg, service.registrarRealizacionPrueba(reg, "PAC-1", "PRU-RM", true));
+        assertTrue(service.consultarRegistroPorCita("CITA-1").isPresent());
+        assertTrue(service.consultarRegistroPorStudyInstanceUID("UID-1").isPresent());
     }
 }

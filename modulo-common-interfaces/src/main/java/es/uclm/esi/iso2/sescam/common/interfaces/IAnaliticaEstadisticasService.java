@@ -23,7 +23,9 @@ public interface IAnaliticaEstadisticasService {
 
     /**
      * Consolida el cuadro de mando de estadísticas globales del servicio para Dirección y Administradores (CU-21 / RF-21).
+     *
+     * @param usuarioSolicitanteId identificador del usuario autenticado para la comprobación RBAC
      */
-    Map<String, Object> generarCuadroMandoGlobal();
+    Map<String, Object> generarCuadroMandoGlobal(String usuarioSolicitanteId);
 }
 

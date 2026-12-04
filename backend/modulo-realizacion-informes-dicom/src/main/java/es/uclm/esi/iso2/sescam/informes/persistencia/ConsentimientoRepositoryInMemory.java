@@ -20,8 +20,12 @@ public class ConsentimientoRepositoryInMemory implements IConsentimientoReposito
         if (consentimiento == null) {
             throw new IllegalArgumentException("El consentimiento no puede ser nulo");
         }
-        storage.put(consentimiento.getId(), consentimiento);
-        return consentimiento;
+        if (consentimiento.getId() == null || consentimiento.getId().isBlank()) {
+            throw new IllegalArgumentException("El identificador del consentimiento es obligatorio");
+        }
+        ConsentimientoDTO copia = copiar(consentimiento);
+        storage.put(copia.getId(), copia);
+        return copiar(copia);
     }
 
     @Override
@@ -29,7 +33,7 @@ public class ConsentimientoRepositoryInMemory implements IConsentimientoReposito
         if (id == null) {
             return Optional.empty();
         }
-        return Optional.ofNullable(storage.get(id));
+        return Optional.ofNullable(storage.get(id)).map(ConsentimientoRepositoryInMemory::copiar);
     }
 
     @Override
@@ -39,7 +43,8 @@ public class ConsentimientoRepositoryInMemory implements IConsentimientoReposito
         }
         return storage.values().stream()
                 .filter(c -> pacienteId.equals(c.getPacienteId()) && tipoPruebaId.equals(c.getTipoPruebaId()))
-                .reduce((first, second) -> second); // Obtiene el más recientemente añadido
+                .reduce((first, second) -> second) // Obtiene el más recientemente añadido
+                .map(ConsentimientoRepositoryInMemory::copiar);
     }
 
     @Override
@@ -49,6 +54,7 @@ public class ConsentimientoRepositoryInMemory implements IConsentimientoReposito
         }
         return storage.values().stream()
                 .filter(c -> pacienteId.equals(c.getPacienteId()))
+                .map(ConsentimientoRepositoryInMemory::copiar)
                 .collect(Collectors.toList());
     }
 
@@ -62,6 +68,21 @@ public class ConsentimientoRepositoryInMemory implements IConsentimientoReposito
     @Override
     public void limpiar() {
         storage.clear();
+    }
+
+    private static ConsentimientoDTO copiar(ConsentimientoDTO src) {
+        return new ConsentimientoDTO(
+                src.getId(),
+                src.getPacienteId(),
+                src.getTipoPruebaId(),
+                src.getFechaFirma(),
+                src.isFirmado(),
+                src.isChecklistSeguridadCompletado(),
+                src.isAlergiaContrasteYodado(),
+                src.isPortaMarcapasosOImplanteMetalico(),
+                src.getValorFiltradoGlomerular(),
+                src.getFirmaDigitalHash()
+        );
     }
 }
 

@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.sescam.informes.dominio;
 
 import es.uclm.esi.iso2.sescam.common.dto.InformeRadiologicoDTO;
 import es.uclm.esi.iso2.sescam.common.dto.NotificacionDTO;
+import es.uclm.esi.iso2.sescam.common.dto.PacienteDTO;
 import es.uclm.esi.iso2.sescam.common.enums.EstadoInforme;
 import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
 import es.uclm.esi.iso2.sescam.common.interfaces.INotificacionesCalidadService;
@@ -305,25 +306,79 @@ class InformeClinicoServiceImplTest {
     }
 
     @Test
-    @DisplayName("CU-03 / RN-05: Debe validar permiso RBAC CONSULTAR_HISTORIAL si IUsuariosSeguridadService esta inyectado")
+    @DisplayName("CU-03 / RN-05 / RNF-05 / IHceClient: RBAC, aislamiento entre pacientes, desacople PAC-USU y consulta HCE resiliente")
     void testConsultarHistorialValidacionRBAC() {
         IUsuariosSeguridadService rbacMock = mock(IUsuariosSeguridadService.class);
         InformeClinicoServiceImpl conRbac = new InformeClinicoServiceImpl(
-                repository, pacsClientMock, auditoriaServiceMock, null, null, rbacMock, FIXED_CLOCK);
+                repository, pacsClientMock, auditoriaServiceMock, null, hceClientMock, rbacMock, FIXED_CLOCK);
 
         repository.guardar(new InformeRadiologicoDTO(
                 "INF-OK", "C1", "PAC-10", "M1", "R1", "UID-1",
                 LocalDateTime.of(2026, 11, 20, 9, 0), LocalDateTime.of(2026, 11, 20, 11, 0),
                 "Hallazgo", "Conclusion", false, EstadoInforme.FIRMADO, "H1"));
 
+        // Médico hereda CONSULTAR_HISTORIAL (RN-05) y además tiene CONSULTAR_HISTORIAL_CLINICO
         when(rbacMock.verificarPermiso("MED-1", "CONSULTAR_HISTORIAL")).thenReturn(true);
+        when(rbacMock.verificarPermiso("MED-1", "CONSULTAR_HISTORIAL_CLINICO")).thenReturn(true);
+        // Administrativo carece de CONSULTAR_HISTORIAL
         when(rbacMock.verificarPermiso("ADM-1", "CONSULTAR_HISTORIAL")).thenReturn(false);
+        // Otro paciente tiene CONSULTAR_HISTORIAL pero NO CONSULTAR_HISTORIAL_CLINICO
+        when(rbacMock.verificarPermiso("PAC-99", "CONSULTAR_HISTORIAL")).thenReturn(true);
+        when(rbacMock.verificarPermiso("PAC-99", "CONSULTAR_HISTORIAL_CLINICO")).thenReturn(false);
+
+        PacienteDTO pac10 = new PacienteDTO();
+        pac10.setId("PAC-10");
+        pac10.setCip("CIP-10");
+        when(rbacMock.obtenerPaciente("PAC-10")).thenReturn(pac10);
+        when(hceClientMock.consultarAntecedentesAlergiasHce("CIP-10")).thenReturn("Alergia a penicilina");
 
         List<InformeRadiologicoDTO> res = conRbac.consultarHistorialPruebas("PAC-10", "MED-1");
         assertEquals(1, res.size());
+        assertEquals("Alergia a penicilina", conRbac.consultarAntecedentesHcePaciente("PAC-10").orElse(null));
+        verify(hceClientMock).consultarAntecedentesAlergiasHce("CIP-10");
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "MED-1", "PAC-10", "LECTURA_HCE", "HCE_ANTECEDENTES:CIP-10", "MODULO-3-INFORMES");
         verify(auditoriaServiceMock).registrarAccesoClinico(
                 "MED-1", "PAC-10", "LECTURA", "HISTORIA_CLINICA:PAC-10", "MODULO-3-INFORMES");
 
+        // Bloqueo RBAC administrativo
         assertThrows(SecurityException.class, () -> conRbac.consultarHistorialPruebas("PAC-10", "ADM-1"));
+        // Bloqueo RNF-05: un paciente no puede consultar historial ajeno
+        assertThrows(SecurityException.class, () -> conRbac.consultarHistorialPruebas("PAC-10", "PAC-99"));
+
+        // Desacople de identidad PAC-10 <-> USU-10 en llamada de 1 argumento + HCE resiliente ante caída
+        conRbac.registrarVinculoPacienteUsuario("PAC-10", "USU-10");
+        when(rbacMock.verificarPermiso("USU-10", "CONSULTAR_HISTORIAL")).thenReturn(true);
+        when(rbacMock.verificarPermiso("USU-10", "CONSULTAR_HISTORIAL_CLINICO")).thenReturn(false);
+        when(hceClientMock.consultarAntecedentesAlergiasHce("CIP-10")).thenThrow(new IllegalStateException("HCE caída"));
+
+        List<InformeRadiologicoDTO> propio = conRbac.consultarHistorialPruebas("PAC-10");
+        assertEquals(1, propio.size());
+        assertEquals("HCE_NO_DISPONIBLE", conRbac.consultarAntecedentesHcePaciente("PAC-10").orElse(null));
+    }
+
+    @Test
+    @DisplayName("CU-09 / RNF-07: Debe encolar informes si HCE falla o rechaza publicación y sincronizar al reintentar")
+    void testColaReintentosHceEnFirma() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(false));
+
+        // 1. HCE lanza excepción al firmar: el informe queda firmado igualmente y entra en cola de reintentos
+        when(hceClientMock.publicarInformeEnHce(any())).thenThrow(new IllegalStateException("Timeout HCE"));
+        InformeRadiologicoDTO firmado = service.firmarInformeDigitalmente(creado.getId(), "RAD-1", "SHA-HCE");
+        assertEquals(EstadoInforme.FIRMADO, firmado.getEstado());
+        assertTrue(service.estaPendienteSincronizacionHce(firmado.getId()));
+        assertEquals(1, service.obtenerInformesPendientesHce().size());
+
+        // 2. Primer reintento devuelve false: sigue pendiente
+        doReturn(false).when(hceClientMock).publicarInformeEnHce(any());
+        assertEquals(0, service.reintentarPublicacionesHcePendientes());
+        assertTrue(service.estaPendienteSincronizacionHce(firmado.getId()));
+
+        // 3. Segundo reintento HCE recuperada devuelve true: sale de cola
+        doReturn(true).when(hceClientMock).publicarInformeEnHce(any());
+        assertEquals(1, service.reintentarPublicacionesHcePendientes());
+        assertFalse(service.estaPendienteSincronizacionHce(firmado.getId()));
+        assertTrue(service.obtenerInformesPendientesHce().isEmpty());
     }
 }

@@ -286,12 +286,181 @@
   - `RealizacionInformesService.consultarHistorialPruebas` e `InformesDicomController` completan la delegación del contrato común.
 - **Consecuencias:** Queda completado al 100% el Módulo 3 (`modulo-realizacion-informes-dicom`: CU-22, CU-10, CU-09 y CU-03) y cerrado el alcance funcional de la versión `v0.4.0`.
 
-### D-036 · Raíz de composición Cliente-Servidor, cableado completo de SescamBackendGateway y Portal Web HTTP (Iteración N.1 / #68)
-- **Fecha:** 30/11/2026 · **Iteración:** N.1 (v1.0.0) · **Responsable:** Jorge Prado Novillo
-- **Contexto:** Tras cerrar `v0.4.0` con lógica de dominio aislada en 7 módulos (`RNF-09`), el sistema carecía todavía de una raíz de composición que ensamblara todos los servicios reales con el cliente `frontend` (`SescamBackendGateway`) y expusiera una interfaz web interactiva ejecutable extremo a extremo. Además, el Módulo 1 segregado divide `ICitasAgendasService`, `GestionAgendaService`, `DisponibilidadAgendaService`, `GestionListaEsperaService`, `CitacionAdministrativaService`, `ConsultaCitasService`, `ConsultaSolicitudesAgendasService` y `ReasignacionHuecosService`, el Módulo 5 separa `IAuditoriaService` y el Módulo 6 mantiene `CatalogoService` hasta que cierre el issue `#6`.
+---
+
+### D-036 · Rol Oficial de Coordinación del Proyecto, Gobierno de Pull Requests y Gestión de Versiones (SCMP)
+- **Fecha:** 01/12/2026 · **Iteración:** Transversal (0 a N) · **Acta asociada:** [Acta nº 7](docs/actas/Acta-07-2026-12-01.md) · **Responsable:** Jorge Prado Novillo (Coordinador)
+- **Contexto:** Conforme al Plan de Gestión de Configuración (Bloque 1 - Tema 2) y a la entrega final del Bloque 2 (15/12/2026), es necesario formalizar en el registro vivo de decisiones quién gobierna la integración del código, la aprobación de Pull Requests, el control de versiones SemVer, la validación de actas y el cumplimiento de los *Quality Gates* en todo el equipo.
+- **Decisión:**
+  - **Jorge Prado Novillo (`@jorgeeprado`)** asume oficialmente el rol de **Coordinador del Proyecto y Responsable de Gestión de Configuración (SCMP)**, compaginándolo con su responsabilidad como desarrollador del Módulo 3 (`backend/modulo-realizacion-informes-dicom`).
+  - **Gobierno de Ramas y Pull Requests (Git Flow estricto / RNF-10):**
+    1. Se prohíben los commits directos sobre `main` y los merges sin revisión sobre `develop`.
+    2. Toda tarea parte de `develop` (`feature/*`, `fix/*`, `docs/*`, `chore/*`) vinculada a su Issue correspondiente en GitHub con plantilla RADIT.
+    3. Toda Pull Request requiere validación de compilación y tests (`mvn clean test`), verificación de cero dependencias cruzadas (`RNF-09`), revisión del Coordinador o pares, y actualización coherente de `PLAN.md` y `DECISIONS.md`.
+  - **Gestión de Liberaciones SemVer:** Las *releases* hacia `main` (`v0.4.0`, `v0.5.0`, `v1.0.0`) se preparan mediante ramas `release/vX.Y.Z`, actualizando versiones Maven de forma homogénea, anotando el *tag* SemVer sobre `main` y retrofusionando a `develop`.
+  - **Validación de Actas y Wiki:** El Coordinador audita, valida y marca como definitivas todas las actas de reunión en `docs/actas/` y supervisa su sincronización en la Wiki del repositorio.
+- **Alternativas consideradas:** Gestión descentralizada sin aprobador de arquitectura/SCMP (descartada tras detectar desalineaciones en `CU-17`, ramas previas a la reestructuración `backend/` y divergencias de `pom.xml`).
+- **Motivo / Justificación:** Preservar la integridad arquitectónica (`RNF-09`), asegurar la trazabilidad documental exigida por la asignatura y garantizar liberaciones reproducibles.
+- **Consecuencias:** Ninguna PR o *release* puede consolidarse sin superar los *Quality Gates* establecidos por el Coordinador.
+
+---
+
+### D-037 · Registro Persistente del Prompt Maestro SDD (Spec-Driven Development) del Equipo
+- **Fecha:** 01/12/2026 · **Iteración:** Transversal (0 a N) · **Acta asociada:** [Acta nº 7](docs/actas/Acta-07-2026-12-01.md) · **Responsables:** Jorge Prado Novillo (Coordinador) y Equipo 3B2.02
+- **Contexto:** El enunciado oficial de Ingeniería del Software II exige evitar el antipatrón *vibe coding* y gestionar de forma persistente los *prompts* que guían a los agentes de IA bajo enfoque *Spec-Driven Development* (SDD) y *man-in-the-loop*. Durante el desarrollo paralelo por 7 integrantes se detectaron heterogeneidades menores (ausencia de `jacoco-maven-plugin` en algunos módulos, falta de pruebas explícitas ISO/IEC 25010 o capas MVC incompletas en `modulo-catalogo-configuracion`).
+- **Decisión:** Se institucionaliza y persiste el **Prompt Maestro SDD del Equipo 3B2.02** como contrato obligatorio de trabajo para cualquier agente de IA (GitHub Copilot Chat, Gemini CLI, Antigravity) que actúe sobre el repositorio:
+  ```text
+  PROMPT MAESTRO SDD — PROYECTO SESCAM (2026-ISO2-3B2.02)
+  1. Guardarraíles previos: Lee obligatoriamente CONTEXT.md, DECISIONS.md, PLAN.md y modulo-common-interfaces/ antes de proponer o escribir código. No inventes tecnologías ni cambies contratos comunes sin ADR previo.
+  2. Arquitectura Cliente-Servidor y Desacoplamiento (RNF-09 / RNF-11): Mantén 0 dependencias directas entre módulos de negocio de backend/modulo-* y desde frontend/ hacia backend/. Toda comunicación intermodular pasa exclusivamente por interfaces, puertos y DTOs de modulo-common-interfaces.
+  3. Homogeneidad MVC en 3 capas: Estructura cada caso de uso de forma uniforme en presentacion (controladores orientados a interfaces), dominio (reglas RN-01..RN-08, servicios y excepciones de negocio) y persistencia (interfaces DAO y repositorios con copias defensivas).
+  4. Calidad y Cobertura JaCoCo (RNF-10): Implementa pruebas unitarias JUnit 5 + Mockito aisladas por capa alcanzando >= 80% de cobertura en JaCoCo y verifica siempre que `mvn clean test` termina en BUILD SUCCESS.
+  5. Pruebas explícitas ISO/IEC 25010: Añade y ejecuta clases `*CalidadIso25010Test.java` verificando los RNFs aplicables al módulo (Eficiencia RNF-01/RNF-02, Seguridad RNF-05/RNF-06, Fiabilidad RNF-07 y Desacoplamiento RNF-09).
+  6. Modelado UML trazable: Genera o actualiza diagramas PlantUML (`.puml`) en `docs/diagramas/` listos para importación en Visual Paradigm 18.0 (nunca imágenes generadas ad-hoc).
+  7. Trazabilidad viva obligatoria: Antes de cerrar cualquier rama/PR hacia `develop`, actualiza el estado y fechas reales del caso de uso en `PLAN.md`, documenta las decisiones técnicas como nuevos ADRs en `DECISIONS.md` y referencia el Issue en GitHub.
+  ```
+- **Alternativas consideradas:** Prompts ad-hoc por desarrollador sin persistencia ni verificación común (rechazado por incumplir la trazabilidad SDD de la asignatura).
+- **Motivo / Justificación:** Alinear de forma determinista el código generado por IA con los principios SOLID, el Patrón MVC, ISO/IEC 25010 y la documentación viva del proyecto.
+- **Consecuencias:** Todo nuevo módulo, refactorización o cierre de caso de uso (`CU-03`, `CU-04`, `CU-17`, `CU-20`, `CU-01`, `frontend/`, `It. N`) debe cumplir íntegramente estos 7 puntos antes de aprobarse su PR en `develop`.
+
+---
+
+### D-038 · Cierre ISO/IEC 25010 de Módulo 3 (`CU-03`, `CU-09`, `CU-10`, `CU-22`), Cola HCE Resiliente y Desacoplamiento MVC
+- **Fecha:** 01/12/2026 · **Iteración:** 11, 12, 15 y 16 (Paso B) · **Responsable:** Jorge Prado Novillo
+- **Contexto:** Al auditar el Módulo 3 (`backend/modulo-realizacion-informes-dicom`) frente a los requisitos de calidad ISO/IEC 25010 (`RNF-01`, `RNF-02`, `RNF-05`, `RNF-06`, `RNF-07`, `RNF-09` y `RNF-10`), se detectaron mejoras necesarias en contratos e implementación: propagación explícita del solicitante en `CU-03` para impedir accesos indebidos entre pacientes (`PAC-*` vs `USU-*`), tolerancia a fallos de `IHceClient` en `CU-03` y `CU-09`, validación de alergia al contraste y auditoría en `CU-22`, copias defensivas en repositorio, eliminación del puenteo de `RN-04` en la firma simple de `CU-10` y desacoplamiento total de controladores hacia `IRealizacionInformesService`.
+- **Decisión:**
+  - Se añaden métodos `default` retrocompatibles en `IRealizacionInformesService` (`consultarHistorialPruebas(pacienteId, usuarioSolicitanteId)`, `cargarSerieDicomVisor(studyInstanceUID, usuarioId, pacienteId)`, `registrarRealizacionPrueba(dto, pacienteId, tipoPruebaId, esResonanciaMagnetica)`, `consultarRegistroPorCita`, `consultarRegistroPorStudyInstanceUID`) y metadatos adicionales en `RegistroRealizacionDTO` (`pacienteId`, `tipoPruebaId`, `tipoContraste`, `resonanciaMagnetica`, `salaTecnicaId`), preservando los constructores anteriores.
+  - `InformeClinicoServiceImpl` consulta `IHceClient` con degradación segura (`"HCE_NO_DISPONIBLE"`) en `CU-03`, bloquea con `SecurityException` cualquier lectura ajena de rol `PACIENTE` (`RNF-05`), mantiene herencia de `MEDICO` (`RN-05`), resuelve identidades `PAC-*` ↔ `USU-*` (`registrarVinculoPacienteUsuario` y consulta vía `IUsuariosSeguridadService.obtenerPaciente`) y encola firmas pendientes de publicación en HCE (`colaReintentosHce` + `reintentarPublicacionesHcePendientes()`, `RNF-07`).
+  - `ConsentimientoService` valida `isAlergiaContrasteYodado()` y audita síncronamente firmas/validaciones; `ConsentimientoRepositoryInMemory` aplica copias defensivas; `RegistroRealizacion` mapea los nuevos campos; `RealizacionPruebasServiceImpl` respeta `RN-04` desde el DTO y audita creaciones; `InformesDicomController` y `RealizacionPruebasController` pasan a depender estrictamente de `IRealizacionInformesService`.
+  - Se añade `ModuloRealizacionInformesCalidadIso25010Test` verificando `RNF-01` (200 peticiones concurrentes <= 1,5 s), `RNF-02` (serie DICOM 50 MB <= 3 s), `RNF-05`/`RNF-06` y `RNF-07`.
+- **Alternativas consideradas:** Romper la firma de los métodos existentes en `IRealizacionInformesService` (descartado para no romper `frontend/` ni tests de compatibilidad de `develop`).
+- **Motivo / Justificación:** Garantizar compatibilidad binaria, cero dependencias cruzadas (`RNF-09`) y cumplimiento verificable de ISO/IEC 25010 en el Módulo 3.
+- **Consecuencias:** Módulo 3 queda cerrado al 100 % en las 3 capas MVC con 68/68 tests en verde y cobertura JaCoCo de 92,96 % instrucciones / 81,21 % ramas.
+
+### D-039 · Umbral de cobertura JaCoCo para analítica (CU-21 / RNF-10)
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 24 · **Responsable:** Javier Gómez-Lobo Ramírez
+- **Contexto:** El Módulo 7 no verificaba cobertura mínima, aunque RNF-10 exige al menos un 80 % y los módulos comparables usan JaCoCo 0.8.12.
+- **Decisión:** Configurar `jacoco-maven-plugin:0.8.12` en `backend/modulo-analitica-estadisticas/pom.xml`, generar el informe durante `test` y ejecutar `check` en `verify`, con regla de instrucciones `BUNDLE` de mínimo 0.80.
+- **Motivo / Justificación:** Hacer el umbral medible y bloqueante en la validación Maven del módulo, manteniendo el patrón y versión del resto del backend.
+- **Consecuencias:** La compilación de verificación del módulo falla explícitamente si la cobertura de instrucciones queda por debajo del umbral.
+
+### D-040 · Autorización del cuadro global mediante RBAC existente (CU-21 / RNF-05 / RNF-09)
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 24 · **Responsable:** Javier Gómez-Lobo Ramírez
+- **Contexto:** El método de CU-21 no recibía identidad ni comprobaba permisos. El contrato común `IUsuariosSeguridadService` ya permite consultar permisos, y la matriz RBAC reserva `EXPORTAR_ESTADISTICAS` a `ADMIN_SISTEMA`.
+- **Decisión:** El contrato `IAnaliticaEstadisticasService.generarCuadroMandoGlobal` recibe el ID del solicitante; el servicio verifica `EXPORTAR_ESTADISTICAS` antes de consultar los datos y lanza `SecurityException` cuando se deniega. El controlador y `SescamBackendGateway` propagan el mismo ID; no se acepta un rol enviado por el cliente como prueba de identidad.
+- **Motivo / Justificación:** Aplicar el control en dominio y reutilizar el servicio de seguridad compartido sin importar implementaciones concretas de otros módulos.
+- **Consecuencias:** Los consumidores deben pasar un ID previamente autenticado. `DIRECCION` no existe como rol en el modelo RBAC actual; habilitarla requiere una decisión de equipo y actualización de esa matriz.
+
+### D-041 · Diagramas PlantUML versionados para CU-21
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 24 · **Responsable:** Javier Gómez-Lobo Ramírez
+- **Contexto:** El DoD de CU-21 exige documentación visual del caso de uso y de la solución MVC, pero el repositorio no dispone de artefactos diagramáticos para el Módulo 7.
+- **Decisión:** Versionar en `docs/diagramas/modulo-analitica-estadisticas/` los diagramas PlantUML de casos de uso, clases MVC y secuencia, con metadatos de iteración, versión y autor para su importación o recreación en Visual Paradigm 18.0.
+- **Motivo / Justificación:** Mantener diagramas editables, revisables en Git y alineados con la implementación.
+- **Consecuencias:** Los diagramas son fuente de documentación UML, no un archivo nativo `.vpp`; la secuencia refleja que CU-21 no consulta el catálogo, usado por otras operaciones analíticas.
+
+### D-042 · Incidencias y encuestas de satisfacción sin cambios en el contrato común (CU-04 / RN-05)
+- **Fecha:** 01/12/2026 · **Fase:** Construcción · **Iteración:** 20 · **Responsable:** Marcos Díaz-Pavón Romero
+- **Contexto:** CU-04 requiere registrar y consultar incidencias y encuestas con validación, trazabilidad y RBAC. El contrato `registrarIncidenciaOEncuesta(IncidenciaDTO)` no identifica al solicitante ni ofrece consulta, y `TipoIncidencia` no tiene un valor para encuestas.
+- **Decisión:**
+  - No se modifica `modulo-common-interfaces`. Una **encuesta** es un `IncidenciaDTO` sin `tipo`, con puntuación de 1 a 5 y `citaId` obligatorio; el comentario es opcional. Una **incidencia** lleva `tipo` y descripción, sin puntuación; `citaId` es obligatorio en `REACCION_ADVERSA_CONTRASTE` y `PACIENTE_NO_PRESENTADO`. La descripción admite hasta 2000 caracteres. El servidor asigna `id` y `fechaRegistro`.
+  - La lógica reside en `GestionIncidenciasService` (interfaz interna `IGestionIncidenciasService`); `NotificacionesCalidadService` delega en ella. La persistencia usa `IIncidenciaRepository` con adaptadores JPA y en memoria (patrón de D-010).
+  - REST: `POST /api/notificaciones/incidencias` (201) y `GET /api/notificaciones/incidencias?pacienteId=`, con la cabecera `X-Usuario-Id`. Errores: 400 datos inválidos, 401 sin usuario, 403 sin permiso, 503 dependencia no disponible.
+  - RBAC con `IUsuariosSeguridadService.verificarPermiso`: sobre uno mismo, `COMUNICAR_INCIDENCIA` o `REALIZAR_ENCUESTA` (el médico los hereda, RN-05); sobre otro paciente, o para `PACIENTE_NO_PRESENTADO`, `REGISTRAR_INCIDENCIA`. La encuesta solo la cumplimenta el propio paciente.
+  - La cita se verifica con `ConsultaCitasService`: debe existir y pertenecer al paciente.
+  - Las incidencias `CLINICA` y `REACCION_ADVERSA_CONTRASTE` se auditan en `IAuditoriaService` antes de persistir (`CREACION`) y antes de devolverse (`LECTURA`).
+  - Fallo cerrado: si un puerto necesario no está configurado o falla, o falla el repositorio, se responde 503 y no se persiste nada nuevo.
+- **Alternativas consideradas:** Añadir `ENCUESTA_SATISFACCION` a `TipoIncidencia` o un método `default` con el solicitante en el contrato común (descartadas para no afectar al resto de módulos).
+- **Motivo / Justificación:** Cumplir CU-04 respetando RNF-09 y sin dejar datos clínicos sin traza (RN-07 / RNF-06).
+- **Consecuencias:**
+  - El método del contrato común (usado por `SescamBackendGateway`) valida, verifica la cita y audita con actor `NO_IDENTIFICADO`, pero **no aplica RBAC**: su consumidor debe haber autorizado la operación.
+  - `X-Usuario-Id` presupone una autenticación previa; este módulo no valida tokens SSO. La condición "sobre uno mismo" exige que el identificador de usuario coincida con `pacienteId`.
+  - La aplicación integradora debe inyectar los puertos de los módulos 1 y 5. En la matriz actual, `ADMINISTRATIVO_ADMISION` no tiene `REGISTRAR_INCIDENCIA`.
+  - No se impide registrar más de una encuesta para la misma cita (resuelto en D-043).
+  - Los diagramas de CU-04 se versionan en `docs/diagramas/modulo-notificaciones-calidad/`, siguiendo D-041.
+
+---
+
+### D-043 · Correcciones y trazabilidad del Módulo 4 (CU-02, CU-04 y CU-24)
+- **Fecha:** 03/12/2026 · **Fase:** Construcción · **Iteraciones:** 14, 18 y 20 · **Responsable:** Marcos Díaz-Pavón Romero
+- **Contexto:** Al revisar el módulo se detectó que un error no previsto en un canal impedía intentar los demás y dejaba la notificación en `PENDIENTE`; que se admitían varias encuestas para una misma cita; que el criterio de paginación de CU-02.2 (#27) no estaba cubierto; y que no había pruebas ISO/IEC 25010 de CU-02 ni CU-24.
+- **Decisión:**
+  - El despacho captura también `RuntimeException` de cada canal: se intentan todos y el estado queda `PARCIAL` o `FALLIDA`.
+  - Solo se admite una encuesta por paciente y cita; la repetida se rechaza con 400.
+  - `GET /api/notificaciones` admite los parámetros opcionales `pagina` (desde 0) y `tamano` (1 a 100, 20 por defecto). Sin ellos devuelve la lista completa.
+  - Se añade `NotificacionesAlertasCalidadIso25010Test` (`RNF-01`, `RNF-07`).
+  - La trazabilidad del módulo se recoge en `docs/trazabilidad-modulo4.md`.
+- **Alternativas consideradas:** Paginar en el repositorio o cambiar el contrato común (descartado para no afectar a otros módulos).
+- **Consecuencias:**
+  - La paginación se aplica en la capa de presentación, sobre el resultado ya filtrado: reduce la respuesta, no la consulta a base de datos.
+  - La unicidad de la encuesta se garantiza dentro de una instancia de la aplicación; con varias instancias haría falta una restricción en base de datos.
+  - Quedan pendientes: la consulta y el marcado de notificaciones y la alerta de CU-24 no aplican RBAC (requiere acordarlo con los módulos consumidores) y los diagramas de CU-02 y CU-24, que el equipo elaborará más adelante.
+
+---
+
+### D-044 · Desviación: ausencia de integración continua hasta el 03/12/2026 (SCMP / RNF-10)
+- **Fecha:** 03/12/2026 · **Fase:** Construcción · **Iteración:** N.2 (#69) · **Responsable:** Javier Gómez-Lobo Ramírez (registro) · Equipo 3B2.02
+- **Contexto:** El Plan de Gestión de la Configuración (wiki, apartado 3) establece que ninguna rama se integra en `develop` ni en `main` sin verificación de compilación y tests, y lista GitHub Actions como elemento de configuración. Sin embargo, desde el primer commit (05/10/2026) hasta el 03/12/2026 el repositorio no tuvo ningún workflow de CI: la compilación, los tests (Surefire) y la cobertura (JaCoCo) solo se comprobaban si cada integrante ejecutaba `mvn` en su ordenador, y GitHub no verificaba nada en las Pull Requests. La profesora lo señaló en la revisión del repositorio del 03/12/2026.
+- **Causa:** El workflow de la práctica de Maven (S.02.07, diapositivas 29 a 33) no se incorporó en la Iteración 0 y la verificación se dejó en manos de la ejecución local de cada integrante, sin comprobación automática ni registro en GitHub.
+- **Decisión:**
+  - Añadir `.github/workflows/maven.yml` ("Build con Maven"), según la diapositiva 32 de S.02.07 con `java-version: '17'`: ejecuta `mvn -B verify` (compilación, tests Surefire y umbral JaCoCo) en cada push y Pull Request a `develop` y `main`.
+  - Añadir JaCoCo 0.8.12 a los módulos que no lo tenían (`modulo-common-interfaces`, `frontend`, `modulo-catalogo-configuracion`). `frontend` y `modulo-catalogo-configuracion` aplican el umbral del 80 %; `modulo-common-interfaces` solo genera el informe, porque contiene DTO, enumerados e interfaces sin lógica de negocio.
+  - Integrado mediante PR #92 (`feature/CI-github-actions` → `develop`), aprobada por Marcos Díaz-Pavón Romero. **CI activo desde el 03/12/2026 (~20:50, commit `700e643`)**, primera ejecución en verde sobre `develop`.
+  - Proteger `develop` y `main` exigiendo el check `build` en verde y una aprobación antes de fusionar (configuración del repositorio a cargo del Coordinador SCMP).
+- **Consecuencias:**
+  - Las Pull Requests fusionadas entre el 05/10/2026 y el 03/12/2026 no tienen verificación automática registrada en GitHub.
+  - Desde PR #92, ninguna PR se aprueba con la build en rojo ni se usa `-DskipTests` para que salga verde (S.04.01, diapositiva 24).
+
+### D-045 · Desviación: releases `v0.1.0`, `v0.2.0` y `v0.3.0` no publicadas
+- **Fecha:** 03/12/2026 · **Fase:** Construcción · **Responsable:** Javier Gómez-Lobo Ramírez (registro) · Equipo 3B2.02
+- **Contexto:** `PLAN.md` y la wiki (Gestión de la Configuración, apartado 4.2) planificaban las releases `v0.1.0` (28/10/2026), `v0.2.0` (04/11/2026) y `v0.3.0` (13/11/2026). En GitHub solo existe el tag y la release `v0.4.0` (30/11/2026, PR #82).
+- **Decisión:** No crear ahora las releases `v0.1.0` a `v0.3.0` a posteriori, por indicación de la profesora, y registrarlo como desviación de la planificación. Los hitos correspondientes quedan consolidados en `v0.4.0`. Se mantienen `v0.5.0` y `v1.0.0` como próximas liberaciones.
+- **Consecuencias:** Las fechas de `v0.1.0` a `v0.3.0` en `PLAN.md` son fechas planificadas, no liberaciones reales.
+
+### D-046 · Desviación: Pull Requests fusionadas sin aprobación registrada en GitHub
+- **Fecha:** 03/12/2026 · **Fase:** Construcción · **Responsable:** Javier Gómez-Lobo Ramírez (registro) · Equipo 3B2.02
+- **Contexto:** El SCMP exige que toda PR sea revisada por pares antes de integrarse. Hasta el 03/12/2026, de 49 PR fusionadas solo 2 (#46 y #47) tenían una aprobación registrada (*Review > Approve*); 18 fueron fusionadas por su propio autor. La regla del repositorio exigía PR, pero con 0 aprobaciones requeridas. Las PR tampoco indicaban qué había generado la IA y qué habían revisado los integrantes, y la mayoría no enlazaba su issue con `Closes #N`.
+- **Decisión:**
+  - Desde PR #92, toda PR se aprueba en GitHub por alguien distinto del autor antes de fusionarla; las PR del Coordinador las aprueba otro integrante.
+  - Plantilla `.github/pull_request_template.md` con los apartados *Uso de IA* (qué hizo la IA y qué revisaron los humanos), `Closes #N` y la casilla de aprobación.
+  - Al terminar, se mueve la tarjeta de la issue en el tablero.
+- **Consecuencias:** Las PR anteriores no pueden aprobarse retroactivamente; queda registrado aquí como desviación del proceso.
+
+### D-047 · CU-17 implementa `ICatalogoConfiguracionService`; `CatalogoService` queda heredado
+- **Fecha:** 03/12/2026 · **Iteración:** 1 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** El contrato oficial del Módulo 6 es `ICatalogoConfiguracionService` (`PruebaCatalogoDTO`), que consumen `AnaliticaEstadisticasServiceImpl` y `SescamBackendGateway`, pero no lo implementaba ninguna clase. Solo existía `CatalogoServiceImpl`, que implementaba el contrato antiguo `CatalogoService` con `PruebaDiagnosticaDTO` y que no usaba nadie.
+- **Decisión:** `CatalogoConfiguracionServiceImpl` (dominio) implementa `ICatalogoConfiguracionService` y recibe por constructor un `ITipoPruebaRepository` (persistencia), con la implementación en memoria `TipoPruebaRepositoryInMemory` sobre `ConcurrentHashMap`. El repositorio guarda `TipoPruebaRegistro`, un `record` inmutable; el dominio convierte DTO ↔ registro en cada operación, de modo que los DTO recibidos y devueltos son siempre copias. `CatalogoConfiguracionController` (presentación) delega en el contrato sin lógica propia. Se eliminan `CatalogoServiceImpl`, `CatalogoServiceImplTest` y `ModuloCatalogoTest`.
+- **Motivo / Justificación:** Alinear el módulo con el contrato que ya usan el Módulo 7 y el frontend, siguiendo las capas y el estilo de CU-15 (D-020, D-021).
+- **Consecuencias:** `CatalogoService` y `PruebaDiagnosticaDTO` se mantienen en `modulo-common-interfaces` como contrato heredado sin implementación; no se borran para no tocar el módulo común (RNF-09). Cierra la desalineación anotada en `PLAN.md` y en la Issue #6.
+
+### D-048 · Reglas de validación del catálogo de pruebas y RN-04 (CU-17)
+- **Fecha:** 03/12/2026 · **Iteración:** 1 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** `guardarTipoPrueba` crea o actualiza un tipo de prueba y el contrato no fija qué datos son obligatorios.
+- **Decisión:** Son obligatorios `id`, `codigo`, `nombre` (no vacíos) y `modalidad`. `duracionEstimadaMinutos` debe estar entre `DURACION_MINIMA_MINUTOS` (1) y `DURACION_MAXIMA_MINUTOS` (480). Si la modalidad es `RM` o `requiereContraste` es `true`, `requiereConsentimientoInformado` debe ser `true` (RN-04). Estos fallos lanzan `IllegalArgumentException`. El código es único: si otro `id` ya lo usa se lanza `IllegalStateException`. Se sigue la convención de D-013.
+- **Motivo / Justificación:** RN-04 bloquea la realización de pruebas de RM o con contraste sin consentimiento; si el catálogo ya marca esas pruebas como que lo requieren, los módulos que lo consultan no pueden olvidarlo. El código se usa para buscar tipos de prueba, así que no puede repetirse.
+- **Consecuencias:** Los tipos de prueba ya existentes que no cumplan estas reglas no pueden volver a guardarse hasta corregirlos. La comparación del código distingue mayúsculas y minúsculas.
+
+### D-049 · Baja lógica y consulta de tipos de prueba inactivos (CU-17 / CU-11)
+- **Fecha:** 03/12/2026 · **Iteración:** 1 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** `desactivarTipoPrueba` da de baja un tipo de prueba, pero la analítica (CU-11) sigue necesitando la modalidad de pruebas antiguas y trata `null` en `obtenerTipoPrueba` como prueba inexistente.
+- **Decisión:** La baja es lógica: se guarda el registro con `activa = false` y nunca se borra. `desactivarTipoPrueba` devuelve `true` si estaba activa, `false` si ya estaba inactiva y lanza `IllegalArgumentException` si el id no existe o es vacío. `obtenerTipoPrueba` busca primero por id y después por código, devuelve también los inactivos y devuelve `null` si no existe; con id vacío o nulo lanza `IllegalArgumentException`. `listarCatalogoActivo` devuelve solo los activos ordenados por código. Un tipo inactivo se reactiva guardándolo con `activa = true`.
+- **Motivo / Justificación:** Conservar el histórico para la analítica y los informes sin ofrecer pruebas dadas de baja al prescribir.
+- **Consecuencias:** Los consumidores que prescriben o citan deben comprobar `isActiva()` si obtienen el tipo de prueba con `obtenerTipoPrueba`.
+
+### D-050 · Alcance de CU-17 en la iteración: sin catálogo de salas ni parámetros globales
+- **Fecha:** 03/12/2026 · **Iteración:** 1 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
+- **Contexto:** `PLAN.md` describe CU-17 como catálogo de pruebas y salas, y la matriz de la wiki como catálogo de pruebas y parámetros del sistema. `ICatalogoConfiguracionService` solo cubre tipos de prueba.
+- **Decisión:** CU-17 se limita al catálogo de tipos de prueba del contrato. No se implementa un catálogo de salas (CU-14 identifica las salas con `idRecurso` y `TipoRecurso`) ni la configuración de parámetros globales.
+- **Motivo / Justificación:** Ampliar el alcance exigiría cambiar `modulo-common-interfaces`, que no se modifica en este caso de uso.
+- **Consecuencias:** Las salas siguen siendo identificadores libres en las agendas de CU-14. Si se necesitan salas o parámetros globales, deberán tratarse en otra decisión con su cambio de contrato.
+
+---
+
+### D-051 · Raíz de composición Cliente-Servidor, cableado completo de SescamBackendGateway y Portal Web HTTP (Iteración N.1 / #68)
+- **Fecha:** 30/11/2026 (actualizado 04/12/2026) · **Iteración:** N.1 (v1.0.0) · **Responsable:** Jorge Prado Novillo
+- **Contexto:** Tras consolidar las entregas de dominio aisladas en 7 módulos (`RNF-09`, incluyendo `CU-04` en Módulo 4 y `CU-17` en Módulo 6), el sistema requería una raíz de composición que ensamblara todos los servicios reales con el cliente `frontend` (`SescamBackendGateway`) y expusiera una interfaz web interactiva ejecutable extremo a extremo. Además, el Módulo 1 segregado divide `ICitasAgendasService`, `GestionAgendaService`, `DisponibilidadAgendaService`, `GestionListaEsperaService`, `CitacionAdministrativaService`, `ConsultaCitasService`, `ConsultaSolicitudesAgendasService` y `ReasignacionHuecosService`, y el Módulo 5 separa `IAuditoriaService`.
 - **Decisión:**
   - `SescamBackendGateway` (`frontend/`) conserva su constructor legado de 7 servicios (retrocompatible) e incorpora el constructor completo y patrón `Builder` con las interfaces segregadas del Módulo 1 e `IAuditoriaService`, comunicándose exclusivamente con contratos de `modulo-common-interfaces` (`RNF-09`). En `listarCitasPaciente` incorpora resolución compuesta vía `IPrescripcionService` + `ConsultaCitasService` mientras `AutogestionCitasServiceImpl` delega temporalmente en `listarCitasPorSolicitud(pacienteId)`.
   - Se añade `SescamWebPortalServer` (`frontend/`), servidor HTTP embebido con `com.sun.net.httpserver.HttpServer` (Java 17 sin dependencias externas) que sirve el portal HTML5 interactivo en `/` y endpoints JSON `/api/*` delegando al `SescamBackendGateway` sin duplicar lógica de negocio (e.g. `CU-24` se dispara en Módulo 3 durante `firmarInformeDigitalmente`).
-  - Se crea el módulo hermano `integracion-e2e/` (`pom.xml` raíz actualizado) como raíz de composición Cliente-Servidor (`SescamApplicationBootstrap`, `SescamDemoApplication` ejecutable con `--port=8080` o `--smoke`, y adaptador puente temporal `CatalogoConfiguracionBridgeAdapter` para `CatalogoServiceImpl`), manteniendo cero dependencias cruzadas entre los 7 módulos `backend/modulo-*`.
-  - La suite `SescamEndToEndIntegrationTest` ejercita sin mocks internos el flujo clínico completo (SSO/RBAC, censo SisAdmision, catálogo, prescripción/seguimiento periódico, agendas y lista de espera `RN-01`, citación/reasignación `CU-23`, consentimiento/realización `RN-04`, informe crítico `CU-09` + HCE + alerta `CU-24` + historial `CU-03` + auditoría `RN-07` + analítica) y las llamadas HTTP reales al portal, verificando igualmente el límite actual de `CU-04` (`UnsupportedOperationException` planificada para iteración posterior).
-- **Consecuencias:** Queda operativa la primera demostración real cliente-servidor del sistema SESCAM sobre JVM estándar sin servidor externo; como mejora futura para el Módulo 1 conviene añadir `listarCitasPorPaciente` dedicado en `ConsultaCitasService`, y tras cerrar `#6` podrá retirarse `CatalogoConfiguracionBridgeAdapter`.
+  - Se crea el módulo hermano `integracion-e2e/` (`pom.xml` raíz actualizado) como raíz de composición Cliente-Servidor (`SescamApplicationBootstrap` y `SescamDemoApplication` ejecutable con `--port=8080` o `--smoke`), conectando directamente `CatalogoConfiguracionServiceImpl` (`CU-17`, `D-047..D-050`) y `GestionIncidenciasService` (`CU-04`, `D-042`/`D-043`) dentro de `NotificacionesCalidadService` manteniendo cero dependencias cruzadas entre los 7 módulos `backend/modulo-*`.
+  - La suite `SescamEndToEndIntegrationTest` ejercita sin mocks internos el flujo clínico completo (SSO/RBAC, censo SisAdmision, catálogo `CU-17`, prescripción/seguimiento periódico, agendas y lista de espera `RN-01`, citación/reasignación `CU-23`, consentimiento/realización `RN-04`, informe crítico `CU-09` + HCE + alerta `CU-24` + historial `CU-03` + auditoría `RN-07` + incidencia/encuesta real `CU-04` + analítica `CU-11`) y las llamadas HTTP reales al portal.
+- **Consecuencias:** Queda operativa y verificable extremo a extremo la aplicación cliente-servidor completa del SESCAM sobre JVM estándar sin servidor externo ni adaptadores puente provisionales; como mejora futura para el Módulo 1 sigue siendo recomendable añadir `listarCitasPorPaciente` dedicado en `ConsultaCitasService`.
