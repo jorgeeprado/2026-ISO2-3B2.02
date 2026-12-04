@@ -32,6 +32,9 @@
 
         <!-- Capa Cliente: Submódulo cliente desacoplado (RNF-11) -->
         <module>frontend</module>
+
+        <!-- Raíz de composición y pruebas E2E Cliente-Servidor (Iteración N.1 / RNF-11) -->
+        <module>integracion-e2e</module>
     </modules>
 
     <dependencyManagement>

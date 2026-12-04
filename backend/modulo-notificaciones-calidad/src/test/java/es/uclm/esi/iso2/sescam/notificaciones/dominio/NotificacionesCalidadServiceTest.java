@@ -295,4 +295,24 @@ class NotificacionesCalidadServiceTest {
                 () -> sinCanales.emitirAlertaHallazgoCritico("medico-7", "informe-3", "detalle"));
         verifyNoInteractions(repository);
     }
+
+    @Test
+    void registrarIncidenciaOEncuestaDelegaEnGestionIncidenciasCuandoSeCableaPorConstructor() {
+        IGestionIncidenciasService incidenciasMock = org.mockito.Mockito.mock(IGestionIncidenciasService.class);
+        IncidenciaDTO entrada = new IncidenciaDTO();
+        IncidenciaDTO registrada = new IncidenciaDTO();
+        registrada.setId("inc-1");
+        when(incidenciasMock.registrar(entrada)).thenReturn(registrada);
+
+        NotificacionesCalidadService conIncidencias = new NotificacionesCalidadService(
+                repository,
+                List.of(correo),
+                Clock.systemUTC(),
+                incidenciasMock);
+
+        IncidenciaDTO resultado = conIncidencias.registrarIncidenciaOEncuesta(entrada);
+
+        assertSame(registrada, resultado);
+        verify(incidenciasMock).registrar(entrada);
+    }
 }
