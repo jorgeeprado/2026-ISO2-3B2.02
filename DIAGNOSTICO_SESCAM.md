@@ -34,7 +34,7 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 ### 0.2. Cifras actuales
 
 - **Casos de uso:** `23` de `24` completados; **`CU-01` parcial** (ver 0.3).
-- **Build:** `12` artefactos Maven (con `integracion-e2e`). `mvn -B verify` en verde: **607 tests, 0 fallos**, umbrales JaCoCo cumplidos (frente a 410 tests el 29/11).
+- **Build:** `12` artefactos Maven (con `integracion-e2e`). `mvn -B verify` en verde: **599 tests, 0 fallos**, umbrales JaCoCo cumplidos (frente a 410 tests el 29/11).
 
 | Módulo | Tests | Módulo | Tests |
 | :--- | ---: | :--- | ---: |

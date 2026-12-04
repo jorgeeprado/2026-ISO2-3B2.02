@@ -368,7 +368,7 @@ Cuando algo falla, el recuadro de resultados (o la respuesta de la API) muestra 
 # Solo la suite End-to-End: 7 módulos reales, servidor HTTP y modo --smoke (3 tests)
 mvn -pl integracion-e2e -am test -Dtest=SescamEndToEndIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
 
-# Verificación completa del proyecto: compilación, 607 tests y umbrales de cobertura JaCoCo
+# Verificación completa del proyecto: compilación, 599 tests y umbrales de cobertura JaCoCo
 mvn -B verify
 ```
 
