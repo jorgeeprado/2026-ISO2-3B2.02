@@ -117,6 +117,18 @@ class InformeClinicoServiceImplTest {
     }
 
     @Test
+    @DisplayName("Un estudio DICOM no válido es un error de entrada (IllegalArgumentException) que el cliente traduce a 400")
+    void testEstudioDicomNoValidoEsErrorDeEntrada() {
+        when(pacsClientMock.validarEstudioDicom("UID-INEXISTENTE")).thenReturn(false);
+        InformeRadiologicoDTO invalido = borradorValido(false);
+        invalido.setStudyInstanceUID("UID-INEXISTENTE");
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> service.crearInforme(invalido));
+        assertInstanceOf(EstudioDicomNoValidoException.class, ex);
+        assertTrue(ex.getMessage().contains("UID-INEXISTENTE"));
+    }
+
+    @Test
     @DisplayName("Debe validar campos obligatorios al crear un informe")
     void testCrearInformeValidaciones() {
         assertThrows(IllegalArgumentException.class, () -> service.crearInforme(null));
