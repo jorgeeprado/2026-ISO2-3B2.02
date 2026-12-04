@@ -1,7 +1,11 @@
 # Entrega 1 — Documentación y Memorias PDF (`docs/entregas/entrega-1/`)
 
-Coloca en esta carpeta los archivos PDF correspondientes a la **Entrega 1** (memoria del proyecto, documentación de requisitos/análisis/diseño o anexos exportados desde Teamwork/Visual Paradigm).
+Documentación PDF oficial entregada en la **Entrega 1 (Análisis, Diseño Inicial y SCMP — Grupo 3B2.02)**, separada del código fuente Java del proyecto.
 
-### Archivos esperados aquí
-- PDF(s) oficiales subidos de la Entrega 1 (p. ej. `Memoria-Entrega1-SESCAM-3B2.02.pdf`, informes PDF exportados de Visual Paradigm o actas compiladas).
-- *(Nota: una vez subidos los archivos `.pdf` en esta carpeta, se listarán automáticamente con enlace directo tanto aquí como en [`README.md`](../../../README.md) y en la página [`Entregas y Evidencias`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) de la Wiki).*
+### Archivos disponibles
+
+| Archivo | Tamaño | Descripción |
+| :--- | :---: | :--- |
+| [`ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf`](ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf) | `155 KB` | Documento oficial de Entrega 1 (`ET.01`) del grupo `2026-ISO2-3B2.02` |
+
+*(Si deseas añadir anexos PDF exportados desde Visual Paradigm / Doc Composer o actas compiladas adicionales, guárdalos en esta misma carpeta y enlázalos aquí y en [`Entregas y Evidencias`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias)).*

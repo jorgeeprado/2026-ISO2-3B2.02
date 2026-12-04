@@ -103,10 +103,23 @@ Todos los diagramas del repositorio se mantienen sincronizados en el proyecto ma
 
 | Carpeta | Propósito | Índice / Guía |
 | :--- | :--- | :--- |
-| **`docs/entregas/entrega-1/`** | Memorias PDF oficiales de la **Entrega 1** (Análisis, Diseño, SCMP y anexos) | [docs/entregas/entrega-1/README.md](docs/entregas/entrega-1/README.md) |
+| **`docs/entregas/entrega-1/`** | Entrega oficial `ET.01`: [`ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf`](docs/entregas/entrega-1/ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf) | [docs/entregas/entrega-1/README.md](docs/entregas/entrega-1/README.md) |
 | **`docs/entregas/entrega-2/`** | Entregables PDF y paquete ZIP de la **Entrega 2 — Testing** (`15/12/2026`) | [docs/entregas/entrega-2/README.md](docs/entregas/entrega-2/README.md) |
-| **`docs/imagenes/`** | Galería de capturas del Portal Web (`127.0.0.1:8080`), GitHub Actions CI, Ruleset, Kanban y JaCoCo | [docs/imagenes/README.md](docs/imagenes/README.md) |
+| **`docs/imagenes/`** | Evidencias visuales subidas (`CI`, `JaCoCo`, `Ruleset`, `Kanban`) | [docs/imagenes/README.md](docs/imagenes/README.md) |
 | **`docs/diagramas/`** | Inventario completo de modelado UML (`.vpp` / `.puml` / `.png`) | [docs/diagramas/README.md](docs/diagramas/README.md) |
+
+<details>
+<summary><strong>🖼️ Ver capturas de CI, Cobertura JaCoCo, Ruleset y Tablero Kanban (clic para desplegar)</strong></summary>
+
+![CI GitHub Actions en verde](docs/imagenes/github-actions-ci-verde.png)
+
+| Cobertura JaCoCo (Módulo 3) | Protección de ramas (`Ruleset`) |
+| :---: | :---: |
+| ![JaCoCo Módulo 3](docs/imagenes/jacoco-cobertura-resumen.png) | ![Ruleset GitHub](docs/imagenes/ruleset-ramas-protegidas.png) |
+
+![Tablero Kanban GitHub Projects](docs/imagenes/tablero-kanban-github.png)
+
+</details>
 
 ---
 
