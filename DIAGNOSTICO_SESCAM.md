@@ -34,17 +34,17 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 ### 0.2. Cifras actuales
 
 - **Casos de uso:** `23` de `24` completados; **`CU-01` parcial** (ver 0.3).
-- **Build:** `12` artefactos Maven (con `integracion-e2e`). `mvn -B verify` en verde: **599 tests, 0 fallos**, umbrales JaCoCo cumplidos (frente a 410 tests el 29/11).
+- **Build:** `12` artefactos Maven (con `integracion-e2e`). `mvn -B clean verify` en verde: **599 tests, 0 fallos**, umbrales JaCoCo cumplidos (frente a 410 tests el 29/11).
 
 | Módulo | Tests | Módulo | Tests |
 | :--- | ---: | :--- | ---: |
 | `modulo-common-interfaces` | 3 | `modulo-usuarios-seguridad` (M5) | 126 |
-| `modulo-citas-agendas` (M1) | 150 | `modulo-catalogo-configuracion` (M6) | 47 |
+| `modulo-citas-agendas` (M1) | 150 | `modulo-catalogo-configuracion` (M6) | 39 |
 | `modulo-prescripcion-seguimiento` (M2) | 26 | `modulo-analitica-estadisticas` (M7) | 30 |
 | `modulo-realizacion-informes-dicom` (M3) | 68 | `frontend` | 15 |
 | `modulo-notificaciones-calidad` (M4) | 139 | `integracion-e2e` | 3 |
 
-- **GitHub:** 60 PRs (56 fusionadas, 3 cerradas y 1 abierta: #105) y 45 issues (28 cerradas y 17 abiertas, entre ellas las 7 de diagramas por módulo #98–#104 y la de cierre de `CU-01`, #106).
+- **GitHub:** 61 PRs (56 fusionadas, 3 cerradas y 2 abiertas: #105 y #107) y 45 issues (28 cerradas y 17 abiertas, entre ellas las 7 de diagramas por módulo #98–#104 y la de cierre de `CU-01`, #106).
 - **Suites de calidad ISO/IEC 25010 (`*CalidadIso25010Test`):** solo en M3, M4 (dos suites) y M7.
 
 ### 0.3. Deuda abierta detectada
