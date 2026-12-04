@@ -1,0 +1,25 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 16 | Versión: v0.5.0 | Autor: @jorgeeprado
+left to right direction
+
+actor "Paciente" as Paciente
+actor "Médico" as Medico
+Medico --|> Paciente
+actor "Historia Clínica" as HCE
+
+rectangle "Módulo 3: Realización de Pruebas, Informes Clínicos y Visor DICOM" {
+  usecase "CU-03: Consultar historial de pruebas\nrealizadas" as UC03
+  usecase "CU-19: Auditar actividades y accesos\na datos clínicos (RN-07)" as UC19
+}
+
+Paciente --> UC03
+UC03 --> HCE : enriquecer antecedentes (tolerancia RNF-07)
+UC03 ..> UC19 : <<include>> (RN-07 lectura historia clínica)
+
+note right of UC03
+  Reglas RNF-05 y RN-05:
+  Solo devuelve informes validados (FIRMADO o ENMENDADO)
+  ordenados cronológicamente de forma descendente.
+  Un PACIENTE solo puede consultar su propio pacienteId.
+end note
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+allowmixing
+' Fase PUD: Construcción | Iteración: 16 | Versión: v0.5.0 | Autor: @jorgeeprado
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+
+actor "Paciente" as Paciente
+actor "Médico" as Medico
+Medico --|> Paciente
+actor "Historia Clínica" as HCE
+
+class "PantallaHistorialClinico" as UI <<boundary>>
+class "PasarelaHce" as HcePort <<boundary>>
+class "GestorHistorialPruebas" as Ctrl <<control>>
+class "ControlAccesoRBAC" as RBAC <<control>>
+class "InformeRadiologico" as Informe <<entity>> {
+  estado : FIRMADO | ENMENDADO
+  fechaFirma : LocalDateTime
+}
+class "TrazaAuditoria" as Aud <<entity>> {
+  accion : LECTURA
+  recurso : HISTORIA_CLINICA
+}
+
+Paciente -- UI
+UI --> Ctrl : consultarHistorialPruebas(pacienteId, usuarioSolicitanteId)
+Ctrl --> RBAC : verificarPermiso(CONSULTAR_HISTORIAL) y propiedad (RNF-05)
+Ctrl --> Informe : filtra validados y ordena descendente
+Ctrl --> HcePort : consulta antecedentes con tolerancia a fallos (RNF-07)
+HcePort -- HCE
+Ctrl --> Aud : registra lectura síncrona (RN-07)
+@enduml
