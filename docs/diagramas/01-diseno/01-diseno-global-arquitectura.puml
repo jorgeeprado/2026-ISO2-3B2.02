@@ -1,0 +1,470 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 01. Diseño Global - Arquitectura Cliente-Servidor y Contratos SESCAM
+
+package "es.uclm.esi.iso2.sescam.frontend.ui" {
+  class SescamClientView {
+    +renderEncabezado(UsuarioDTO) : String
+    +obtenerOpcionesMenuPorRol(RolUsuario) : java.util.List
+    +esAccesoPermitidoEnMenu(RolUsuario, String) : boolean
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.frontend.client" {
+  class SescamBackendGateway {
+    -usuariosSeguridadService : IUsuariosSeguridadService
+    -prescripcionService : IPrescripcionService
+    -citasAgendasService : ICitasAgendasService
+    -realizacionInformesService : IRealizacionInformesService
+    -notificacionesCalidadService : INotificacionesCalidadService
+    -catalogoConfiguracionService : ICatalogoConfiguracionService
+    -analiticaEstadisticasService : IAnaliticaEstadisticasService
+    +SescamBackendGateway(IUsuariosSeguridadService, IPrescripcionService, ICitasAgendasService, IRealizacionInformesService, INotificacionesCalidadService, ICatalogoConfiguracionService, IAnaliticaEstadisticasService)
+    +autenticar(String, String) : UsuarioDTO
+    +verificarAcceso(String, String) : boolean
+    +registrarPaciente(PacienteDTO) : PacienteDTO
+    +consultarPaciente(String) : PacienteDTO
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +listarPrescripcionesPaciente(String) : java.util.List
+    +listarCitasPaciente(String) : java.util.List
+    +confirmarCita(String) : boolean
+    +solicitarCambioCita(String, String) : CitaDTO
+    +consultarHistorialInformes(String) : java.util.List
+    +firmarConsentimiento(ConsentimientoDTO) : ConsentimientoDTO
+    +consultarNotificaciones(String) : java.util.List
+    +emitirAlertaHallazgoCritico(String, String, String) : NotificacionDTO
+    +reportarIncidenciaOEncuesta(IncidenciaDTO) : IncidenciaDTO
+    +obtenerCatalogoActivo() : java.util.List
+    +obtenerInformeDemoras(java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    +obtenerCuadroMando(String) : java.util.Map
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface ICitasAgendasService {
+    +consultarCita(String) : CitaDTO
+    +listarCitasPorPaciente(String) : java.util.List
+    +confirmarCita(String) : boolean
+    +solicitarCambioCita(String, String) : CitaDTO
+    +solicitarCancelacionCita(String, String) : boolean
+    +asignarCitaDefinitiva(String, java.time.LocalDateTime, String, String) : CitaDTO
+    +reprogramarCita(String, java.time.LocalDateTime, String) : CitaDTO
+    +cancelarCitaDefinitiva(String, String) : boolean
+    +reasignarHuecosLiberados(String, java.time.LocalDateTime) : java.util.List
+  }
+  interface IPrescripcionService {
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+  }
+  interface IRealizacionInformesService {
+    +consultarHistorialPruebas(String) : java.util.List
+    +consultarHistorialPruebas(String, String) : java.util.List
+    +crearInforme(InformeRadiologicoDTO) : InformeRadiologicoDTO
+    +consultarInforme(String) : InformeRadiologicoDTO
+    +firmarInformeDigitalmente(String, String, String) : InformeRadiologicoDTO
+    +cargarSerieDicomVisor(String, String, String) : byte[]
+    +registrarRealizacionPrueba(RegistroRealizacionDTO) : RegistroRealizacionDTO
+    +registrarRealizacionPrueba(RegistroRealizacionDTO, String, String, boolean) : RegistroRealizacionDTO
+    +consultarRegistroPorCita(String) : java.util.Optional
+    +consultarRegistroPorStudyInstanceUID(String) : java.util.Optional
+    +firmarConsentimientoInformado(ConsentimientoDTO) : ConsentimientoDTO
+    +validarConsentimientoPrevio(String, String) : boolean
+  }
+  interface INotificacionesCalidadService {
+    +enviarRecordatorioCita(String, String) : NotificacionDTO
+    +notificarInformeDisponible(String, String) : NotificacionDTO
+    +emitirAlertaHallazgoCritico(String, String, String) : NotificacionDTO
+    +consultarNotificaciones(String) : java.util.List
+    +consultarNotificacionesPorUsuario(FiltroNotificacionDTO) : java.util.List
+    +marcarComoLeida(Long) : NotificacionDTO
+    +registrarIncidenciaOEncuesta(IncidenciaDTO) : IncidenciaDTO
+  }
+  interface IUsuariosSeguridadService {
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +verificarPermiso(String, String) : boolean
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+  }
+  interface IAuditoriaService {
+    +registrarAccesoClinico(String, String, String, String, String) : void
+    +consultarAuditorias(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+  }
+  interface ICatalogoConfiguracionService {
+    +obtenerTipoPrueba(String) : PruebaCatalogoDTO
+    +listarCatalogoActivo() : java.util.List
+    +guardarTipoPrueba(PruebaCatalogoDTO) : PruebaCatalogoDTO
+    +desactivarTipoPrueba(String) : boolean
+  }
+  interface CatalogoService {
+    +registrarPrueba(es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+    +obtenerPruebaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+    +listarTodasLasPruebas() : java.util.List
+    +eliminarPrueba(String) : boolean
+  }
+  interface IAnaliticaEstadisticasService {
+    +consultarEstadisticasPrescripcionMedico(String) : java.util.Map
+    +generarInformeOperativoAgendas(java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    +generarCuadroMandoGlobal(String) : java.util.Map
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.citas.dominio" {
+  class AutogestionCitasServiceImpl {
+    -{static} ESTADOS_ACTIVOS : EstadoCita
+    -usuariosSeguridadService : IUsuariosSeguridadService
+    -consultaCitasService : ConsultaCitasService
+    -solicitudCambioRepository : ISolicitudCambioRepository
+    -reloj : java.time.Clock
+    -generadorIdSolicitud : java.util.function.Supplier
+    +AutogestionCitasServiceImpl(IUsuariosSeguridadService, ConsultaCitasService)
+    +AutogestionCitasServiceImpl(IUsuariosSeguridadService, ConsultaCitasService, ISolicitudCambioRepository, java.time.Clock, java.util.function.Supplier)
+    ~{static} generadorSecuencial() : java.util.function.Supplier
+    +consultarCita(String) : CitaDTO
+    +listarCitasPorPaciente(String) : java.util.List
+    +confirmarCita(String) : boolean
+    +solicitarCambioCita(String, String) : CitaDTO
+    +solicitarCancelacionCita(String, String) : boolean
+    +asignarCitaDefinitiva(String, java.time.LocalDateTime, String, String) : CitaDTO
+    +reprogramarCita(String, java.time.LocalDateTime, String) : CitaDTO
+    +cancelarCitaDefinitiva(String, String) : boolean
+    +reasignarHuecosLiberados(String, java.time.LocalDateTime) : java.util.List
+    +listarSolicitudesPendientes(String) : java.util.List
+    -obtenerCitaExistente(String) : CitaDTO
+    -exigirCitaActiva(CitaDTO) : void
+    -exigirCitaFutura(CitaDTO) : void
+    -verificarPacienteExiste(String) : void
+    -nuevoIdSolicitud() : String
+    -{static} validarTexto(String, String) : void
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.prescripcion.dominio" {
+  class PrescripcionService {
+    -repositorio : IPrescripcionRepository
+    -usuariosService : IUsuariosSeguridadService
+    +PrescripcionService(IPrescripcionRepository, IUsuariosSeguridadService)
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+    -existeCicloPosterior(Prescripcion, java.time.LocalDateTime) : boolean
+    -guardarNuevaPrescripcion(SolicitudPruebaDTO, boolean, Integer) : SolicitudPruebaDTO
+    -validarSolicitud(SolicitudPruebaDTO) : void
+    -validarPaciente(String) : void
+    -estaActiva(Prescripcion) : boolean
+    -validarTextoObligatorio(String, String) : void
+    -estaInformado(String) : boolean
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.informes.dominio" {
+  class RealizacionInformesService {
+    -consentimientoService : ConsentimientoService
+    -realizacionPruebasService : RealizacionPruebasServiceImpl
+    -informeClinicoService : InformeClinicoServiceImpl
+    +RealizacionInformesService(ConsentimientoService)
+    +RealizacionInformesService(ConsentimientoService, RealizacionPruebasServiceImpl)
+    +RealizacionInformesService(ConsentimientoService, RealizacionPruebasServiceImpl, InformeClinicoServiceImpl)
+    +firmarConsentimientoInformado(ConsentimientoDTO) : ConsentimientoDTO
+    +validarConsentimientoPrevio(String, String) : boolean
+    +registrarRealizacionPrueba(RegistroRealizacionDTO) : RegistroRealizacionDTO
+    +registrarRealizacionPrueba(RegistroRealizacionDTO, String, String, boolean) : RegistroRealizacionDTO
+    +consultarRegistroPorCita(String) : java.util.Optional
+    +consultarRegistroPorStudyInstanceUID(String) : java.util.Optional
+    +consultarHistorialPruebas(String) : java.util.List
+    +consultarHistorialPruebas(String, String) : java.util.List
+    +crearInforme(InformeRadiologicoDTO) : InformeRadiologicoDTO
+    +consultarInforme(String) : InformeRadiologicoDTO
+    +firmarInformeDigitalmente(String, String, String) : InformeRadiologicoDTO
+    +cargarSerieDicomVisor(String, String, String) : byte[]
+    -exigirServicioRealizacion() : RealizacionPruebasServiceImpl
+    -exigirServicioInformes() : InformeClinicoServiceImpl
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.notificaciones.dominio" {
+  class NotificacionesCalidadService {
+    ~{static} LONGITUD_MAXIMA_DETALLE : int
+    -repository : INotificacionRepository
+    -canales : ICanalNotificacion
+    -clock : java.time.Clock
+    -incidencias : IGestionIncidenciasService
+    +NotificacionesCalidadService(INotificacionRepository, java.util.List, java.time.Clock)
+    +NotificacionesCalidadService(INotificacionRepository, org.springframework.beans.factory.ObjectProvider, java.time.Clock)
+    +NotificacionesCalidadService(INotificacionRepository, org.springframework.beans.factory.ObjectProvider, java.time.Clock, IGestionIncidenciasService)
+    -NotificacionesCalidadService(INotificacionRepository, java.util.List, java.time.Clock, IGestionIncidenciasService, boolean)
+    +enviarRecordatorioCita(String, String) : NotificacionDTO
+    +notificarInformeDisponible(String, String) : NotificacionDTO
+    +emitirAlertaHallazgoCritico(String, String, String) : NotificacionDTO
+    +consultarNotificaciones(String) : java.util.List
+    +consultarNotificacionesPorUsuario(FiltroNotificacionDTO) : java.util.List
+    +marcarComoLeida(Long) : NotificacionDTO
+    +registrarIncidenciaOEncuesta(IncidenciaDTO) : IncidenciaDTO
+    -emitir(String, TipoNotificacion, String, String, String) : NotificacionDTO
+    -{static} recortar(String) : String
+    -{static} validarIdentificador(String, String) : void
+    -{static} validarFiltro(FiltroNotificacionDTO) : void
+    -{static} copiar(NotificacionDTO) : NotificacionDTO
+  }
+  class GestionIncidenciasService {
+    +{static} LONGITUD_MAXIMA_DESCRIPCION : int
+    ~{static} LONGITUD_MAXIMA_IDENTIFICADOR : int
+    ~{static} PUNTUACION_MINIMA : int
+    ~{static} PUNTUACION_MAXIMA : int
+    ~{static} PERMISO_COMUNICAR_INCIDENCIA : String
+    ~{static} PERMISO_REALIZAR_ENCUESTA : String
+    ~{static} PERMISO_REGISTRAR_INCIDENCIA : String
+    ~{static} ORIGEN_MODULO : String
+    ~{static} ACTOR_NO_IDENTIFICADO : String
+    ~{static} RECURSO_AUDITADO : String
+    -repository : IIncidenciaRepository
+    -seguridad : IUsuariosSeguridadService
+    -citas : ConsultaCitasService
+    -auditoria : IAuditoriaService
+    -clock : java.time.Clock
+    +GestionIncidenciasService(IIncidenciaRepository, org.springframework.beans.factory.ObjectProvider, org.springframework.beans.factory.ObjectProvider, org.springframework.beans.factory.ObjectProvider, java.time.Clock)
+    +GestionIncidenciasService(IIncidenciaRepository, IUsuariosSeguridadService, ConsultaCitasService, IAuditoriaService, java.time.Clock)
+    +registrar(IncidenciaDTO) : IncidenciaDTO
+    +registrar(IncidenciaDTO, String, String) : IncidenciaDTO
+    +consultarPorPaciente(String, String, String) : java.util.List
+    -persistir(IncidenciaDTO, String, String) : IncidenciaDTO
+    -exigirEncuestaUnica(IncidenciaDTO) : void
+    -guardar(Incidencia) : IncidenciaDTO
+    -{static} validar(IncidenciaDTO) : IncidenciaDTO
+    -autorizarRegistro(String, IncidenciaDTO) : void
+    -exigirPermiso(String, String) : void
+    -verificarCita(IncidenciaDTO) : void
+    -auditar(String, String, String, String, String) : void
+    -{static} exigirPuerto(Object, String) : void
+    -{static} invocar(java.util.function.Supplier, String) : T
+    -{static} identificar(String) : String
+    -{static} obligatorio(String, String) : String
+    -{static} opcional(String, String, int) : String
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.usuarios.dominio" {
+  class UsuariosSeguridadService {
+    +{static} PERMISOS_PACIENTE : java.util.Set
+    +{static} PERMISOS_MEDICO_ESPECIFICOS : java.util.Set
+    +{static} PERMISOS_ADMINISTRATIVO_ADMISION : java.util.Set
+    +{static} PERMISOS_ADMIN_SISTEMA : java.util.Set
+    -usuarioRepository : IUsuarioRepository
+    -ssoClient : ISsoClient
+    -auditoriaService : IAuditoriaService
+    -pacienteService : PacienteService
+    -integracionSistemasService : IntegracionSistemasService
+    +UsuariosSeguridadService(IPacienteRepository)
+    +UsuariosSeguridadService(IPacienteRepository, ISisAdmisionClient)
+    +UsuariosSeguridadService(IPacienteRepository, ISisAdmisionClient, IAuditoriaService)
+    +UsuariosSeguridadService(IUsuarioRepository)
+    +UsuariosSeguridadService(IUsuarioRepository, ISsoClient)
+    +UsuariosSeguridadService(IUsuarioRepository, ISsoClient, IAuditoriaService)
+    +UsuariosSeguridadService(IUsuarioRepository, IPacienteRepository, ISsoClient, ISisAdmisionClient, IAuditoriaService)
+    +UsuariosSeguridadService(IUsuarioRepository, IConfiguracionIntegracionRepository, ISsoClient, ISisAdmisionClient, IPacsClient, IHceClient, IAuditoriaService)
+    +UsuariosSeguridadService(IUsuarioRepository, IPacienteRepository, IConfiguracionIntegracionRepository, ISsoClient, ISisAdmisionClient, IPacsClient, IHceClient, IAuditoriaService)
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +listarPacientes(boolean) : java.util.List
+    +registrarUsuario(UsuarioDTO) : UsuarioDTO
+    +modificarUsuario(UsuarioDTO) : UsuarioDTO
+    +asignarRol(String, RolUsuario) : UsuarioDTO
+    +cambiarEstadoUsuario(String, boolean) : boolean
+    +obtenerUsuarioPorId(String) : java.util.Optional
+    +obtenerUsuarioPorUsername(String) : java.util.Optional
+    +listarUsuarios() : java.util.List
+    +listarUsuariosPorRol(RolUsuario) : java.util.List
+    +obtenerPermisosDeUsuario(String) : java.util.Set
+    +verificarPermiso(String, String) : boolean
+    +{static} tienePermisoRol(RolUsuario, String) : boolean
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+    -exigirIntegracionService() : IntegracionSistemasService
+    -esExcepcionTimeout(Throwable) : boolean
+    -buscarUsuarioPorIdOUsername(String) : java.util.Optional
+    -validarDatosUsuario(UsuarioDTO) : void
+    -registrarAuditoriaSegura(String, String, String) : void
+  }
+  class AuditoriaService {
+    -{static} DEFAULT_IP : String
+    -{static} DEFAULT_PACIENTE : String
+    -{static} ISO_FORMATTER : java.time.format.DateTimeFormatter
+    -auditoriaRepository : IAuditoriaRepository
+    +AuditoriaService(IAuditoriaRepository)
+    +registrarAccesoClinico(String, String, String, String, String) : void
+    +consultarAuditorias(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+    +registrarAcceso(AuditoriaAccesoDTO) : AuditoriaAccesoDTO
+    +consultarAuditoriasPorUsuario(String) : java.util.List
+    +consultarAuditoriasPorAccion(String) : java.util.List
+    +consultarAuditoriaPorId(String) : java.util.Optional
+    +contarAuditorias() : long
+    +exportarAuditoriasCsv(java.time.LocalDateTime, java.time.LocalDateTime, String) : String
+    +intentarModificarRegistro(AuditoriaAccesoDTO) : void
+    +intentarEliminarRegistro(String) : void
+    -validarParametrosObligatorios(String, String, String) : void
+    -resolverRolUsuario(String) : String
+    -sanitizarCsv(String) : String
+  }
+  class IntegracionSistemasService {
+    +{static} TIMEOUT_SSO_OBJETIVO_MS : long
+    +{static} DEFAULT_TIMEOUT_EXTERNO_MS : int
+    +{static} SISTEMA_SSO : String
+    +{static} SISTEMA_ADMISION : String
+    +{static} SISTEMA_PACS : String
+    +{static} SISTEMA_HCE : String
+    -{static} HEALTH_CHECK_SSO_TOKEN : String
+    -{static} HEALTH_CHECK_CIP : String
+    -{static} HEALTH_CHECK_DICOM_UID : String
+    -{static} MASCARA_CREDENCIAL : String
+    -{static} IP_LOCAL : String
+    -{static} SISTEMAS_SOPORTADOS : java.util.List
+    -{static} ALIAS_SISTEMAS : java.util.Map
+    -configuracionRepository : IConfiguracionIntegracionRepository
+    -usuarioRepository : IUsuarioRepository
+    -pacienteRepository : IPacienteRepository
+    -sisAdmisionClient : ISisAdmisionClient
+    -ssoClient : ISsoClient
+    -auditoriaService : IAuditoriaService
+    -pacsClient : IPacsClient
+    -hceClient : IHceClient
+    +IntegracionSistemasService(IConfiguracionIntegracionRepository, IUsuarioRepository, ISisAdmisionClient, ISsoClient, IAuditoriaService)
+    +IntegracionSistemasService(IConfiguracionIntegracionRepository, IUsuarioRepository, ISisAdmisionClient, ISsoClient, IAuditoriaService, IPacsClient, IHceClient)
+    +IntegracionSistemasService(IConfiguracionIntegracionRepository, IUsuarioRepository, IPacienteRepository, ISisAdmisionClient, ISsoClient, IAuditoriaService, IPacsClient, IHceClient)
+    +autenticarUsuarioSso(String, String) : UsuarioDTO
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+    +buscarPacienteSincronizado(String) : java.util.Optional
+    -ejecutarHealthCheckSistema(String, String) : EstadoIntegracionDTO
+    -seleccionarSonda(String) : java.util.function.Supplier
+    -manejarFalloComunicacion(String, String, String, String, String, String, long, RuntimeException) : IntegracionExternaException
+    -exigirPermiso(String, String, String) : void
+    -buscarUsuarioPorIdOUsername(String) : java.util.Optional
+    -registrarAuditoria(String, String, String, String, String) : void
+    -registrarEstadoConectividad(String, boolean, String, long, boolean, String) : EstadoIntegracionDTO
+    -normalizarSistemaRequerido(String) : String
+    -validarEndpointUrl(String) : void
+    -calcularLimiteSla(String, ConfiguracionSistemaExternoDTO) : long
+    -calcularLatenciaMs(long) : long
+    -esTimeout(Throwable) : boolean
+    -copiarConfiguracion(ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    -enmascararCredencial(ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.catalogo.dominio" {
+  class CatalogoServiceImpl {
+    -pruebasPorId : java.util.Map
+    +CatalogoServiceImpl()
+    ~CatalogoServiceImpl(java.util.Map)
+    +registrarPrueba(es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+    +obtenerPruebaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+    +listarTodasLasPruebas() : java.util.List
+    +eliminarPrueba(String) : boolean
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.analitica.dominio" {
+  class AnaliticaEstadisticasServiceImpl {
+    -{static} SEGUNDOS_POR_DIA : double
+    -{static} PERMISO_EXPORTAR_ESTADISTICAS : String
+    -repositorio : IEstadisticasRepositorio
+    -catalogo : ICatalogoConfiguracionService
+    -usuariosSeguridadService : IUsuariosSeguridadService
+    -clock : java.time.Clock
+    +AnaliticaEstadisticasServiceImpl(IEstadisticasRepositorio, ICatalogoConfiguracionService, IUsuariosSeguridadService, java.time.Clock)
+    +consultarEstadisticasPrescripcionMedico(String) : java.util.Map
+    +generarInformeOperativoAgendas(java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    +generarCuadroMandoGlobal(String) : java.util.Map
+    -contarPorModalidad(String, java.util.List) : java.util.Map
+    -{static} calcularPorcentajes(java.util.Map, int) : java.util.Map
+    -{static} contarPorPrioridad(java.util.List) : java.util.Map
+    -{static} calcularEsperaPorPrioridad(java.util.List, java.time.LocalDateTime) : java.util.Map
+    -{static} calcularMediaEspera(java.util.List, java.time.LocalDateTime) : double
+    -{static} estaEnEspera(SolicitudPruebaDTO) : boolean
+    -{static} porcentaje(long, long) : double
+    -{static} calcularCapacidadAgenda(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : long
+    -{static} validarCitaOperativa(CitaDTO) : void
+    -{static} cuentaComoProgramada(CitaDTO) : boolean
+    -{static} ocupaHueco(CitaDTO) : boolean
+    -calcularDemoraSegundos(CitaDTO) : long
+    -{static} agregarEstadisticas(java.util.List, java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    -{static} validarIntervalo(java.time.LocalDate, java.time.LocalDate) : void
+    -{static} validarIdentificador(String, String) : void
+    -{static} validarColeccion(java.util.List, String) : void
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.ports" {
+  interface ISsoClient {
+    +validarTokenFederado(String) : UsuarioDTO
+  }
+  interface IHceClient {
+    +publicarInformeEnHce(InformeRadiologicoDTO) : boolean
+    +consultarAntecedentesAlergiasHce(String) : String
+  }
+  interface IPacsClient {
+    +validarEstudioDicom(String) : boolean
+    +recuperarSerieDicom(String) : byte[]
+  }
+  interface ISisAdmisionClient {
+    +sincronizarCensoPaciente(String) : PacienteDTO
+  }
+}
+
+AnaliticaEstadisticasServiceImpl ..|> IAnaliticaEstadisticasService
+CatalogoServiceImpl ..|> CatalogoService
+AutogestionCitasServiceImpl ..|> ICitasAgendasService
+RealizacionInformesService ..|> IRealizacionInformesService
+NotificacionesCalidadService ..|> INotificacionesCalidadService
+PrescripcionService ..|> IPrescripcionService
+AuditoriaService ..|> IAuditoriaService
+UsuariosSeguridadService ..|> IUsuariosSeguridadService
+AnaliticaEstadisticasServiceImpl --> ICatalogoConfiguracionService : catalogo
+AnaliticaEstadisticasServiceImpl --> IUsuariosSeguridadService : usuariosSeguridadService
+AutogestionCitasServiceImpl --> IUsuariosSeguridadService : usuariosSeguridadService
+SescamBackendGateway --> IUsuariosSeguridadService : usuariosSeguridadService
+SescamBackendGateway --> IPrescripcionService : prescripcionService
+SescamBackendGateway --> ICitasAgendasService : citasAgendasService
+SescamBackendGateway --> IRealizacionInformesService : realizacionInformesService
+SescamBackendGateway --> INotificacionesCalidadService : notificacionesCalidadService
+SescamBackendGateway --> ICatalogoConfiguracionService : catalogoConfiguracionService
+SescamBackendGateway --> IAnaliticaEstadisticasService : analiticaEstadisticasService
+GestionIncidenciasService --> IUsuariosSeguridadService : seguridad
+GestionIncidenciasService --> IAuditoriaService : auditoria
+PrescripcionService --> IUsuariosSeguridadService : usuariosService
+IntegracionSistemasService --> ISisAdmisionClient : sisAdmisionClient
+IntegracionSistemasService --> ISsoClient : ssoClient
+IntegracionSistemasService --> IAuditoriaService : auditoriaService
+IntegracionSistemasService --> IPacsClient : pacsClient
+IntegracionSistemasService --> IHceClient : hceClient
+UsuariosSeguridadService --> ISsoClient : ssoClient
+UsuariosSeguridadService --> IAuditoriaService : auditoriaService
+UsuariosSeguridadService --> IntegracionSistemasService : integracionSistemasService
+@enduml

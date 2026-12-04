@@ -1,0 +1,117 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 06. Diseño - Módulo 2 Prescripción y Seguimiento
+
+package "es.uclm.esi.iso2.sescam.prescripcion.presentacion" {
+  class PrescripcionController {
+    -prescripcionService : IPrescripcionService
+    +PrescripcionController(IPrescripcionService)
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface IPrescripcionService {
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+  }
+  interface IUsuariosSeguridadService {
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +verificarPermiso(String, String) : boolean
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.prescripcion.dominio" {
+  class PacienteNoEncontradoException {
+    +PacienteNoEncontradoException(String)
+  }
+  class Prescripcion {
+    -id : String
+    -pacienteId : String
+    -medicoPrescriptorId : String
+    -tipoPruebaId : String
+    -prioridad : Prioridad
+    -indicacionClinica : String
+    -justificacionDiagnostica : String
+    -fechaSolicitud : java.time.LocalDateTime
+    -estado : EstadoSolicitud
+    -seguimientoPeriodico : boolean
+    -periodicidadMeses : Integer
+    +Prescripcion(String, String, String, String, Prioridad, String, String, java.time.LocalDateTime, EstadoSolicitud, boolean, Integer)
+    +{static} desdeDTO(SolicitudPruebaDTO) : Prescripcion
+    +aDTO() : SolicitudPruebaDTO
+    +isSeguimientoPeriodico() : boolean
+  }
+  class PrescripcionNoEncontradaException {
+    +PrescripcionNoEncontradaException(String)
+  }
+  class PrescripcionService {
+    -repositorio : IPrescripcionRepository
+    -usuariosService : IUsuariosSeguridadService
+    +PrescripcionService(IPrescripcionRepository, IUsuariosSeguridadService)
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+    -existeCicloPosterior(Prescripcion, java.time.LocalDateTime) : boolean
+    -guardarNuevaPrescripcion(SolicitudPruebaDTO, boolean, Integer) : SolicitudPruebaDTO
+    -validarSolicitud(SolicitudPruebaDTO) : void
+    -validarPaciente(String) : void
+    -estaActiva(Prescripcion) : boolean
+    -validarTextoObligatorio(String, String) : void
+    -estaInformado(String) : boolean
+  }
+  class SeguimientoNoValidoException {
+    +SeguimientoNoValidoException(String)
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.prescripcion.persistencia" {
+  interface IPrescripcionRepository {
+    +guardar(Prescripcion) : Prescripcion
+    +buscarPorId(String) : java.util.Optional
+    +listarPorPaciente(String) : java.util.List
+    +listarPorMedico(String) : java.util.List
+    +listarTodos() : java.util.List
+    +limpiar() : void
+  }
+  class PrescripcionRepositoryInMemory {
+    -storage : java.util.Map
+    +guardar(Prescripcion) : Prescripcion
+    +buscarPorId(String) : java.util.Optional
+    +listarPorPaciente(String) : java.util.List
+    +listarPorMedico(String) : java.util.List
+    +listarTodos() : java.util.List
+    +limpiar() : void
+  }
+}
+
+PrescripcionService ..|> IPrescripcionService
+PrescripcionRepositoryInMemory ..|> IPrescripcionRepository
+PrescripcionService --> IPrescripcionRepository : repositorio
+PrescripcionService --> IUsuariosSeguridadService : usuariosService
+PrescripcionController --> IPrescripcionService : prescripcionService
+@enduml

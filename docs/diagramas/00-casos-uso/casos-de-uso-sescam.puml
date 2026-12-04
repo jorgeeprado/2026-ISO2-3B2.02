@@ -1,0 +1,103 @@
+@startuml
+!theme plain
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #D6EAF8
+  BorderColor #2874A6
+}
+skinparam actor {
+  BackgroundColor #D6EAF8
+  BorderColor #2874A6
+}
+title Casos de Uso SESCAM (24 CDUs — develop)
+
+actor "Paciente" as PACIENTE
+actor "Médico" as MEDICO
+actor "Personal Administrativo" as ADMIN_ADMISION
+actor "Admin Sistema" as ADMIN_SISTEMA
+actor "SSO Corporativo" as SSO <<Sistema Externo>>
+actor "Historia Clínica (HCE)" as HCE <<Sistema Externo>>
+actor "Sistema Admisión" as SIS_ADMISION <<Sistema Externo>>
+actor "RIS/PACS" as RIS_PACS <<Sistema Externo>>
+
+MEDICO -|> PACIENTE : RN-05
+
+rectangle "Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica (SESCAM)" {
+  usecase "CU-01\nConsultar y autogestionar citas por paciente" as CU_01 #FFF2CC
+  usecase "CU-02\nEmitir y consultar notificaciones y recordatorios" as CU_02 #D6EAF8
+  usecase "CU-03\nConsultar historial de pruebas realizadas" as CU_03 #D6EAF8
+  usecase "CU-04\nComunicar incidencias y encuestas de satisfacción" as CU_04 #D6EAF8
+  usecase "CU-05\nConsultar información de seguimiento periódico" as CU_05 #D6EAF8
+  usecase "CU-06\nPrescribir prueba diagnóstica puntual" as CU_06 #D6EAF8
+  usecase "CU-07\nPrescribir seguimiento periódico automatizado" as CU_07 #D6EAF8
+  usecase "CU-08\nConsultar estado de solicitudes y agendas disponibles" as CU_08 #D6EAF8
+  usecase "CU-09\nCrear y consultar informes clínicos y visor DICOM" as CU_09 #D6EAF8
+  usecase "CU-10\nRegistrar realización de prueba e incidencias" as CU_10 #D6EAF8
+  usecase "CU-11\nConsultar estadísticas de prescripción médica" as CU_11 #D6EAF8
+  usecase "CU-12\nAlta, modificación y baja lógica de pacientes" as CU_12 #D6EAF8
+  usecase "CU-13\nAsignar, reprogramar y cancelar citas definitivamente" as CU_13 #D6EAF8
+  usecase "CU-14\nAdministrar agendas diarias de médicos y salas" as CU_14 #D6EAF8
+  usecase "CU-15\nGestionar listas de espera, prioridades y huecos" as CU_15 #D6EAF8
+  usecase "CU-16\nGenerar informes operativos de ocupación y demoras" as CU_16 #D6EAF8
+  usecase "CU-17\nConfigurar catálogo de pruebas y parámetros del sistema" as CU_17 #FFF2CC
+  usecase "CU-18\nGestionar roles y permisos de usuarios (RBAC)" as CU_18 #D6EAF8
+  usecase "CU-19\nAuditar actividades y accesos a datos clínicos" as CU_19 #D6EAF8
+  usecase "CU-20\nGestionar integración con sistemas externos (SSO/HCE/PACS)" as CU_20 #D6EAF8
+  usecase "CU-21\nGenerar estadísticas globales y cuadros de mando" as CU_21 #D6EAF8
+  usecase "CU-22\nFirmar consentimiento informado y checklist de seguridad" as CU_22 #D6EAF8
+  usecase "CU-23\nReasignación inteligente de huecos liberados (<48h)" as CU_23 #D6EAF8
+  usecase "CU-24\nEmitir alerta clínica por hallazgo radiológico crítico" as CU_24 #D6EAF8
+}
+
+PACIENTE -- CU_01
+PACIENTE -- CU_02
+PACIENTE -- CU_03
+CU_03 -- HCE
+PACIENTE -- CU_04
+PACIENTE -- CU_05
+MEDICO -- CU_06
+CU_06 -- HCE
+MEDICO -- CU_07
+MEDICO -- CU_08
+MEDICO -- CU_09
+CU_09 -- RIS_PACS
+CU_09 -- HCE
+MEDICO -- CU_10
+CU_10 -- RIS_PACS
+MEDICO -- CU_11
+ADMIN_ADMISION -- CU_12
+CU_12 -- SIS_ADMISION
+ADMIN_ADMISION -- CU_13
+ADMIN_ADMISION -- CU_14
+ADMIN_ADMISION -- CU_15
+ADMIN_ADMISION -- CU_16
+ADMIN_SISTEMA -- CU_17
+ADMIN_SISTEMA -- CU_18
+CU_18 -- SSO
+ADMIN_SISTEMA -- CU_19
+ADMIN_SISTEMA -- CU_20
+CU_20 -- SSO
+CU_20 -- HCE
+CU_20 -- SIS_ADMISION
+CU_20 -- RIS_PACS
+ADMIN_SISTEMA -- CU_21
+PACIENTE -- CU_22
+ADMIN_ADMISION -- CU_23
+MEDICO -- CU_24
+
+CU_10 ..> CU_22 : <<include>>
+CU_09 ..> CU_19 : <<include>>
+CU_09 ..> CU_02 : <<include>>
+CU_03 ..> CU_19 : <<include>>
+CU_12 ..> CU_19 : <<include>>
+CU_18 ..> CU_19 : <<include>>
+CU_13 ..> CU_14 : <<include>>
+CU_13 ..> CU_15 : <<include>>
+CU_13 ..> CU_02 : <<include>>
+CU_07 ..> CU_06 : <<include>>
+CU_21 ..> CU_18 : <<include>>
+CU_04 ..> CU_18 : <<include>>
+CU_24 ..> CU_09 : <<extend>> (RN-06)
+CU_23 ..> CU_13 : <<extend>> (D-031)
+@enduml

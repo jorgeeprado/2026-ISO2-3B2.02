@@ -1,0 +1,48 @@
+# Diagramas UML y Arquitectura SESCAM (`docs/diagramas/`)
+
+> **Proyecto:** Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica del SESCAM (Grupo `3B2.02`)  
+> **Alineado con:** rama `develop` (`0.5.0-SNAPSHOT`), [`CONTEXT.md`](../../CONTEXT.md), [`DECISIONS.md`](../../DECISIONS.md) (`D-001`–`D-046`) y [`PLAN.md`](../../PLAN.md)  
+> **Herramientas oficiales:** Visual Paradigm `18.1` (repositorio Teamwork compartido `SESCAM.vpp`) + fuentes PlantUML (`.puml`) separadas de los módulos Java/Maven (`#70`)  
+> **Cobertura Fase 1:** Diagrama Maestro de los 24 Casos de Uso + 11 Diagramas de Diseño de arquitectura sobre los `174` tipos Java reales en `develop` (incluidos `CU-04`, `CU-20` y `CU-21`).
+
+---
+
+## Estructura unificada del modelado (`docs/diagramas/`)
+
+| Carpeta | Alcance | Contenido / Estado |
+| :--- | :--- | :--- |
+| [`00-casos-uso/`](00-casos-uso/) | **Vista Maestra del Sistema** | Diagrama completo de los `24` CDUs (`CU-01`–`CU-24`), `8` actores, herencia `RN-05`, relaciones `<<include>>` / `<<extend>>` y trazabilidad RADIT/PUD |
+| [`01-diseno/`](01-diseno/) | **Diseño Arquitectónico Global (11 diagramas)** | Vista Cliente-Servidor global + `modulo-common-interfaces` (contratos y DTOs) + `frontend` + diagramas de diseño de los `7` módulos backend |
+| [`modulo-analitica-estadisticas/`](modulo-analitica-estadisticas/) | **Módulo 7 — Casos de Uso detallados** (`PR #87`, `PR #94`) | `.puml` completos de `CU-11`, `CU-16` y `CU-21` (casos de uso, clases de análisis BCE, clases MVC y secuencia) |
+| [`modulo-notificaciones-calidad/`](modulo-notificaciones-calidad/) | **Módulo 4 — Casos de Uso detallados** (`PR #88`, `D-042`) | `.puml` de `CU-04` (casos de uso, clases MVC y secuencia; pendientes `CU-02`, `CU-24`, análisis `CU-04` y actualización `D-043`) |
+| *Resto de módulos y Estados (Fase 2)* | **Módulos 1, 2, 3, 5, 6 y Máquinas de Estados** | Planificados por caso de uso e iteración sobre esta misma raíz `docs/diagramas/` |
+
+---
+
+## Inventario de Artefactos Globales (Fase 1 — Visual Paradigm `18.1` + PlantUML)
+
+### 1. Casos de Uso (`00-casos-uso/`)
+
+| Artefacto | PlantUML | Imagen PNG exportada | Alcance |
+| :--- | :--- | :--- | :--- |
+| **Casos de Usos SESCAM** | [`casos-de-uso-sescam.puml`](00-casos-uso/casos-de-uso-sescam.puml) | [`casos-de-uso-sescam.png`](00-casos-uso/casos-de-uso-sescam.png) | `24` CDUs (`CU-01`–`CU-24`), herencia `Médico -> Paciente` (`RN-05`), `12` `<<include>>`, `2` `<<extend>>` (`CU-23 -> CU-13`, `CU-24 -> CU-09`), estado real en `develop` y enlace `SubDiagrams` a Diseño |
+
+### 2. Diagramas de Diseño (`01-diseno/`)
+
+| # | Diagrama | PlantUML | Imagen PNG exportada | Clases / Contratos cubiertos |
+| :---: | :--- | :--- | :--- | :--- |
+| **01** | **Diseño Global — Arquitectura Cliente-Servidor y Contratos SESCAM** | [`01-diseno-global-arquitectura.puml`](01-diseno/01-diseno-global-arquitectura.puml) | [`01-diseno-global-arquitectura.png`](01-diseno/01-diseno-global-arquitectura.png) | `SescamClientView`, `SescamBackendGateway`, `9` contratos `common.interfaces`, `10` fachadas/servicios de los 7 módulos y `4` puertos `common.ports` (`25` tipos) |
+| **02** | **Módulo Común — Contratos e Interfaces** | [`02-diseno-common-interfaces-puertos.puml`](01-diseno/02-diseno-common-interfaces-puertos.puml) | [`02-diseno-common-interfaces-puertos.png`](01-diseno/02-diseno-common-interfaces-puertos.png) | `19` interfaces de `common.interfaces` + `4` puertos externos `common.ports` (`IHceClient`, `IPacsClient`, `ISsoClient`, `ISisAdmisionClient`) |
+| **03** | **Módulo Común — DTOs y Enumeraciones** | [`03-diseno-common-dtos-enums.puml`](01-diseno/03-diseno-common-dtos-enums.puml) | [`03-diseno-common-dtos-enums.png`](01-diseno/03-diseno-common-dtos-enums.png) | `20` DTOs (`16` clases + `4` Java 17 `record`s, incl. `ConfiguracionSistemaExternoDTO` y `EstadoIntegracionDTO`) y `11` enumeraciones |
+| **04** | **Frontend Cliente — UI y Gateway** | [`04-diseno-frontend-cliente.puml`](01-diseno/04-diseno-frontend-cliente.puml) | [`04-diseno-frontend-cliente.png`](01-diseno/04-diseno-frontend-cliente.png) | `SescamClientView`, `SescamBackendGateway` y sus `7` interfaces de servicio desacopladas (`RNF-09`/`RNF-11`) |
+| **05** | **Módulo 1 — Citas y Agendas** | [`05-diseno-mod01-citas-agendas.puml`](01-diseno/05-diseno-mod01-citas-agendas.puml) | [`05-diseno-mod01-citas-agendas.png`](01-diseno/05-diseno-mod01-citas-agendas.png) | `CU-01`, `CU-08`, `CU-13`, `CU-14`, `CU-15`, `CU-23` |
+| **06** | **Módulo 2 — Prescripción y Seguimiento** | [`06-diseno-mod02-prescripcion-seguimiento.puml`](01-diseno/06-diseno-mod02-prescripcion-seguimiento.puml) | [`06-diseno-mod02-prescripcion-seguimiento.png`](01-diseno/06-diseno-mod02-prescripcion-seguimiento.png) | `CU-05`, `CU-06`, `CU-07` |
+| **07** | **Módulo 3 — Realización, Informes y Visor DICOM** | [`07-diseno-mod03-informes-dicom.puml`](01-diseno/07-diseno-mod03-informes-dicom.puml) | [`07-diseno-mod03-informes-dicom.png`](01-diseno/07-diseno-mod03-informes-dicom.png) | `CU-03`, `CU-09`, `CU-10`, `CU-22` |
+| **08** | **Módulo 4 — Notificaciones y Calidad** | [`08-diseno-mod04-notificaciones-calidad.puml`](01-diseno/08-diseno-mod04-notificaciones-calidad.puml) | [`08-diseno-mod04-notificaciones-calidad.png`](01-diseno/08-diseno-mod04-notificaciones-calidad.png) | `CU-02`, `CU-04` (`PR #88`/`#91`), `CU-24` (incidencias/encuestas, JPA, RBAC y excepciones de disponibilidad) |
+| **09** | **Módulo 5 — Usuarios, Seguridad y Auditoría** | [`09-diseno-mod05-usuarios-seguridad.puml`](01-diseno/09-diseno-mod05-usuarios-seguridad.puml) | [`09-diseno-mod05-usuarios-seguridad.png`](01-diseno/09-diseno-mod05-usuarios-seguridad.png) | `CU-12`, `CU-18`, `CU-19`, `CU-20` (`PR #74`: `IntegracionSistemasService`, Controller y 4 adaptadores externos) |
+| **10** | **Módulo 6 — Catálogo y Configuración** | [`10-diseno-mod06-catalogo-configuracion.puml`](01-diseno/10-diseno-mod06-catalogo-configuracion.puml) | [`10-diseno-mod06-catalogo-configuracion.png`](01-diseno/10-diseno-mod06-catalogo-configuracion.png) | `CU-17` (`CatalogoServiceImpl` frente a `ICatalogoConfiguracionService`) |
+| **11** | **Módulo 7 — Analítica y Estadísticas** | [`11-diseno-mod07-analitica-estadisticas.puml`](01-diseno/11-diseno-mod07-analitica-estadisticas.puml) | [`11-diseno-mod07-analitica-estadisticas.png`](01-diseno/11-diseno-mod07-analitica-estadisticas.png) | `CU-11`, `CU-16`, `CU-21` |
+
+---
+
+*Generado y validado frente a `develop` (`b72689e`) y Visual Paradigm 18.1 (`03/12/2026` — Coordinación: Jorge Prado Novillo).*

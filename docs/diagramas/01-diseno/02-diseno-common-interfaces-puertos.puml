@@ -1,0 +1,163 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 02. Diseño - Módulo Común (Contratos e Interfaces)
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface AgendaService {
+    +crearAgenda(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +obtenerAgendaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +listarAgendasPorMedico(String) : java.util.List
+    +listarAgendasPorFecha(java.time.LocalDate) : java.util.List
+    +eliminarAgenda(String) : boolean
+  }
+  interface CandidatosListaEsperaService {
+    +proponerCandidatos(String, int) : java.util.List
+    +marcarCitada(String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +reincorporar(String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+  }
+  interface CatalogoService {
+    +registrarPrueba(es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+    +obtenerPruebaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+    +listarTodasLasPruebas() : java.util.List
+    +eliminarPrueba(String) : boolean
+  }
+  interface CitacionAdministrativaService {
+    +asignarCita(String, String, String) : CitaDTO
+    +reprogramarCita(String, String, String) : CitaDTO
+    +cancelarCita(String, String) : CitaDTO
+  }
+  interface CitaService {
+    +programarCita(CitaDTO) : CitaDTO
+    +modificarCita(CitaDTO) : CitaDTO
+    +cancelarCita(String, String) : boolean
+    +obtenerCitaPorId(String) : CitaDTO
+    +listarCitasPorPaciente(String) : java.util.List
+  }
+  interface ConsultaCitasService {
+    +obtenerCita(String) : CitaDTO
+    +listarCitasPorSolicitud(String) : java.util.List
+  }
+  interface ConsultaSolicitudesAgendasService {
+    +consultarSolicitudesPorMedico(String) : java.util.List
+    +consultarAgendasDisponibles(TipoRecurso, String, java.time.LocalDate) : java.util.List
+  }
+  interface DisponibilidadAgendaService {
+    +consultarHuecosLibres(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +obtenerTurno(String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +ocuparTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +liberarTurno(String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+  }
+  interface GestionAgendaService {
+    +crearFranja(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO, TipoRecurso) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +modificarFranja(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +listarFranjas(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +consultarAgenda(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +bloquearTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +desbloquearTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +bloquearFranja(String, String) : java.util.List
+  }
+  interface GestionListaEsperaService {
+    +inscribir(SolicitudPruebaDTO) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +cambiarPrioridad(String, Prioridad, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +retirar(String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +consultarLista(String) : java.util.List
+    +consultarPosicion(String) : int
+    +obtenerEntrada(String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+  }
+  interface IAnaliticaEstadisticasService {
+    +consultarEstadisticasPrescripcionMedico(String) : java.util.Map
+    +generarInformeOperativoAgendas(java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    +generarCuadroMandoGlobal(String) : java.util.Map
+  }
+  interface IAuditoriaService {
+    +registrarAccesoClinico(String, String, String, String, String) : void
+    +consultarAuditorias(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+  }
+  interface ICatalogoConfiguracionService {
+    +obtenerTipoPrueba(String) : PruebaCatalogoDTO
+    +listarCatalogoActivo() : java.util.List
+    +guardarTipoPrueba(PruebaCatalogoDTO) : PruebaCatalogoDTO
+    +desactivarTipoPrueba(String) : boolean
+  }
+  interface ICitasAgendasService {
+    +consultarCita(String) : CitaDTO
+    +listarCitasPorPaciente(String) : java.util.List
+    +confirmarCita(String) : boolean
+    +solicitarCambioCita(String, String) : CitaDTO
+    +solicitarCancelacionCita(String, String) : boolean
+    +asignarCitaDefinitiva(String, java.time.LocalDateTime, String, String) : CitaDTO
+    +reprogramarCita(String, java.time.LocalDateTime, String) : CitaDTO
+    +cancelarCitaDefinitiva(String, String) : boolean
+    +reasignarHuecosLiberados(String, java.time.LocalDateTime) : java.util.List
+  }
+  interface INotificacionesCalidadService {
+    +enviarRecordatorioCita(String, String) : NotificacionDTO
+    +notificarInformeDisponible(String, String) : NotificacionDTO
+    +emitirAlertaHallazgoCritico(String, String, String) : NotificacionDTO
+    +consultarNotificaciones(String) : java.util.List
+    +consultarNotificacionesPorUsuario(FiltroNotificacionDTO) : java.util.List
+    +marcarComoLeida(Long) : NotificacionDTO
+    +registrarIncidenciaOEncuesta(IncidenciaDTO) : IncidenciaDTO
+  }
+  interface IPrescripcionService {
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+  }
+  interface IRealizacionInformesService {
+    +consultarHistorialPruebas(String) : java.util.List
+    +consultarHistorialPruebas(String, String) : java.util.List
+    +crearInforme(InformeRadiologicoDTO) : InformeRadiologicoDTO
+    +consultarInforme(String) : InformeRadiologicoDTO
+    +firmarInformeDigitalmente(String, String, String) : InformeRadiologicoDTO
+    +cargarSerieDicomVisor(String, String, String) : byte[]
+    +registrarRealizacionPrueba(RegistroRealizacionDTO) : RegistroRealizacionDTO
+    +registrarRealizacionPrueba(RegistroRealizacionDTO, String, String, boolean) : RegistroRealizacionDTO
+    +consultarRegistroPorCita(String) : java.util.Optional
+    +consultarRegistroPorStudyInstanceUID(String) : java.util.Optional
+    +firmarConsentimientoInformado(ConsentimientoDTO) : ConsentimientoDTO
+    +validarConsentimientoPrevio(String, String) : boolean
+  }
+  interface IUsuariosSeguridadService {
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +verificarPermiso(String, String) : boolean
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+  }
+  interface ReasignacionHuecosService {
+    +reasignarHuecoLiberado(String, String) : java.util.Optional
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.ports" {
+  interface IHceClient {
+    +publicarInformeEnHce(InformeRadiologicoDTO) : boolean
+    +consultarAntecedentesAlergiasHce(String) : String
+  }
+  interface IPacsClient {
+    +validarEstudioDicom(String) : boolean
+    +recuperarSerieDicom(String) : byte[]
+  }
+  interface ISisAdmisionClient {
+    +sincronizarCensoPaciente(String) : PacienteDTO
+  }
+  interface ISsoClient {
+    +validarTokenFederado(String) : UsuarioDTO
+  }
+}
+
+GestionAgendaService --|> AgendaService
+@enduml

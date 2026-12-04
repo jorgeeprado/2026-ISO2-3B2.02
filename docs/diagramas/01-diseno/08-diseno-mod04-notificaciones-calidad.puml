@@ -1,0 +1,307 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 08. Diseño - Módulo 4 Notificaciones y Calidad
+
+package "es.uclm.esi.iso2.sescam.notificaciones.presentacion" {
+  class AlertaHallazgoCriticoRequest <<record>> {
+    -medicoPrescriptorId : String
+    -informeId : String
+    -detalleAlerta : String
+    +AlertaHallazgoCriticoRequest(String, String, String)
+  }
+  class NotificacionController {
+    ~{static} CABECERA_USUARIO : String
+    ~{static} TAMANO_PAGINA_POR_DEFECTO : int
+    ~{static} TAMANO_PAGINA_MAXIMO : int
+    -service : INotificacionesCalidadService
+    -incidencias : IGestionIncidenciasService
+    +NotificacionController(INotificacionesCalidadService)
+    +NotificacionController(INotificacionesCalidadService, IGestionIncidenciasService)
+    +registrarIncidenciaOEncuesta(String, IncidenciaDTO, jakarta.servlet.http.HttpServletRequest) : IncidenciaDTO
+    +consultarIncidencias(String, String, jakarta.servlet.http.HttpServletRequest) : java.util.List
+    -gestionIncidencias() : IGestionIncidenciasService
+    +enviarRecordatorioCita(String, String) : NotificacionDTO
+    +notificarInformeDisponible(String, String) : NotificacionDTO
+    +emitirAlertaHallazgoCritico(AlertaHallazgoCriticoRequest) : NotificacionDTO
+    +consultarNotificaciones(String) : java.util.List
+    +consultarNotificacionesPaginadas(String, Boolean, java.time.LocalDateTime, java.time.LocalDateTime, Integer, Integer) : java.util.List
+    +consultarNotificacionesPorUsuario(String, Boolean, java.time.LocalDateTime, java.time.LocalDateTime) : java.util.List
+    +marcarComoLeida(Long) : NotificacionDTO
+  }
+  class NotificacionExceptionHandler {
+    +notificacionNoEncontrada(NotificacionNoEncontradaException) : org.springframework.http.ResponseEntity
+    +argumentoInvalido(IllegalArgumentException) : org.springframework.http.ResponseEntity
+    +cuerpoIlegible(org.springframework.http.converter.HttpMessageNotReadableException) : org.springframework.http.ResponseEntity
+    +parametroAusente(org.springframework.web.bind.MissingServletRequestParameterException) : org.springframework.http.ResponseEntity
+    +usuarioNoIdentificado(UsuarioNoIdentificadoException) : org.springframework.http.ResponseEntity
+    +accesoDenegado(AccesoDenegadoException) : org.springframework.http.ResponseEntity
+    +despachoFallido(NotificacionDispatchException) : org.springframework.http.ResponseEntity
+    +servicioNoDisponible(IllegalStateException) : org.springframework.http.ResponseEntity
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.notificaciones" {
+  class NotificacionesConfiguration {
+    +clockNotificaciones() : java.time.Clock
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface INotificacionesCalidadService {
+    +enviarRecordatorioCita(String, String) : NotificacionDTO
+    +notificarInformeDisponible(String, String) : NotificacionDTO
+    +emitirAlertaHallazgoCritico(String, String, String) : NotificacionDTO
+    +consultarNotificaciones(String) : java.util.List
+    +consultarNotificacionesPorUsuario(FiltroNotificacionDTO) : java.util.List
+    +marcarComoLeida(Long) : NotificacionDTO
+    +registrarIncidenciaOEncuesta(IncidenciaDTO) : IncidenciaDTO
+  }
+  interface IUsuariosSeguridadService {
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +verificarPermiso(String, String) : boolean
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+  }
+  interface ConsultaCitasService {
+    +obtenerCita(String) : CitaDTO
+    +listarCitasPorSolicitud(String) : java.util.List
+  }
+  interface IAuditoriaService {
+    +registrarAccesoClinico(String, String, String, String, String) : void
+    +consultarAuditorias(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.notificaciones.dominio" {
+  class NotificacionesCalidadService {
+    ~{static} LONGITUD_MAXIMA_DETALLE : int
+    -repository : INotificacionRepository
+    -canales : ICanalNotificacion
+    -clock : java.time.Clock
+    -incidencias : IGestionIncidenciasService
+    +NotificacionesCalidadService(INotificacionRepository, java.util.List, java.time.Clock)
+    +NotificacionesCalidadService(INotificacionRepository, org.springframework.beans.factory.ObjectProvider, java.time.Clock)
+    +NotificacionesCalidadService(INotificacionRepository, org.springframework.beans.factory.ObjectProvider, java.time.Clock, IGestionIncidenciasService)
+    -NotificacionesCalidadService(INotificacionRepository, java.util.List, java.time.Clock, IGestionIncidenciasService, boolean)
+    +enviarRecordatorioCita(String, String) : NotificacionDTO
+    +notificarInformeDisponible(String, String) : NotificacionDTO
+    +emitirAlertaHallazgoCritico(String, String, String) : NotificacionDTO
+    +consultarNotificaciones(String) : java.util.List
+    +consultarNotificacionesPorUsuario(FiltroNotificacionDTO) : java.util.List
+    +marcarComoLeida(Long) : NotificacionDTO
+    +registrarIncidenciaOEncuesta(IncidenciaDTO) : IncidenciaDTO
+    -emitir(String, TipoNotificacion, String, String, String) : NotificacionDTO
+    -{static} recortar(String) : String
+    -{static} validarIdentificador(String, String) : void
+    -{static} validarFiltro(FiltroNotificacionDTO) : void
+    -{static} copiar(NotificacionDTO) : NotificacionDTO
+  }
+  interface IGestionIncidenciasService {
+    +registrar(IncidenciaDTO) : IncidenciaDTO
+    +registrar(IncidenciaDTO, String, String) : IncidenciaDTO
+    +consultarPorPaciente(String, String, String) : java.util.List
+  }
+  class GestionIncidenciasService {
+    +{static} LONGITUD_MAXIMA_DESCRIPCION : int
+    ~{static} LONGITUD_MAXIMA_IDENTIFICADOR : int
+    ~{static} PUNTUACION_MINIMA : int
+    ~{static} PUNTUACION_MAXIMA : int
+    ~{static} PERMISO_COMUNICAR_INCIDENCIA : String
+    ~{static} PERMISO_REALIZAR_ENCUESTA : String
+    ~{static} PERMISO_REGISTRAR_INCIDENCIA : String
+    ~{static} ORIGEN_MODULO : String
+    ~{static} ACTOR_NO_IDENTIFICADO : String
+    ~{static} RECURSO_AUDITADO : String
+    -repository : IIncidenciaRepository
+    -seguridad : IUsuariosSeguridadService
+    -citas : ConsultaCitasService
+    -auditoria : IAuditoriaService
+    -clock : java.time.Clock
+    +GestionIncidenciasService(IIncidenciaRepository, org.springframework.beans.factory.ObjectProvider, org.springframework.beans.factory.ObjectProvider, org.springframework.beans.factory.ObjectProvider, java.time.Clock)
+    +GestionIncidenciasService(IIncidenciaRepository, IUsuariosSeguridadService, ConsultaCitasService, IAuditoriaService, java.time.Clock)
+    +registrar(IncidenciaDTO) : IncidenciaDTO
+    +registrar(IncidenciaDTO, String, String) : IncidenciaDTO
+    +consultarPorPaciente(String, String, String) : java.util.List
+    -persistir(IncidenciaDTO, String, String) : IncidenciaDTO
+    -exigirEncuestaUnica(IncidenciaDTO) : void
+    -guardar(Incidencia) : IncidenciaDTO
+    -{static} validar(IncidenciaDTO) : IncidenciaDTO
+    -autorizarRegistro(String, IncidenciaDTO) : void
+    -exigirPermiso(String, String) : void
+    -verificarCita(IncidenciaDTO) : void
+    -auditar(String, String, String, String, String) : void
+    -{static} exigirPuerto(Object, String) : void
+    -{static} invocar(java.util.function.Supplier, String) : T
+    -{static} identificar(String) : String
+    -{static} obligatorio(String, String) : String
+    -{static} opcional(String, String, int) : String
+  }
+  interface ICanalNotificacion {
+    +enviar(NotificacionDTO) : void
+  }
+  class Notificacion {
+    -notificacionId : Long
+    -dto : NotificacionDTO
+    -estadoEnvio : EstadoEnvio
+    -canalesEnviados : int
+    -canalesFallidos : int
+    +Notificacion(NotificacionDTO, EstadoEnvio, int, int)
+    +Notificacion(Long, NotificacionDTO, EstadoEnvio, int, int)
+    -{static} copiar(NotificacionDTO) : NotificacionDTO
+  }
+  class Incidencia {
+    -dto : IncidenciaDTO
+    -registradaPor : String
+    +Incidencia(IncidenciaDTO, String)
+    +getId() : String
+    +esEncuesta() : boolean
+    +afectaDatosClinicos() : boolean
+    ~{static} esTipoClinico(TipoIncidencia) : boolean
+    -{static} copiar(IncidenciaDTO) : IncidenciaDTO
+  }
+  enum EstadoEnvio {
+    -PENDIENTE
+    -ENVIADA
+    -PARCIAL
+    -FALLIDA
+  }
+  class NotificacionDeliveryException {
+    +NotificacionDeliveryException(String)
+    +NotificacionDeliveryException(String, Throwable)
+  }
+  class NotificacionDispatchException {
+    -notificacionId : String
+    -estadoEnvio : EstadoEnvio
+    +NotificacionDispatchException(String, EstadoEnvio, Throwable)
+  }
+  class NotificacionNoEncontradaException {
+    +NotificacionNoEncontradaException(Long)
+  }
+  class AccesoDenegadoException {
+    +AccesoDenegadoException(String)
+  }
+  class ServicioNoDisponibleException {
+    +ServicioNoDisponibleException(String)
+    +ServicioNoDisponibleException(String, Throwable)
+  }
+  class UsuarioNoIdentificadoException {
+    +UsuarioNoIdentificadoException()
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.notificaciones.persistencia" {
+  interface IIncidenciaRepository {
+    +guardar(Incidencia) : Incidencia
+    +buscarPorPaciente(String) : java.util.List
+    +limpiar() : void
+  }
+  class IncidenciaEntity {
+    -id : String
+    -pacienteId : String
+    -citaId : String
+    -tipo : TipoIncidencia
+    -descripcion : String
+    -puntuacionSatisfaccion : Integer
+    -fechaRegistro : java.time.LocalDateTime
+    -registradaPor : String
+    #IncidenciaEntity()
+    ~{static} desde(Incidencia) : IncidenciaEntity
+    ~aDominio() : Incidencia
+  }
+  interface IncidenciaJpaRepository {
+    +findByPacienteIdOrderByFechaRegistroAsc(String) : java.util.List
+  }
+  class IncidenciaRepositoryInMemory {
+    -incidencias : java.util.concurrent.ConcurrentMap
+    +guardar(Incidencia) : Incidencia
+    +buscarPorPaciente(String) : java.util.List
+    +limpiar() : void
+  }
+  class IncidenciaRepositoryJpa {
+    -repository : IncidenciaJpaRepository
+    +IncidenciaRepositoryJpa(IncidenciaJpaRepository)
+    +guardar(Incidencia) : Incidencia
+    +buscarPorPaciente(String) : java.util.List
+    +limpiar() : void
+  }
+  interface INotificacionRepository {
+    +guardar(Notificacion) : Notificacion
+    +buscarPorDestinatario(String) : java.util.List
+    +buscar(FiltroNotificacionDTO) : java.util.List
+    +marcarComoLeida(Long) : Notificacion
+    +limpiar() : void
+  }
+  class NotificacionEntity {
+    -id : Long
+    -identificadorPublico : String
+    -destinatarioId : String
+    -tipo : TipoNotificacion
+    -titulo : String
+    -mensaje : String
+    -fechaEmision : java.time.LocalDateTime
+    -leida : boolean
+    -referenciaEntidadId : String
+    -estadoEnvio : EstadoEnvio
+    -canalesEnviados : int
+    -canalesFallidos : int
+    #NotificacionEntity()
+    +actualizarDesde(Notificacion) : void
+    +aDominio() : Notificacion
+  }
+  interface NotificacionJpaRepository {
+    +findByIdentificadorPublico(identificadorPublico)
+    +findByDestinatarioIdOrderByFechaEmisionAsc(destinatarioId)
+  }
+  class NotificacionRepositoryInMemory {
+    -notificaciones : java.util.concurrent.ConcurrentMap
+    -siguienteId : java.util.concurrent.atomic.AtomicLong
+    +guardar(Notificacion) : Notificacion
+    +buscarPorDestinatario(String) : java.util.List
+    +buscar(FiltroNotificacionDTO) : java.util.List
+    +marcarComoLeida(Long) : Notificacion
+    +limpiar() : void
+    -{static} validarFiltro(FiltroNotificacionDTO) : void
+  }
+  class NotificacionRepositoryJpa {
+    -repository : NotificacionJpaRepository
+    +NotificacionRepositoryJpa(NotificacionJpaRepository)
+    +guardar(Notificacion) : Notificacion
+    +buscarPorDestinatario(String) : java.util.List
+    +buscar(FiltroNotificacionDTO) : java.util.List
+    +marcarComoLeida(Long) : Notificacion
+    +limpiar() : void
+    -{static} validarFiltro(FiltroNotificacionDTO) : void
+  }
+}
+
+GestionIncidenciasService ..|> IGestionIncidenciasService
+NotificacionesCalidadService ..|> INotificacionesCalidadService
+IncidenciaRepositoryInMemory ..|> IIncidenciaRepository
+IncidenciaRepositoryJpa ..|> IIncidenciaRepository
+NotificacionRepositoryInMemory ..|> INotificacionRepository
+NotificacionRepositoryJpa ..|> INotificacionRepository
+GestionIncidenciasService --> IIncidenciaRepository : repository
+GestionIncidenciasService --> IUsuariosSeguridadService : seguridad
+GestionIncidenciasService --> ConsultaCitasService : citas
+GestionIncidenciasService --> IAuditoriaService : auditoria
+Notificacion --> EstadoEnvio : estadoEnvio
+NotificacionDispatchException --> EstadoEnvio : estadoEnvio
+NotificacionesCalidadService --> INotificacionRepository : repository
+NotificacionesCalidadService --> ICanalNotificacion : canales
+NotificacionesCalidadService --> IGestionIncidenciasService : incidencias
+IncidenciaRepositoryJpa --> IncidenciaJpaRepository : repository
+NotificacionEntity --> EstadoEnvio : estadoEnvio
+NotificacionRepositoryJpa --> NotificacionJpaRepository : repository
+NotificacionController --> INotificacionesCalidadService : service
+NotificacionController --> IGestionIncidenciasService : incidencias
+@enduml
