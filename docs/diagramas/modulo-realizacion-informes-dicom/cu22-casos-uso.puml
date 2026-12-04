@@ -1,0 +1,24 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 11 | Versión: v0.5.0 | Autor: @jorgeeprado
+left to right direction
+
+actor "Paciente" as Paciente
+actor "Médico" as Medico
+Medico --|> Paciente
+
+rectangle "Módulo 3: Realización de Pruebas, Informes Clínicos y Visor DICOM" {
+  usecase "CU-22: Firmar consentimiento informado\ny checklist de seguridad" as UC22
+  usecase "CU-10: Registrar realización de prueba\ne incidencias" as UC10
+}
+
+Paciente --> UC22
+Medico --> UC10
+UC10 ..> UC22 : <<include>> (RN-04)
+
+note right of UC22
+  Regla de negocio RN-04 + RN-07:
+  Exige checklist de seguridad completado antes
+  de firmar, bloquea alergia a yodo / marcapasos (RM)
+  / TFG < 30.0 ml/min y audita vía IAuditoriaService.
+end note
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+' Fase PUD: Construcción | Versión: v0.5.0 | Autor: @jorgeeprado
+' Fuente real: modulo-notificaciones-calidad/.../EstadoEnvio.java, NotificacionesCalidadService.java (D-009 / D-043)
+
+title Máquina de Estados — EstadoEnvio (Módulo 4 · Notificaciones Multicanal)
+
+hide empty description
+skinparam state {
+  BackgroundColor #E8DAEF
+  BorderColor #6C3483
+  ArrowColor #6C3483
+}
+
+[*] --> PENDIENTE : crear Notificacion(dto, PENDIENTE, 0, 0)
+
+PENDIENTE --> ENVIADA : despacharPorCanales()\n[enviados > 0 && enviados == canales.size()]
+PENDIENTE --> PARCIAL : despacharPorCanales()\n[enviados > 0 && enviados < canales.size()] (D-043)
+PENDIENTE --> FALLIDA : despacharPorCanales()\n[enviados == 0]
+
+ENVIADA --> [*]
+PARCIAL --> [*]
+FALLIDA --> [*]
+
+note bottom of PARCIAL
+  Desde PR #91 (D-043), una excepción RuntimeException en un canal
+  individual no aborta el despacho del resto de ICanalNotificacion,
+  permitiendo registrar entregas PARCIAL además de ENVIADA y FALLIDA.
+end note
+@enduml

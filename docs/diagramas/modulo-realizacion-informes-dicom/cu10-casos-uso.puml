@@ -1,0 +1,20 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 12 | Versión: v0.5.0 | Autor: @jorgeeprado
+left to right direction
+
+actor "Médico" as Medico
+actor "RIS/PACS" as PACS
+
+rectangle "Módulo 3: Realización de Pruebas, Informes Clínicos y Visor DICOM" {
+  usecase "CU-10: Registrar realización de prueba\ne incidencias" as UC10
+  usecase "CU-22: Firmar consentimiento informado\ny checklist de seguridad (RN-04)" as UC22
+}
+
+Medico --> UC10
+UC10 --> PACS : validarStudyInstanceUID (DICOM 3.0)
+UC10 ..> UC22 : <<include>> [contraste || RM]
+
+note bottom of UC10
+  Audita síncronamente CREACION en IAuditoriaService (RN-07).
+end note
+@enduml

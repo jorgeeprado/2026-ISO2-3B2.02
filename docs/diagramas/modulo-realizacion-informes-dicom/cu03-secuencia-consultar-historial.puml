@@ -1,0 +1,55 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 16 | Versión: v0.5.0 | Autor: @jorgeeprado
+autonumber
+
+actor "Paciente / Médico (RN-05)" as Solicitante
+participant "InformesDicomController" as Ctrl
+participant "InformeClinicoServiceImpl" as Svc
+participant "IUsuariosSeguridadService" as Sec
+participant "IInformeRadiologicoRepository" as Repo
+participant "IHceClient" as HCE
+participant "IAuditoriaService" as Aud
+
+Solicitante -> Ctrl : consultarHistorialPacientePorUsuario(pacienteId, usuarioSolicitanteId)
+activate Ctrl
+Ctrl -> Svc : consultarHistorialPruebas(pacienteId, usuarioSolicitanteId)
+activate Svc
+
+Svc -> Sec : verificarPermiso(usuarioSolicitanteId, "CONSULTAR_HISTORIAL")
+activate Sec
+Sec --> Svc : permitido (boolean)
+deactivate Sec
+
+alt !permitido
+  Svc --> Ctrl : <<exception>> SecurityException (RNF-05)
+else con permiso base
+  Svc -> Sec : verificarPermiso(usuarioSolicitanteId, "CREAR_INFORME")
+  Sec --> Svc : esRolClinicoOAdmin
+  opt !esRolClinicoOAdmin
+    Svc -> Sec : obtenerPaciente(pacienteId)
+    Sec --> Svc : PacienteDTO (comprueba id/cip/dni/email)
+    alt !esPropietarioDelHistorial(pacienteId, usuarioSolicitanteId)
+      Svc --> Ctrl : <<exception>> SecurityException (aislamiento entre pacientes)
+    end
+  end
+
+  Svc -> Repo : buscarPorPacienteId(pacienteId)
+  activate Repo
+  Repo --> Svc : List<InformeRadiologicoDTO>
+  deactivate Repo
+  Svc -> Svc : filtra (FIRMADO || ENMENDADO) y ordena descendente por fechaFirma
+
+  Svc -> HCE : consultarAntecedentesAlergiasHce(claveHce)
+  HCE --> Svc : antecedentes (tolerancia a fallos RNF-07)
+
+  Svc -> Aud : registrarAccesoClinico(usuarioSolicitanteId, pacienteId, "LECTURA", "HISTORIA_CLINICA:"+pacienteId, "MODULO-3-INFORMES")
+  activate Aud
+  Aud --> Svc : ok (RN-07)
+  deactivate Aud
+
+  Svc --> Ctrl : historial ordenado
+end
+deactivate Svc
+Ctrl --> Solicitante : List<InformeRadiologicoDTO>
+deactivate Ctrl
+@enduml

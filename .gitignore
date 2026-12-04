@@ -3,6 +3,7 @@ target/
 *.war
 *.ear
 *.zip
+!docs/entregas/**/*.zip
 *.tar.gz
 *.rar
 

@@ -1,0 +1,28 @@
+# Capturas y Evidencias Visuales (`docs/imagenes/`)
+
+Galería de evidencias visuales del repositorio (separada de los módulos Maven Java), incrustada en [`README.md`](../../README.md) y enlazada desde [`Entregas y Evidencias`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) en la Wiki.
+
+## Evidencias disponibles (`4 / 6`)
+
+| Captura | Descripción | Estado |
+| :--- | :--- | :---: |
+| [`github-actions-ci-verde.png`](github-actions-ci-verde.png) | Workflow **Build con Maven** (`mvn -B verify`, Java 17) en verde en GitHub Actions | ✅ Subida |
+| [`ruleset-ramas-protegidas.png`](ruleset-ramas-protegidas.png) | Reglas de protección en `main` y `develop` (PR obligatoria, status checks y block force push) | ✅ Subida |
+| [`tablero-kanban-github.png`](tablero-kanban-github.png) | Vista del Tablero Kanban PUD de GitHub Projects (`Backlog`, `In Review`, `Done`) | ✅ Subida |
+| [`jacoco-cobertura-resumen.png`](jacoco-cobertura-resumen.png) | Informe HTML de cobertura **JaCoCo** del Módulo 3 (`92 %` instrucciones, `81 %` ramas) | ✅ Subida |
+| `visual-paradigm-teamwork.png` | Modelo maestro `SESCAM.vpp` (`35` diagramas) en Visual Paradigm 18.1 / Teamwork | ⏳ Pendiente de captura tras `Team > Commit` |
+| `portal-web-sescam.png` | Interfaz web de `SescamDemoApplication` (`http://127.0.0.1:8080`, PR `#84`) | ⏳ Pendiente de captura (E2E `#68` ya integrado en `develop` con la PR `#84`) |
+
+### Vista rápida
+
+#### CI en verde (GitHub Actions — Build con Maven)
+![CI GitHub Actions en verde](github-actions-ci-verde.png)
+
+#### Cobertura JaCoCo (Módulo 3 — `92 %` instrucciones / `81 %` ramas)
+![Informe HTML de JaCoCo](jacoco-cobertura-resumen.png)
+
+#### Protección de ramas (Ruleset GitHub)
+![Ruleset de protección en main y develop](ruleset-ramas-protegidas.png)
+
+#### Tablero Kanban PUD (`3B2.02`)
+![Tablero Kanban de GitHub Projects](tablero-kanban-github.png)

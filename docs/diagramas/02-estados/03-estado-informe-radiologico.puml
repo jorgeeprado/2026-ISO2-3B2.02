@@ -1,0 +1,36 @@
+@startuml
+' Fase PUD: Construcción | Versión: v0.5.0 | Autor: @jorgeeprado
+' Fuente real: modulo-common-interfaces/.../EstadoInforme.java, InformeClinicoServiceImpl.java
+
+title Máquina de Estados — EstadoInforme (Módulo 3 · Informes Clínicos y DICOM)
+
+hide empty description
+skinparam state {
+  BackgroundColor #D6EAF8
+  BorderColor #1B4F72
+  ArrowColor #1B4F72
+}
+
+[*] --> BORRADOR : crearInforme(informe)\n[estudioDicomValido && estado != PENDIENTE_FIRMA]\n(auditoría CREACION RN-07)
+[*] --> PENDIENTE_FIRMA : crearInforme(informe)\n[estudioDicomValido && estado == PENDIENTE_FIRMA]
+
+BORRADOR --> PENDIENTE_FIRMA : completar redacción y enviar a firma
+BORRADOR --> FIRMADO : firmarInformeDigitalmente(id, medicoId, hash)\n[estado != FIRMADO] -> HCE + CU-02 + CU-24 si crítico
+PENDIENTE_FIRMA --> FIRMADO : firmarInformeDigitalmente(id, medicoId, hash)\n[hash SHA-256 + auditoría FIRMA]
+
+FIRMADO --> ENMENDADO : emisión de adenda / enmienda clínica
+
+state FIRMADO : Validado en historial longitudinal (CU-03)\nPublicable en IHceClient (con cola RNF-07)
+state ENMENDADO : Validado en historial longitudinal (CU-03)\nesInformeValidado() == true
+
+FIRMADO --> [*]
+ENMENDADO --> [*]
+
+note right of FIRMADO
+  Si hallazgoCritico == true al firmar:
+  emite alerta urgente síncrona en
+  INotificacionesCalidadService (CU-24 / RN-06).
+  Los estados BORRADOR y PENDIENTE_FIRMA
+  quedan filtrados fuera del historial CU-03.
+end note
+@enduml
