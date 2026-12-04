@@ -35,6 +35,15 @@ public class NotificacionesCalidadService implements INotificacionesCalidadServi
 
     public NotificacionesCalidadService(
             INotificacionRepository repository,
+            List<ICanalNotificacion> canales,
+            Clock clock,
+            IGestionIncidenciasService incidencias) {
+        this(repository, canales, clock,
+                Objects.requireNonNull(incidencias, "La gestión de incidencias no puede ser nula"), false);
+    }
+
+    public NotificacionesCalidadService(
+            INotificacionRepository repository,
             ObjectProvider<ICanalNotificacion> canales,
             Clock clock) {
         this(repository, canales.orderedStream().toList(), clock, null, true);

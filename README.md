@@ -37,7 +37,7 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
 ├── pom.xml                                <-- Reactor Maven multimódulo (Java 17 LTS, JUnit 5, JaCoCo ≥ 80%)
 ├── .github/workflows/maven.yml            <-- CI GitHub Actions ("Build con Maven": mvn -B verify en PRs)
 ├── CONTEXT.md                             <-- Reglas de negocio (RN-01..08) y RNF ISO/IEC 25010 (RNF-01..11)
-├── DECISIONS.md                           <-- Registro ADR (D-001..D-046+) y Prompt Maestro SDD
+├── DECISIONS.md                           <-- Registro ADR (D-001..D-051) y Prompt Maestro SDD
 ├── PLAN.md                                <-- Planificación PUD, estimación económica e hitos SemVer
 ├── DIAGNOSTICO_SESCAM.md                  <-- Auditoría técnica integral SCMP y trazabilidad
 │
@@ -50,7 +50,8 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
 │   ├── modulo-usuarios-seguridad/             <-- M5: Usuarios, RBAC, Auditoría e Integración
 │   ├── modulo-catalogo-configuracion/         <-- M6: Catálogo de Pruebas y Parámetros
 │   └── modulo-analitica-estadisticas/         <-- M7: Analítica Operativa y Cuadros de Mando
-├── frontend/                              <-- CLIENTE (Gateway desacoplado sobre contratos comunes)
+├── frontend/                              <-- CLIENTE (Gateway desacoplado y Portal Web HTTP sobre contratos comunes)
+├── integracion-e2e/                       <-- COMPOSICIÓN E2E (ensamblado Cliente-Servidor, demostrador web y pruebas E2E)
 │
 └── docs/                                  <-- DOCUMENTACIÓN, MODELADO Y EVIDENCIAS (separado del código)
     ├── diagramas/                             <-- Modelado UML (.puml + .png exportados de SESCAM.vpp)
@@ -140,11 +141,31 @@ mvn -B compile
 
 # Generación de paquetes JAR y verificación sin prompts
 mvn -B clean verify
+
+# Suite E2E (incluye prueba real del servidor web HTTP y arranque --smoke)
+mvn -pl integracion-e2e test -Dtest=SescamEndToEndIntegrationTest
 ```
 
 Los reportes locales se generan automáticamente tras `mvn verify` en:
 - **Surefire (JUnit 5):** `<módulo>/target/surefire-reports/`
 - **JaCoCo (`0.8.12`):** `<módulo>/target/site/jacoco/index.html` y `jacoco.csv`
+
+### 🌐 Cómo arrancar el Portal Web Cliente-Servidor (`http://127.0.0.1:8080`)
+
+La demostración completa Cliente + 7 módulos backend está integrada en `develop` desde la **[PR #84](https://github.com/jorgeeprado/2026-ISO2-3B2.02/pull/84)** (`#68`, `D-051`, ciclo `v1.0.0`):
+
+1. **Desde tu IDE (Eclipse / VS Code / IntelliJ — recomendado):**
+   - Ejecuta `mvn compile` (o deja que el IDE compile el proyecto Maven).
+   - Abre [`SescamDemoApplication.java`](integracion-e2e/src/main/java/es/uclm/esi/iso2/sescam/integracion/SescamDemoApplication.java) y pulsa **Run** (`main`).
+   - Abre en tu navegador **[`http://127.0.0.1:8080`](http://127.0.0.1:8080)**.
+
+2. **Desde PowerShell (Windows, Java 17+):**
+```powershell
+mvn clean compile
+$cp = "integracion-e2e\target\classes;frontend\target\classes;modulo-common-interfaces\target\classes;backend\modulo-citas-agendas\target\classes;backend\modulo-prescripcion-seguimiento\target\classes;backend\modulo-realizacion-informes-dicom\target\classes;backend\modulo-notificaciones-calidad\target\classes;backend\modulo-usuarios-seguridad\target\classes;backend\modulo-catalogo-configuracion\target\classes;backend\modulo-analitica-estadisticas\target\classes"
+java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=8080
+```
+*(En Linux/Mac cambia `;` por `:` en `$cp`. Para comprobación rápida sin dejar el puerto abierto, usa `--smoke`. Tienes el recorrido funcional completo y los datos precargados en la Wiki: **[Demo Web y Guía de Ejecución](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Demo-Web-y-Ejecucion)**).*
 
 ---
 
@@ -160,7 +181,7 @@ Los reportes locales se generan automáticamente tras `mvn verify` en:
 ## 📚 Índice Documental
 
 - [**CONTEXT.md**](CONTEXT.md) — Dominio SESCAM, actores, reglas de negocio (`RN-01`..`RN-08`) y RNF (`RNF-01`..`RNF-11`).
-- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-046+`) y Prompt Maestro SDD.
+- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-051`) y Prompt Maestro SDD.
 - [**PLAN.md**](PLAN.md) — Planificación PUD, iteraciones, costes, hitos SemVer y estado real.
 - [**DIAGNOSTICO_SESCAM.md**](DIAGNOSTICO_SESCAM.md) — Auditoría integral SCMP, cobertura y trazabilidad de los `24` casos de uso.
 - [**docs/README.md**](docs/README.md) — Índice general de documentación, modelado UML, entregas y evidencias visuales.

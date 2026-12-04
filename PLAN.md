@@ -5,7 +5,7 @@
 > **Directriz Metodológica:** 1 Requisito Funcional = 1 Caso de Uso = 1 Iteración  
 > **Fecha de Entrega Bloque 1:** 13 de Noviembre de 2026  
 > **Fecha de Entrega Bloque 2 (Final):** 15 de Diciembre de 2026  
-> **Estado actual de versiones:** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`) · `develop` en `0.5.0-SNAPSHOT` (`599` tests en verde tras PRs #59, #74, #85–#96: CU-17 cerrado y Fase 1 UML en `docs/diagramas/`)
+> **Estado actual de versiones:** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`) · `develop` en `0.5.0-SNAPSHOT` (`607` tests en verde tras PRs #59, #74, #84–#96: CU-17 cerrado, integración E2E + portal web y Fase 1 UML en `docs/diagramas/`)
 
 ---
 
@@ -53,7 +53,7 @@
 - **Release v0.5.0 (En curso en `develop` — ciclo `0.5.0-SNAPSHOT`) · Hito 4 (Cierre Funcional de Oleada 4 y Calidad ISO 25010):**  
   Integrados en `develop`: Módulo 3 al 100 % (`D-038`), `CU-07` (`PR #59`), `CU-21` (`PR #87`, `D-039..D-041`), `CU-04` y mejoras M4 (`PR #88`, `PR #91`, `D-042`/`D-043`), `CU-20` (`PR #74` con JaCoCo en Módulo 5), CI GitHub Actions + JaCoCo en los 9 módulos de código (`PR #92`), registro de desviaciones (`PR #93`, `D-044..D-046`) diagramas de M7 (`PR #94`), Fase 1 global UML y Acta 8 (`PR #95`) y `CU-17` alineado con `ICatalogoConfiguracionService` y MVC completo (`PR #96`, `D-047`–`D-050`). **Pendiente:** cierre `CU-01` (Pedro/Pablo), `SescamClientViewTest` y suites `*CalidadIso25010Test.java` en los módulos que faltan.
 - **Release v1.0.0 (Objetivo 15/12/2026) · Hito Final (Transición / Iteración N):**  
-  Integración global Cliente-Servidor E2E (`#68`, portal web HTTP), diagramas `.puml` en `docs/diagramas/` importables en Visual Paradigm 18.0, actas definitivas (`docs/actas/` y Wiki), manual de usuario, imputación de horas y liberación final validada a `main`.
+  Integración global Cliente-Servidor E2E (`#68`, portal web HTTP; ✅ integrada en `develop` el 04/12/2026 con la PR #84, `D-051`), diagramas `.puml` en `docs/diagramas/` importables en Visual Paradigm 18.0, actas definitivas (`docs/actas/` y Wiki), manual de usuario, imputación de horas y liberación final validada a `main`.
 
 ---
 
@@ -115,4 +115,4 @@
 ### Cierre del Proyecto
 | Iteración | Alcance | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | Coste Asignado |
 | :---: | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/CI (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (`#69` CI/JaCoCo + `D-044..D-046` completados PR #92/#93; Fase 1 UML + Acta 8 integradas PR #95; Fase 2 UML (estados + Módulo 3) en PR propia; `It. N.1` PR #84 actualizada con `develop`, CI en verde y pendiente de aprobación) | `v1.0.0` | 2.000,00 € |
+| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/CI (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (`#69` CI/JaCoCo + `D-044..D-046` completados PR #92/#93; Fase 1 UML + Acta 8 integradas PR #95; Fase 2 UML (estados + Módulo 3) y alineación de CU-17 en Visual Paradigm en PR #97; `It. N.1` E2E + portal web integrada en `develop` con la PR #84 el 04/12/2026, `D-051`) | `v1.0.0` | 2.000,00 € |
