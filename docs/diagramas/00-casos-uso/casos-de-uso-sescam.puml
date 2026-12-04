@@ -40,7 +40,7 @@ rectangle "Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica (S
   usecase "CU-14\nAdministrar agendas diarias de médicos y salas" as CU_14 #D6EAF8
   usecase "CU-15\nGestionar listas de espera, prioridades y huecos" as CU_15 #D6EAF8
   usecase "CU-16\nGenerar informes operativos de ocupación y demoras" as CU_16 #D6EAF8
-  usecase "CU-17\nConfigurar catálogo de pruebas y parámetros del sistema" as CU_17 #FFF2CC
+  usecase "CU-17\nConfigurar catálogo de pruebas y parámetros del sistema" as CU_17 #D6EAF8
   usecase "CU-18\nGestionar roles y permisos de usuarios (RBAC)" as CU_18 #D6EAF8
   usecase "CU-19\nAuditar actividades y accesos a datos clínicos" as CU_19 #D6EAF8
   usecase "CU-20\nGestionar integración con sistemas externos (SSO/HCE/PACS)" as CU_20 #D6EAF8

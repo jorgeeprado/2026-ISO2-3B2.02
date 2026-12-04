@@ -5,7 +5,7 @@
 > **Directriz Metodológica:** 1 Requisito Funcional = 1 Caso de Uso = 1 Iteración  
 > **Fecha de Entrega Bloque 1:** 13 de Noviembre de 2026  
 > **Fecha de Entrega Bloque 2 (Final):** 15 de Diciembre de 2026  
-> **Estado actual de versiones:** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`) · `develop` en `0.5.0-SNAPSHOT` (`560` tests CI en verde tras PRs #59, #74, #85–#94 y Fase 1 UML en `docs/diagramas/`)
+> **Estado actual de versiones:** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`) · `develop` en `0.5.0-SNAPSHOT` (`599` tests en verde tras PRs #59, #74, #85–#96: CU-17 cerrado y Fase 1 UML en `docs/diagramas/`)
 
 ---
 
@@ -45,13 +45,13 @@
 - **Release v0.1.0 (planificada 28/10/2026, reestructurada el 22/11/2026 · no publicada, desviación `D-045`) · Hito 0 (Inicio):**  
   Esqueleto multimódulo Maven, contratos compartidos, guardarraíles (`CONTEXT.md`, `DECISIONS.md`, `PLAN.md`) y posterior reestructuración física Cliente-Servidor (`modulo-common-interfaces`, `backend/`, `frontend/` — PR #19, PR #58 / `D-032`).
 - **Release v0.2.0 (planificada 04/11/2026 — consolidación parcial 08–22/11/2026 · no publicada, desviación `D-045`) · Hito 1 (Cimientos Maestros - Oleada 1):**  
-  Gestión de usuarios/seguridad RBAC (`CU-18`, `CU-12`) y Agendas diarias de salas/facultativos (`CU-14`) integradas en `develop`. **Deuda pendiente:** alinear `CU-17` (`CatalogoServiceImpl` → `ICatalogoConfiguracionService`, capas MVC y JaCoCo).
+  Gestión de usuarios/seguridad RBAC (`CU-18`, `CU-12`) y Agendas diarias de salas/facultativos (`CU-14`) integradas en `develop`. La deuda de alineación de `CU-17` quedó cerrada el 03/12/2026 (PR #96, `D-047`–`D-050`).
 - **Release v0.3.0 (planificada 13/11/2026 — Bloque 1 · no publicada, desviación `D-045`) · Hito 2 (Core Clínico Prescripción/Citas - Oleada 2):**  
   Prescripciones médicas (`CU-06`, `CU-07`), Listas de espera (`CU-15`), Citación administrativa definitiva (`CU-13`) y consulta/autogestión (`CU-01`, `CU-08`). **Deuda pendiente:** añadir `AutogestionCitasController` y tests/fix `pacienteId` en `CU-01` (Pedro/Pablo). *(Nota: PR #59 de `CU-07` ya quedó integrada en `develop`).*
 - **Release v0.4.0 (Liberada en `main` el 30/11/2026 · PR #82 / `97ea2ca`) · Hito 3 (Ejecución, Visor DICOM e Informes - Oleada 3):**  
   Checklist/Consentimiento (`CU-22`), Realización de prueba (`CU-10`), Auditoría inmutable (`CU-19`), Notificaciones (`CU-02`), Visor/Informes DICOM (`CU-09` con alerta `CU-24`) e Historial base (`CU-03`), retrofusionada en `develop` mediante PR #83 (`0.5.0-SNAPSHOT`). Tag `v0.4.0` verificado en `main` (`97ea2ca`).
 - **Release v0.5.0 (En curso en `develop` — ciclo `0.5.0-SNAPSHOT`) · Hito 4 (Cierre Funcional de Oleada 4 y Calidad ISO 25010):**  
-  Integrados en `develop`: Módulo 3 al 100 % (`D-038`), `CU-07` (`PR #59`), `CU-21` (`PR #87`, `D-039..D-041`), `CU-04` y mejoras M4 (`PR #88`, `PR #91`, `D-042`/`D-043`), `CU-20` (`PR #74` con JaCoCo en Módulo 5), CI GitHub Actions + JaCoCo en los 9 módulos de código (`PR #92`), registro de desviaciones (`PR #93`, `D-044..D-046`) y diagramas de M7 (`PR #94`) + Fase 1 global (`docs/diagramas/`). **Pendiente:** alineación `CU-17` y cierre `CU-01` (Pedro/Pablo), `SescamClientViewTest` y suites `*CalidadIso25010Test.java` en los módulos que faltan.
+  Integrados en `develop`: Módulo 3 al 100 % (`D-038`), `CU-07` (`PR #59`), `CU-21` (`PR #87`, `D-039..D-041`), `CU-04` y mejoras M4 (`PR #88`, `PR #91`, `D-042`/`D-043`), `CU-20` (`PR #74` con JaCoCo en Módulo 5), CI GitHub Actions + JaCoCo en los 9 módulos de código (`PR #92`), registro de desviaciones (`PR #93`, `D-044..D-046`) diagramas de M7 (`PR #94`), Fase 1 global UML y Acta 8 (`PR #95`) y `CU-17` alineado con `ICatalogoConfiguracionService` y MVC completo (`PR #96`, `D-047`–`D-050`). **Pendiente:** cierre `CU-01` (Pedro/Pablo), `SescamClientViewTest` y suites `*CalidadIso25010Test.java` en los módulos que faltan.
 - **Release v1.0.0 (Objetivo 15/12/2026) · Hito Final (Transición / Iteración N):**  
   Integración global Cliente-Servidor E2E (`#68`, portal web HTTP), diagramas `.puml` en `docs/diagramas/` importables en Visual Paradigm 18.0, actas definitivas (`docs/actas/` y Wiki), manual de usuario, imputación de horas y liberación final validada a `main`.
 
@@ -69,7 +69,7 @@
 
 | Iteración | Caso de Uso | Módulo | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | RADIT Principal |
 | :---: | :--- | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **It. 1** | **CU-17:** Configurar catálogo de pruebas y salas | `modulo-catalogo-configuracion` | Pedro / Pablo | 08/11/2026 | En curso | ⚠️ Parcial / Desalineado (PR #30 usa `CatalogoService`; falta `ICatalogoConfiguracionService` y MVC; JaCoCo 80 % añadido en PR #92) | `v0.2.0` → `v0.5.0` | R, A, D, I, T |
+| **It. 1** | **CU-17:** Configurar catálogo de pruebas y salas | `modulo-catalogo-configuracion` | Pedro / Pablo | 08/11/2026 | 03/12/2026 | ✅ Implementado en `develop` (PR #96: `CatalogoConfiguracionServiceImpl` implementa `ICatalogoConfiguracionService`, persistencia y controlador MVC; `D-047`–`D-050`; JaCoCo OK) | `v0.2.0` → `v0.5.0` | R, A, D, I, T |
 | **It. 2** | **CU-18:** Gestionar roles y permisos de usuarios (RBAC) | `modulo-usuarios-seguridad` | Carlos | 18/11/2026 | 22/11/2026 | ✅ Implementado en `develop` / `main` (PR #54; JaCoCo OK desde PR #74) | `v0.2.0` | R, A, D, I, T |
 | **It. 3** | **CU-12:** Gestionar alta, modificación y baja de pacientes | `modulo-usuarios-seguridad` | Carlos | 10/11/2026 | 12/11/2026 | ✅ Implementado en `develop` / `main` (PR #45; JaCoCo OK desde PR #74) | `v0.2.0` | R, A, D, I, T |
 | **It. 4** | **CU-14:** Gestionar agendas diarias de médicos y salas | `modulo-citas-agendas` | Pedro / Pablo | 08/11/2026 | 10/11/2026 | ✅ Implementado en `develop` / `main` (PR #39; JaCoCo OK) | `v0.2.0` | R, A, D, I, T |
@@ -115,4 +115,4 @@
 ### Cierre del Proyecto
 | Iteración | Alcance | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | Coste Asignado |
 | :---: | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/CI (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (`#69` CI/JaCoCo + `D-044..D-046` completados PR #92/#93; Fase 1 UML + Acta 8 en curso; `It. N.1` PR #84 por rebasar) | `v1.0.0` | 2.000,00 € |
+| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/CI (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (`#69` CI/JaCoCo + `D-044..D-046` completados PR #92/#93; Fase 1 UML + Acta 8 integradas PR #95; Fase 2 UML (estados + Módulo 3) en PR propia; `It. N.1` PR #84 actualizada con `develop`, CI en verde y pendiente de aprobación) | `v1.0.0` | 2.000,00 € |

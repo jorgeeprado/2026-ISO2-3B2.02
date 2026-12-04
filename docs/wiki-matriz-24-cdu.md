@@ -24,7 +24,7 @@
 | **CU-14** | `modulo-citas-agendas` | Administrar agendas diarias de médicos y salas | `ADMINISTRATIVO_ADMISION` | Provee franjas y turnos usados por `CU-13`, `CU-15`, `CU-08` y `CU-23` (`D-011`..`D-016`) | 08/11/2026 | 10/11/2026 | Completado | `v0.2.0` | 20 h / 48 h |
 | **CU-15** | `modulo-citas-agendas` | Gestionar listas de espera, prioridades y huecos | `ADMINISTRATIVO_ADMISION` | Consulta disponibilidad de `CU-14` (`D-020`); ordenación estricta `RN-01` (`D-018`) | 10/11/2026 | 10/11/2026 | Completado | `v0.3.0` | 20 h / 50 h |
 | **CU-16** | `modulo-analitica-estadisticas` | Generar informes operativos de ocupación y demoras | `ADMINISTRATIVO_ADMISION` | Explota métricas de agendas/citas/solicitudes (`CU-13`, `CU-14`) | 09/11/2026 | 09/11/2026 | Completado | `v0.4.0` | 20 h / 50 h |
-| **CU-17** | `modulo-catalogo-configuracion` | Configurar catálogo de pruebas y parámetros del sistema | `ADMIN_SISTEMA` | Catálogo maestro consultado por `CU-06`, `CU-11`, `CU-14` y `CU-22` | 08/11/2026 | No definida *(En curso)* | En curso | `v0.2.0` → `v0.5.0` | ~10 h / 24 h *(plan: 20 h / 46 h)* |
+| **CU-17** | `modulo-catalogo-configuracion` | Configurar catálogo de pruebas y parámetros del sistema | `ADMIN_SISTEMA` | Catálogo maestro consultado por `CU-06`, `CU-11`, `CU-14` y `CU-22`; implementa `ICatalogoConfiguracionService` con MVC completo (PR `#96`, `D-047`–`D-050`) | 08/11/2026 | 03/12/2026 | Completado | `v0.5.0` | 20 h / 46 h |
 | **CU-18** | `modulo-usuarios-seguridad` | Gestionar roles y permisos de usuarios (RBAC) | `ADMIN_SISTEMA` | `<<include>>` `CU-19` (`RN-07`), federación `ISsoClient`, herencia `RN-05` (`D-006`) | 18/11/2026 | 22/11/2026 | Completado | `v0.2.0` | 20 h / 48 h |
 | **CU-19** | `modulo-usuarios-seguridad` | Auditar actividades y accesos a datos clínicos | `ADMIN_SISTEMA` | Incluido (`<<include>>`) por `CU-03`, `CU-09`, `CU-12` y `CU-18` (`RN-07` / `D-007`) | 19/11/2026 | 22/11/2026 | Completado | `v0.4.0` | 20 h / 50 h |
 | **CU-20** | `modulo-usuarios-seguridad` | Gestionar integración con sistemas externos (SSO/HCE/PACS) | `ADMIN_SISTEMA` | Orquesta puertos `ISsoClient`, `IHceClient`, `IPacsClient`, `ISisAdmisionClient` y audita vía `CU-19` | 29/11/2026 | 03/12/2026 | Completado *(PR #74)* | `v1.0.0` | 20 h / 50 h |
@@ -38,8 +38,8 @@
 | Bloque / Iteración | Alcance | Fecha Inicio | Fecha Fin | Estado | SemVer | Horas (Con IA / Sin IA) |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: |
 | **Iteración 0** | Arquitectura multimódulo, contratos comunes, guardarraíles SDD y reestructuración Cliente-Servidor (`PR #19`, `PR #58`) | 05/10/2026 | 22/11/2026 | Completado | `v0.1.0` | 40 h / 80 h |
-| **Iteraciones 1–24** | 24 Casos de Uso (`22` completados, `2` en curso, `0` pendientes) | 04/11/2026 | No definida *(En curso)* | En curso | `v0.2.0` → `v0.5.0` | ~450 h / 1.103 h *(plan: 480 h / 1.180 h)* |
+| **Iteraciones 1–24** | 24 Casos de Uso (`23` completados, `1` en curso, `0` pendientes) | 04/11/2026 | No definida *(En curso)* | En curso | `v0.2.0` → `v0.5.0` | ~460 h / 1.125 h *(plan: 480 h / 1.180 h)* |
 | **Iteración N** | Integración Cliente-Servidor E2E (`#68`), CI + JaCoCo (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual y cierre `main` | 30/11/2026 | No definida *(prev. 15/12/2026)* | En curso | `v1.0.0` | ~30 h / 65 h *(plan: 80 h / 160 h)* |
-| **TOTAL PROYECTO** | **26 Iteraciones (It. 0 + 24 CUs + It. N)** | **05/10/2026** | **No definida *(prev. 15/12/2026)*** | **En curso** | **`v0.1.0` → `v1.0.0`** | **~520 h / 1.248 h *(plan: 600 h / 1.420 h)*** |
+| **TOTAL PROYECTO** | **26 Iteraciones (It. 0 + 24 CUs + It. N)** | **05/10/2026** | **No definida *(prev. 15/12/2026)*** | **En curso** | **`v0.1.0` → `v1.0.0`** | **~530 h / 1.270 h *(plan: 600 h / 1.420 h)*** |
 
-*Última actualización: 03/12/2026 — Validada por el Coordinador (Jorge Prado Novillo) y sincronizada con `PLAN.md` (`D-042`–`D-046`).*
+*Última actualización: 04/12/2026 — Validada por el Coordinador (Jorge Prado Novillo) y sincronizada con `PLAN.md` (`D-042`–`D-050`, cierre de `CU-17` en PR `#96`).*

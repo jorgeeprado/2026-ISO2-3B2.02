@@ -4,14 +4,10 @@ skinparam shadowing false
 skinparam classAttributeIconSize 0
 title 10. Diseño - Módulo 6 Catálogo y Configuración
 
-package "es.uclm.esi.iso2.sescam.common.interfaces" {
-  interface CatalogoService {
-    +registrarPrueba(es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
-    +obtenerPruebaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
-    +listarTodasLasPruebas() : java.util.List
-    +eliminarPrueba(String) : boolean
-  }
-  interface ICatalogoConfiguracionService {
+package "es.uclm.esi.iso2.sescam.catalogo.presentacion" {
+  class CatalogoConfiguracionController {
+    -catalogoService : ICatalogoConfiguracionService
+    +CatalogoConfiguracionController(ICatalogoConfiguracionService)
     +obtenerTipoPrueba(String) : PruebaCatalogoDTO
     +listarCatalogoActivo() : java.util.List
     +guardarTipoPrueba(PruebaCatalogoDTO) : PruebaCatalogoDTO
@@ -19,17 +15,84 @@ package "es.uclm.esi.iso2.sescam.common.interfaces" {
   }
 }
 
-package "es.uclm.esi.iso2.sescam.catalogo.dominio" {
-  class CatalogoServiceImpl {
-    -pruebasPorId : java.util.Map
-    +CatalogoServiceImpl()
-    ~CatalogoServiceImpl(java.util.Map)
-    +registrarPrueba(es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
-    +obtenerPruebaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.PruebaDiagnosticaDTO
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface ICatalogoConfiguracionService {
+    +obtenerTipoPrueba(String) : PruebaCatalogoDTO
+    +listarCatalogoActivo() : java.util.List
+    +guardarTipoPrueba(PruebaCatalogoDTO) : PruebaCatalogoDTO
+    +desactivarTipoPrueba(String) : boolean
+  }
+  interface CatalogoService <<heredado>> {
+    +registrarPrueba(PruebaDiagnosticaDTO) : PruebaDiagnosticaDTO
+    +obtenerPruebaPorId(String) : PruebaDiagnosticaDTO
     +listarTodasLasPruebas() : java.util.List
     +eliminarPrueba(String) : boolean
   }
 }
 
-CatalogoServiceImpl ..|> CatalogoService
+package "es.uclm.esi.iso2.sescam.catalogo.dominio" {
+  class CatalogoConfiguracionServiceImpl {
+    +{static} DURACION_MINIMA_MINUTOS : int = 1
+    +{static} DURACION_MAXIMA_MINUTOS : int = 480
+    -repositorio : ITipoPruebaRepository
+    +CatalogoConfiguracionServiceImpl(ITipoPruebaRepository)
+    +obtenerTipoPrueba(String) : PruebaCatalogoDTO
+    +listarCatalogoActivo() : java.util.List
+    +guardarTipoPrueba(PruebaCatalogoDTO) : PruebaCatalogoDTO
+    +desactivarTipoPrueba(String) : boolean
+    -{static} validar(PruebaCatalogoDTO) : void
+    -{static} validarTexto(String, String) : void
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.catalogo.persistencia" {
+  interface ITipoPruebaRepository {
+    +guardar(TipoPruebaRegistro) : TipoPruebaRegistro
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorCodigo(String) : java.util.Optional
+    +listarTodos() : java.util.List
+  }
+  class TipoPruebaRepositoryInMemory {
+    -almacenamiento : java.util.Map
+    +guardar(TipoPruebaRegistro) : TipoPruebaRegistro
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorCodigo(String) : java.util.Optional
+    +listarTodos() : java.util.List
+  }
+  class TipoPruebaRegistro <<record>> {
+    +id : String
+    +codigo : String
+    +nombre : String
+    +modalidad : ModalidadPrueba
+    +duracionEstimadaMinutos : int
+    +requiereContraste : boolean
+    +requiereConsentimientoInformado : boolean
+    +instruccionesPreparacion : String
+    +admiteSeguimientoPeriodico : boolean
+    +activa : boolean
+    +{static} desde(PruebaCatalogoDTO) : TipoPruebaRegistro
+    +aDto() : PruebaCatalogoDTO
+    +desactivado() : TipoPruebaRegistro
+  }
+}
+
+CatalogoConfiguracionServiceImpl ..|> ICatalogoConfiguracionService
+TipoPruebaRepositoryInMemory ..|> ITipoPruebaRepository
+CatalogoConfiguracionServiceImpl --> ITipoPruebaRepository : repositorio
+CatalogoConfiguracionController --> ICatalogoConfiguracionService : catalogoService
+ITipoPruebaRepository ..> TipoPruebaRegistro : <<use>>
+TipoPruebaRepositoryInMemory o-- "0..*" TipoPruebaRegistro : almacenamiento
+
+note bottom of CatalogoService
+  Contrato heredado sin implementación (D-047).
+  Se conserva en modulo-common-interfaces para no
+  modificar el módulo común (RNF-09).
+end note
+
+note right of CatalogoConfiguracionServiceImpl
+  Validaciones (D-048): duración 1..480 min,
+  código único, RM o contraste exigen
+  consentimiento informado (RN-04).
+  Baja lógica: activa = false (D-049).
+end note
 @enduml
