@@ -376,5 +376,5 @@ mvn -B verify
 - [README del proyecto](../../README.md) — compilación y estructura del repositorio.
 - Wiki: [Demo Web y Guía de Ejecución](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Demo-Web-y-Ejecucion).
 - [`docs/wiki-matriz-24-cdu.md`](../wiki-matriz-24-cdu.md) — matriz de los 24 casos de uso.
-- [`CONTEXT.md`](../../CONTEXT.md) — reglas de negocio (`RN-01`…`RN-07`).
+- [`CONTEXT.md`](../../CONTEXT.md) — reglas de negocio (`RN-01`…`RN-08`).
 - [`DIAGNOSTICO_SESCAM.md`](../../DIAGNOSTICO_SESCAM.md) — estado del proyecto y deuda abierta.
