@@ -8,7 +8,7 @@
 
 | ID | Módulo | Caso de Uso | Actor Principal | Relaciones UML | Fecha Inicio | Fecha Fin | Estado | Versión SemVer | Horas (Con IA / Sin IA) |
 | :-: | :--- | :--- | :--- | :--- | :-: | :-: | :-: | :-: | :-: |
-| **CU-01** | `modulo-citas-agendas` | Consultar y autogestionar citas por paciente | `PACIENTE` *(heredado por `MEDICO` — RN-05)* | Herencia `MEDICO -> PACIENTE` (`RN-05`); consulta lectura en `CU-13` (`D-022`); sujeto a potestad `RN-02` | 10/11/2026 | No definida *(En curso)* | En curso | `v0.3.0` → `v0.5.0` | ~18 h / 45 h *(plan: 20 h / 50 h)* |
+| **CU-01** | `modulo-citas-agendas` | Consultar y autogestionar citas por paciente | `PACIENTE` *(heredado por `MEDICO` — RN-05)* | Herencia `MEDICO -> PACIENTE` (`RN-05`); consulta lectura en `CU-13` (`D-022`); sujeto a potestad `RN-02` | 10/11/2026 | 05/12/2026 | Completado (PR #44 y PR #108) | `v0.3.0` → `v0.5.0` | ~18 h / 45 h *(plan: 20 h / 50 h)* |
 | **CU-02** | `modulo-notificaciones-calidad` | Emitir y consultar notificaciones y recordatorios | `PACIENTE` / Sistema *(heredado por `MEDICO` — RN-05)* | Invocado tras eventos de `CU-13` (recordatorio cita) y `CU-09` (informe disponible, `D-009`/`D-010`) | 07/11/2026 | 07/11/2026 | Completado | `v0.4.0` | 20 h / 50 h |
 | **CU-03** | `modulo-realizacion-informes-dicom` | Consultar historial de pruebas realizadas | `PACIENTE` *(heredado por `MEDICO` — RN-05)* | `<<include>>` `CU-19` (`IAuditoriaService`, `RN-07`), `CU-18` (RBAC `RN-05`), consulta `IHceClient` (`D-038`) | 30/11/2026 | 01/12/2026 | Completado | `v0.5.0` | 20 h / 50 h |
 | **CU-04** | `modulo-notificaciones-calidad` | Comunicar incidencias y encuestas de satisfacción | `PACIENTE` *(heredado por `MEDICO` — RN-05)* | Herencia funcional `MEDICO -> PACIENTE` (`RN-05`); trazabilidad con citas (`ConsultaCitasService`), `<<include>>` `CU-18`, `CU-19` `<<extend>>` en incidencias clínicas (`D-042`, `D-043`) | 01/12/2026 | 01/12/2026 | Completado *(PR #88 / #91)* | `v1.0.0` | 2 h / — *(estimación `#64`: 4 h / 14 h; plan: 20 h / 50 h)* |
@@ -38,8 +38,8 @@
 | Bloque / Iteración | Alcance | Fecha Inicio | Fecha Fin | Estado | SemVer | Horas (Con IA / Sin IA) |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: |
 | **Iteración 0** | Arquitectura multimódulo, contratos comunes, guardarraíles SDD y reestructuración Cliente-Servidor (`PR #19`, `PR #58`) | 05/10/2026 | 22/11/2026 | Completado | `v0.1.0` | 40 h / 80 h |
-| **Iteraciones 1–24** | 24 Casos de Uso (`23` completados, `1` en curso, `0` pendientes) | 04/11/2026 | No definida *(En curso)* | En curso | `v0.2.0` → `v0.5.0` | ~460 h / 1.125 h *(plan: 480 h / 1.180 h)* |
+| **Iteraciones 1–24** | 24 Casos de Uso (`24` completados) | 04/11/2026 | 05/12/2026 | Completado | `v0.2.0` → `v0.5.0` | ~460 h / 1.125 h *(plan: 480 h / 1.180 h)* |
 | **Iteración N** | Integración Cliente-Servidor E2E (`#68`), CI + JaCoCo (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual y cierre `main` | 30/11/2026 | No definida *(prev. 15/12/2026)* | En curso | `v1.0.0` | ~30 h / 65 h *(plan: 80 h / 160 h)* |
 | **TOTAL PROYECTO** | **26 Iteraciones (It. 0 + 24 CUs + It. N)** | **05/10/2026** | **No definida *(prev. 15/12/2026)*** | **En curso** | **`v0.1.0` → `v1.0.0`** | **~530 h / 1.270 h *(plan: 600 h / 1.420 h)*** |
 
-*Última actualización: 04/12/2026 — Validada por el Coordinador (Jorge Prado Novillo) y sincronizada con `PLAN.md` (`D-042`–`D-050`, cierre de `CU-17` en PR `#96`).*
+*Última actualización: 05/12/2026 — Validada por el Coordinador (Jorge Prado Novillo) y sincronizada con `PLAN.md` (`D-042`–`D-052`, cierre de `CU-17` en PR `#96` y de `CU-01` en PR `#108`).*

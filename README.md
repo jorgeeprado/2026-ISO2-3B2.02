@@ -10,7 +10,7 @@
 Proyecto de curso de **Ingeniería del Software II (Curso 2026/27)**  
 Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, Ciudad Real)** · **Grupo 3B2.02**
 
-> **Accesos rápidos:** [📚 Wiki del Proyecto](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) · [📦 Entregas y Evidencias (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) · [📐 Diagramas UML (`docs/diagramas/`)](docs/diagramas/README.md) · [📁 Entregas PDF (`docs/entregas/`)](docs/entregas/README.md) · [🖼️ Galería (`docs/imagenes/`)](docs/imagenes/README.md) · [📋 Tablero Kanban](https://github.com/users/jorgeeprado/projects/1/views/1)
+> **Accesos rápidos:** [📚 Wiki del Proyecto](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) · [📦 Entregas y Evidencias (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) · [📐 Diagramas UML (`docs/diagramas/`)](docs/diagramas/README.md) · [📁 Entregas PDF (`docs/entregas/`)](docs/entregas/README.md) · [🖼️ Galería (`docs/imagenes/`)](docs/imagenes/README.md) · [📋 Tablero Kanban](https://github.com/users/jorgeeprado/projects/1/views/1) · [🧪 Parte Testing — Entrega 2 (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing)
 
 ---
 
@@ -37,7 +37,7 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
 ├── pom.xml                                <-- Reactor Maven multimódulo (Java 17 LTS, JUnit 5, JaCoCo ≥ 80%)
 ├── .github/workflows/maven.yml            <-- CI GitHub Actions ("Build con Maven": mvn -B verify en PRs)
 ├── CONTEXT.md                             <-- Reglas de negocio (RN-01..08) y RNF ISO/IEC 25010 (RNF-01..11)
-├── DECISIONS.md                           <-- Registro ADR (D-001..D-051) y Prompt Maestro SDD
+├── DECISIONS.md                           <-- Registro ADR (D-001..D-052) y Prompt Maestro SDD
 ├── PLAN.md                                <-- Planificación PUD, estimación económica e hitos SemVer
 ├── DIAGNOSTICO_SESCAM.md                  <-- Auditoría técnica integral SCMP y trazabilidad
 │
@@ -60,7 +60,7 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
     │   ├── 02-estados/                        <-- 7 máquinas de estados de dominio (EstadoCita..EstadoSolicitudCambio)
     │   ├── modulo-realizacion-informes-dicom/ <-- 16 diagramas de Módulo 3 (CU-22, CU-10, CU-09, CU-03)
     │   ├── modulo-analitica-estadisticas/     <-- 12 diagramas .puml de Módulo 7 (CU-11, CU-16, CU-21)
-    │   └── modulo-notificaciones-calidad/     <-- Diagramas .puml iniciales de Módulo 4 (CU-04)
+    │   └── modulo-notificaciones-calidad/     <-- 12 diagramas .puml/.png de Módulo 4 (CU-02, CU-24, CU-04)
     ├── entregas/                              <-- Documentación PDF y ZIP oficial (entrega-1/ y entrega-2/)
     ├── manual/                                <-- Manual de usuario del Portal Web por perfil, con capturas
     ├── imagenes/                              <-- Capturas visuales del Portal Web, CI, Kanban y JaCoCo
@@ -73,7 +73,7 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
 
 ## 📐 Vistas Clave del Modelado UML (`Visual Paradigm 18.1` + PlantUML)
 
-Todos los diagramas del repositorio se mantienen sincronizados en el proyecto maestro `SESCAM.vpp` (`35` diagramas modelados en Visual Paradigm 18.1 + fuentes versionables `.puml` + imágenes `.png`).
+El proyecto maestro `SESCAM.vpp` (Visual Paradigm 18.1, Teamwork) contiene `35` diagramas, con sus fuentes `.puml` y sus imágenes `.png` en [`docs/diagramas/`](docs/diagramas/README.md). Los diagramas por caso de uso de los módulos 4 y 7 están en `.puml` y faltan por importar en Visual Paradigm ([#100](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/100), [#103](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/103)).
 
 ### Casos de Uso del Sistema (24 CDUs · 8 Actores · Herencia `RN-05`)
 
@@ -187,7 +187,7 @@ java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=80
 ## 📚 Índice Documental
 
 - [**CONTEXT.md**](CONTEXT.md) — Dominio SESCAM, actores, reglas de negocio (`RN-01`..`RN-08`) y RNF (`RNF-01`..`RNF-11`).
-- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-051`) y Prompt Maestro SDD.
+- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-052`) y Prompt Maestro SDD.
 - [**PLAN.md**](PLAN.md) — Planificación PUD, iteraciones, costes, hitos SemVer y estado real.
 - [**DIAGNOSTICO_SESCAM.md**](DIAGNOSTICO_SESCAM.md) — Auditoría integral SCMP, cobertura y trazabilidad de los `24` casos de uso.
 - [**docs/README.md**](docs/README.md) — Índice general de documentación, modelado UML, entregas y evidencias visuales.

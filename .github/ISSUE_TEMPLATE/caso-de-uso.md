@@ -13,7 +13,7 @@ assignees: ""
 - **Versión SemVer objetivo:** `vX.Y.Z`
 - **Fase PUD:** [Inicio | Elaboración | Construcción | Transición]
 - **Iteración:** Iteración XX
-- **Acta de reunión asociada:** [Acta nº X](enlace-a-wiki)
+- **Acta de reunión asociada:** [Acta nº X](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Actas-de-reuniones)
 - **Responsable:** @usuario
 
 ---

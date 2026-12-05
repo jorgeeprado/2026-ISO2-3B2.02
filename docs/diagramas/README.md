@@ -1,9 +1,9 @@
 # Diagramas UML y Arquitectura SESCAM (`docs/diagramas/`)
 
 > **Proyecto:** Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica del SESCAM (Grupo `3B2.02`)  
-> **Alineado con:** rama `develop` (`0.5.0-SNAPSHOT`), [`CONTEXT.md`](../../CONTEXT.md), [`DECISIONS.md`](../../DECISIONS.md) (`D-001`–`D-046`) y [`PLAN.md`](../../PLAN.md)  
+> **Alineado con:** rama `develop` (`0.5.0-SNAPSHOT`), [`CONTEXT.md`](../../CONTEXT.md), [`DECISIONS.md`](../../DECISIONS.md) (`D-001`–`D-052`) y [`PLAN.md`](../../PLAN.md)  
 > **Herramientas oficiales:** Visual Paradigm `18.1` (repositorio Teamwork compartido `SESCAM.vpp`) + fuentes PlantUML (`.puml`) separadas de los módulos Java/Maven (`#70`)  
-> **Cobertura acumulada (Fase 1 + Fase 2):** Diagrama Maestro de los 24 Casos de Uso + 11 Diagramas de Diseño de arquitectura sobre los `174` tipos Java reales en `develop` + **`7` Máquinas de Estados del dominio** + **`16` diagramas detallados del Módulo 3** (`CU-22`, `CU-10`, `CU-09`, `CU-03`).
+> **Cobertura acumulada (Fase 1 + Fase 2):** Diagrama Maestro de los 24 Casos de Uso + 11 Diagramas de Diseño de arquitectura sobre los `174` tipos Java reales en `develop` + **`7` Máquinas de Estados del dominio** + **`16` diagramas detallados del Módulo 3** (`CU-22`, `CU-10`, `CU-09`, `CU-03`) + `12` `.puml` del Módulo 7 (`CU-11`, `CU-16`, `CU-21`) + `12` diagramas preliminares (PlantUML) del Módulo 4 (`CU-02`, `CU-24`, `CU-04`). Actualizado el 05/12/2026.
 
 ---
 
