@@ -44,7 +44,7 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | `modulo-realizacion-informes-dicom` (M3) | 68 | `frontend` | 15 |
 | `modulo-notificaciones-calidad` (M4) | 139 | `integracion-e2e` | 3 |
 
-- **GitHub:** 64 PRs (59 fusionadas, 3 cerradas sin fusionar y 2 abiertas: #107 y #111) y 46 issues (29 cerradas y 17 abiertas, entre ellas las 7 de diagramas por módulo #98–#104, las 4 de la Entrega 2 #76–#79 y la de la alerta de `CU-24`, #110).
+- **GitHub:** 66 PRs (59 fusionadas, 3 cerradas sin fusionar y 4 abiertas: #107, #111, #112 y #113) y 46 issues (29 cerradas y 17 abiertas, entre ellas las 7 de diagramas por módulo #98–#104, las 4 de la Entrega 2 #76–#79 y la de la alerta de `CU-24`, #110).
 - **Suites de calidad ISO/IEC 25010 (`*CalidadIso25010Test`):** solo en M3, M4 (dos suites) y M7.
 
 ### 0.3. Deuda abierta detectada
@@ -60,7 +60,7 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | Prioridad | Tarea | Issue | Responsable | Fecha objetivo |
 | :---: | :--- | :---: | :--- | :---: |
 | 🔴 | **Entrega 2 — Testing:** a 05/12 no existe aún ninguno de los repositorios `ISO2-2026-Grupo3B2.02-Testing-P1`, `P2` y `P3`. Cada equipo: Paso 1 (programa Maven en `develop`), Paso 2 (PDF teórico ET.02.01) y Paso 3 (JUnit, JaCoCo ≥ 80 % y Surefire en rama `hotfix`); el coordinador sube el ZIP con los 3 PDF. Instrucciones detalladas en las issues. | #76–#79 | Parejas 1 y 2, Equipo 3 y Jorge | 07/12 · 10/12 · 14/12 · 15/12 |
-| 🟠 | Revisar y fusionar las PRs #107 (DICOM no válido → 400) y #111 (alerta de `CU-24`, #110). | #68 / #110 | Revisores: Marcos y Javier | 07/12 |
+| 🟠 | Revisar y fusionar las PRs #107 (DICOM no válido → 400), #111 (alerta de `CU-24`, #110), #112 (enlaces y estado a 05/12) y #113 (README de `main`). | #68 / #110 / #72 | Revisores: Marcos y Javier | 07/12 |
 | 🟠 | Diagramas UML por CU de los módulos 1, 2, 5, 6 y 7, e importar en VP los del Módulo 4 (ya en PlantUML, PR #109). | #98–#103 | Responsable de cada módulo | 09/12 |
 | 🟠 | Especificación de los 24 CU, *Project Management* en VP y `.vpp` versionado. | #104 | Jorge | 11/12 |
 | 🟡 | Suites ISO 25010 en M1, M2, M5 y M6; `SescamClientViewTest`; JaCoCo en `integracion-e2e` (opcional). Cerrar #69 con sus horas reales. | #69 | Jorge y responsables de módulo | 11/12 |
