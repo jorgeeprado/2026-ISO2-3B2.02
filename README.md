@@ -9,13 +9,24 @@ Proyecto de curso de **Ingeniería del Software II (Curso 2026/27)**
 Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, Ciudad Real)**  
 **Grupo de Prácticas:** 3B2.02  
 
+> [!NOTE]
+> **Estado a 05/12/2026.** Esta rama `main` contiene la release estable [`v0.4.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v0.4.0) (30/11/2026, *Hito 3: Ejecución Clínica, Visor DICOM e Informes*, 427 tests en verde). El desarrollo continúa en la rama [`develop`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/tree/develop) (`0.5.0-SNAPSHOT`, descrita en su [README](https://github.com/jorgeeprado/2026-ISO2-3B2.02/blob/develop/README.md)), que ya tiene:
+> - los 24 casos de uso implementados;
+> - la integración Cliente-Servidor con el Portal Web;
+> - CI en GitHub Actions con JaCoCo ≥ 80 % en todos los módulos de código;
+> - 605 tests en verde.
+>
+> La próxima release, `v1.0.0`, se publicará en `main` el 13/12/2026 ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)).
+>
+> **Accesos:** [📚 Wiki del proyecto](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) · [🧪 Parte Testing — Entrega 2](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing) · [📦 Entregas y Evidencias](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) · [📖 Manual de usuario](https://github.com/jorgeeprado/2026-ISO2-3B2.02/blob/develop/docs/manual/manual-usuario-sescam.md) · [📋 Tablero Kanban](https://github.com/users/jorgeeprado/projects/1/views/1)
+
 ---
 
 ## 👥 Equipo de Trabajo y Reparto de Módulos
 
 | Integrante | Rol en Equipo | Módulo Asignado | Casos de Uso |
 | :--- | :--- | :--- | :--- |
-| **Jorge Prado Novillo** | Desarrollador | `modulo-realizacion-informes-dicom` (Módulo 3) | CU-03, CU-09, CU-10, CU-22 |
+| **Jorge Prado Novillo** | Coordinador (SCMP) y Desarrollador | `modulo-realizacion-informes-dicom` (Módulo 3) | CU-03, CU-09, CU-10, CU-22 |
 | **Javier Gómez-Lobo Ramírez** | Desarrollador | `modulo-analitica-estadisticas` (Módulo 7) | CU-11, CU-16, CU-21 |
 | **Carlos de la Dueña Marques** | Desarrollador | `modulo-usuarios-seguridad` (Módulo 5) | CU-12, CU-18, CU-19, CU-20 |
 | **Pablo Sánchez Orozco** | Desarrollador | `modulo-citas-agendas` (Módulo 1) & `modulo-catalogo-configuracion` (Módulo 6) | CU-01, CU-08, CU-13, CU-14, CU-15, CU-23, CU-17 |
