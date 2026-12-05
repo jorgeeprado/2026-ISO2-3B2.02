@@ -1,0 +1,38 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 18 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title CU-24 - Alerta por hallazgo crítico (It. 18, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+autonumber
+
+participant "InformeClinicoServiceImpl\n(Módulo 3)" as Informes
+participant "NotificacionesCalidadService" as Service
+participant "INotificacionRepository" as Repositorio
+participant "ICanalNotificacion" as Canal
+
+note over Informes
+  Al firmar un informe con hallazgoCritico, después de
+  notificarInformeDisponible (CU-02). También existe
+  POST /api/notificaciones/alertas-hallazgo-critico.
+end note
+
+Informes -> Service : emitirAlertaHallazgoCritico(\nmedicoPrescriptorId, informeId, detalle)
+Service -> Service : validar los tres datos
+break falta algún dato
+  Service --> Informes : IllegalArgumentException
+end
+Service -> Service : recortar(detalle) a 2000 caracteres
+break no hay canales configurados
+  Service --> Informes : IllegalStateException
+end
+Service -> Repositorio : guardar(alerta PENDIENTE)
+Repositorio --> Service : Notificacion con notificacionId
+loop cada canal
+  Service -> Canal : enviar(copia del DTO)
+  note right : si falla se continúa\ncon el siguiente (D-043)
+end
+Service -> Repositorio : guardar(ENVIADA, PARCIAL o FALLIDA)
+alt todos los canales correctos
+  Service --> Informes : NotificacionDTO
+else algún canal falló
+  Service --> Informes : NotificacionDispatchException
+end
+@enduml

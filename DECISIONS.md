@@ -464,3 +464,18 @@
   - Se crea el módulo hermano `integracion-e2e/` (`pom.xml` raíz actualizado) como raíz de composición Cliente-Servidor (`SescamApplicationBootstrap` y `SescamDemoApplication` ejecutable con `--port=8080` o `--smoke`), conectando directamente `CatalogoConfiguracionServiceImpl` (`CU-17`, `D-047..D-050`) y `GestionIncidenciasService` (`CU-04`, `D-042`/`D-043`) dentro de `NotificacionesCalidadService` manteniendo cero dependencias cruzadas entre los 7 módulos `backend/modulo-*`.
   - La suite `SescamEndToEndIntegrationTest` ejercita sin mocks internos el flujo clínico completo (SSO/RBAC, censo SisAdmision, catálogo `CU-17`, prescripción/seguimiento periódico, agendas y lista de espera `RN-01`, citación/reasignación `CU-23`, consentimiento/realización `RN-04`, informe crítico `CU-09` + HCE + alerta `CU-24` + historial `CU-03` + auditoría `RN-07` + incidencia/encuesta real `CU-04` + analítica `CU-11`) y las llamadas HTTP reales al portal.
 - **Consecuencias:** Queda operativa y verificable extremo a extremo la aplicación cliente-servidor completa del SESCAM sobre JVM estándar sin servidor externo ni adaptadores puente provisionales; como mejora futura para el Módulo 1 sigue siendo recomendable añadir `listarCitasPorPaciente` dedicado en `ConsultaCitasService`.
+
+---
+
+### D-052 · Diagramas por caso de uso del Módulo 4 (CU-02, CU-04 y CU-24)
+- **Fecha:** 05/12/2026 · **Iteraciones:** 14, 18 y 20 · **Responsable:** Marcos Díaz-Pavón Romero
+- **Contexto:** La issue #100 pide cuatro diagramas por caso de uso del Módulo 4. Solo existían tres de CU-04, anteriores a D-043.
+- **Decisión:**
+  - Los diagramas describen el código de `develop`, en `docs/diagramas/modulo-notificaciones-calidad/`, con los nombres de la issue (`cuXX-clases-analisis`, `cuXX-clases-mvc`).
+  - Se actualizan los de CU-04 con la encuesta única por cita (D-043).
+  - Los PNG actuales se generan con PlantUML 1.2024.7 (motor Smetana) y son preliminares: los definitivos se exportarán desde Visual Paradigm 18.1.
+  - No se modifica código.
+- **Consecuencias:**
+  - La #100 sigue abierta hasta importar los diagramas en `SESCAM.vpp` (`Team > Commit`).
+  - El diagrama maestro indica que CU-13 incluye CU-02, pero el Módulo 1 todavía no invoca el servicio de notificaciones.
+  - En `InformeClinicoServiceImpl` (Módulo 3) el aviso de informe disponible se emite antes que la alerta crítica: si el primero lanza una excepción, la alerta de CU-24 no se envía (RN-06). Detectado por lectura del código, sin prueba; pendiente de tratar con su responsable.
