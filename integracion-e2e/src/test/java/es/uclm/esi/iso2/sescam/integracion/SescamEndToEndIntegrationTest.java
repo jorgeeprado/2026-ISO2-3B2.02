@@ -259,6 +259,13 @@ class SescamEndToEndIntegrationTest {
                     HttpResponse.BodyHandlers.ofString());
             assertEquals(201, asignar.statusCode());
             assertTrue(asignar.body().contains("PROGRAMADA"));
+            String citaId = extraerCampoJson(asignar.body(), "id");
+
+            HttpResponse<String> citasPaciente = http.send(
+                    HttpRequest.newBuilder(URI.create(baseUrl + "/api/citas?pacienteId=PAC-1")).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, citasPaciente.statusCode());
+            assertTrue(citasPaciente.body().contains(citaId));
 
             HttpResponse<String> informe = http.send(
                     HttpRequest.newBuilder(URI.create(baseUrl + "/api/informes/firmar"))

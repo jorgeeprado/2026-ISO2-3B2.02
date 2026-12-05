@@ -6,9 +6,11 @@ import es.uclm.esi.iso2.sescam.citas.persistencia.SolicitudCambioRegistro.Estado
 import es.uclm.esi.iso2.sescam.citas.persistencia.SolicitudCambioRegistro.TipoSolicitudCambio;
 import es.uclm.esi.iso2.sescam.citas.persistencia.SolicitudCambioRepositoryInMemory;
 import es.uclm.esi.iso2.sescam.common.dto.CitaDTO;
+import es.uclm.esi.iso2.sescam.common.dto.SolicitudPruebaDTO;
 import es.uclm.esi.iso2.sescam.common.enums.EstadoCita;
 import es.uclm.esi.iso2.sescam.common.interfaces.ConsultaCitasService;
 import es.uclm.esi.iso2.sescam.common.interfaces.ICitasAgendasService;
+import es.uclm.esi.iso2.sescam.common.interfaces.IPrescripcionService;
 import es.uclm.esi.iso2.sescam.common.interfaces.IUsuariosSeguridadService;
 
 import java.time.Clock;
@@ -20,6 +22,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Controlador de dominio del CU-01: consultar y autogestionar citas por paciente.
@@ -47,6 +50,7 @@ public class AutogestionCitasServiceImpl implements ICitasAgendasService {
 
     private final IUsuariosSeguridadService usuariosSeguridadService;
     private final ConsultaCitasService consultaCitasService;
+    private final IPrescripcionService prescripcionService;
     private final ISolicitudCambioRepository solicitudCambioRepository;
     private final Clock reloj;
     private final Supplier<String> generadorIdSolicitud;
@@ -56,8 +60,30 @@ public class AutogestionCitasServiceImpl implements ICitasAgendasService {
      */
     public AutogestionCitasServiceImpl(IUsuariosSeguridadService usuariosSeguridadService,
                                        ConsultaCitasService consultaCitasService) {
-        this(usuariosSeguridadService, consultaCitasService,
+        this(usuariosSeguridadService, consultaCitasService, null,
+                new SolicitudCambioRepositoryInMemory(), Clock.systemDefaultZone(), generadorSecuencial(), false);
+    }
+
+    /**
+     * Constructor simplificado recomendado con acceso a las prescripciones del paciente.
+     */
+    public AutogestionCitasServiceImpl(IUsuariosSeguridadService usuariosSeguridadService,
+                                       ConsultaCitasService consultaCitasService,
+                                       IPrescripcionService prescripcionService) {
+        this(usuariosSeguridadService, consultaCitasService, prescripcionService,
                 new SolicitudCambioRepositoryInMemory(), Clock.systemDefaultZone(), generadorSecuencial());
+    }
+
+    /**
+     * Constructor para inyección de dependencias y testing sin servicio de prescripción.
+     */
+    public AutogestionCitasServiceImpl(IUsuariosSeguridadService usuariosSeguridadService,
+                                       ConsultaCitasService consultaCitasService,
+                                       ISolicitudCambioRepository solicitudCambioRepository,
+                                       Clock reloj,
+                                       Supplier<String> generadorIdSolicitud) {
+        this(usuariosSeguridadService, consultaCitasService, null,
+                solicitudCambioRepository, reloj, generadorIdSolicitud, false);
     }
 
     /**
@@ -65,13 +91,28 @@ public class AutogestionCitasServiceImpl implements ICitasAgendasService {
      */
     public AutogestionCitasServiceImpl(IUsuariosSeguridadService usuariosSeguridadService,
                                        ConsultaCitasService consultaCitasService,
+                                       IPrescripcionService prescripcionService,
                                        ISolicitudCambioRepository solicitudCambioRepository,
                                        Clock reloj,
                                        Supplier<String> generadorIdSolicitud) {
+        this(usuariosSeguridadService, consultaCitasService, prescripcionService,
+                solicitudCambioRepository, reloj, generadorIdSolicitud, true);
+    }
+
+    private AutogestionCitasServiceImpl(IUsuariosSeguridadService usuariosSeguridadService,
+                                        ConsultaCitasService consultaCitasService,
+                                        IPrescripcionService prescripcionService,
+                                        ISolicitudCambioRepository solicitudCambioRepository,
+                                        Clock reloj,
+                                        Supplier<String> generadorIdSolicitud,
+                                        boolean exigirPrescripcion) {
         this.usuariosSeguridadService = Objects.requireNonNull(usuariosSeguridadService,
                 "El servicio de usuarios y seguridad no puede ser nulo");
         this.consultaCitasService = Objects.requireNonNull(consultaCitasService,
                 "El servicio de consulta de citas no puede ser nulo");
+        this.prescripcionService = exigirPrescripcion
+                ? Objects.requireNonNull(prescripcionService, "El servicio de prescripción no puede ser nulo")
+                : prescripcionService;
         this.solicitudCambioRepository = Objects.requireNonNull(solicitudCambioRepository,
                 "El repositorio de solicitudes de cambio no puede ser nulo");
         this.reloj = Objects.requireNonNull(reloj, "El reloj no puede ser nulo");
@@ -101,7 +142,23 @@ public class AutogestionCitasServiceImpl implements ICitasAgendasService {
     public List<CitaDTO> listarCitasPorPaciente(String pacienteId) {
         validarTexto(pacienteId, "El identificador del paciente es obligatorio");
         verificarPacienteExiste(pacienteId);
-        return consultaCitasService.listarCitasPorSolicitud(pacienteId).stream()
+        if (prescripcionService == null) {
+            throw new IllegalStateException("El servicio de prescripción es obligatorio para listar citas por paciente");
+        }
+        List<SolicitudPruebaDTO> solicitudes = prescripcionService.listarSolicitudesPorPaciente(pacienteId);
+        if (solicitudes == null || solicitudes.isEmpty()) {
+            return List.of();
+        }
+        return solicitudes.stream()
+                .filter(Objects::nonNull)
+                .map(SolicitudPruebaDTO::getId)
+                .filter(id -> id != null && !id.isBlank())
+                .distinct()
+                .flatMap(solicitudId -> {
+                    List<CitaDTO> citas = consultaCitasService.listarCitasPorSolicitud(solicitudId);
+                    return citas == null ? Stream.empty() : citas.stream();
+                })
+                .filter(Objects::nonNull)
                 .filter(c -> pacienteId.equals(c.getPacienteId()))
                 .collect(Collectors.toList());
     }
