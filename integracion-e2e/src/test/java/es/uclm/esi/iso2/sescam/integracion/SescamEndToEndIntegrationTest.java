@@ -320,6 +320,30 @@ class SescamEndToEndIntegrationTest {
     }
 
     @Test
+    @DisplayName("E2E Web Portal HTTP: un StudyInstanceUID rechazado por el PACS devuelve 400 y no crea ningún informe")
+    void testPortalWebEstudioDicomNoValidoDevuelve400() throws Exception {
+        SescamApplicationBootstrap bootstrap = new SescamApplicationBootstrap().seedDemoData();
+        HttpClient http = HttpClient.newHttpClient();
+
+        try (SescamWebPortalServer portal = new SescamWebPortalServer(bootstrap.getGateway())) {
+            String baseUrl = "http://127.0.0.1:" + portal.start(0);
+
+            HttpResponse<String> informe = http.send(
+                    HttpRequest.newBuilder(URI.create(baseUrl + "/api/informes/firmar"))
+                            .header("Content-Type", "application/x-www-form-urlencoded")
+                            .POST(HttpRequest.BodyPublishers.ofString(
+                                    "pacienteId=PAC-1&studyInstanceUID=INVALIDO-1&hallazgos=Sin+hallazgos"))
+                            .build(),
+                    HttpResponse.BodyHandlers.ofString());
+
+            assertEquals(400, informe.statusCode(), "Un estudio DICOM no válido es un error del cliente: " + informe.body());
+            assertTrue(informe.body().contains("INVALIDO-1"));
+            assertTrue(bootstrap.getGateway().consultarHistorialInformes("PAC-1").isEmpty(),
+                    "No debe quedar ningún informe creado para un estudio rechazado por el PACS");
+        }
+    }
+
+    @Test
     @DisplayName("Arranque humo de SescamDemoApplication con --smoke")
     void testDemoApplicationSmokeMode() throws Exception {
         assertDoesNotThrow(() -> SescamDemoApplication.main(new String[]{"--smoke"}));
