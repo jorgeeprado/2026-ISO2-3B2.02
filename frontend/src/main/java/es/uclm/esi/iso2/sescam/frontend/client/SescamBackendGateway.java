@@ -166,13 +166,7 @@ public class SescamBackendGateway {
 
     // --- Citas y Agendas (Módulo 1 / CU-01 / CU-08 / CU-13 / CU-14 / CU-15 / CU-23) ---
     public List<CitaDTO> listarCitasPaciente(String pacienteId) {
-        List<CitaDTO> citas = citasAgendasService.listarCitasPorPaciente(pacienteId);
-        if (!citas.isEmpty() || consultaCitasService == null) {
-            return citas;
-        }
-        return prescripcionService.listarSolicitudesPorPaciente(pacienteId).stream()
-                .flatMap(sol -> consultaCitasService.listarCitasPorSolicitud(sol.getId()).stream())
-                .toList();
+        return citasAgendasService.listarCitasPorPaciente(pacienteId);
     }
 
     public boolean confirmarCita(String citaId) {

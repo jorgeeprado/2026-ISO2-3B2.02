@@ -170,7 +170,8 @@ public final class SescamApplicationBootstrap {
         this.agendaService = new AgendaServiceImpl();
         this.listaEsperaService = new ListaEsperaServiceImpl(agendaService, agendaService);
         this.citacionService = new CitacionServiceImpl(agendaService, agendaService, listaEsperaService);
-        this.autogestionCitasService = new AutogestionCitasServiceImpl(usuariosSeguridadService, citacionService);
+        this.autogestionCitasService = new AutogestionCitasServiceImpl(
+                usuariosSeguridadService, citacionService, prescripcionService);
         this.consultaSolicitudesAgendasService = new ConsultaSolicitudesAgendasServiceImpl(prescripcionService, agendaService);
         this.reasignacionHuecosService = new ReasignacionHuecosServiceImpl(agendaService, listaEsperaService, citacionService, clock);
 
