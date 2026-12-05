@@ -289,7 +289,7 @@
 ---
 
 ### D-036 · Rol Oficial de Coordinación del Proyecto, Gobierno de Pull Requests y Gestión de Versiones (SCMP)
-- **Fecha:** 01/12/2026 · **Iteración:** Transversal (0 a N) · **Acta asociada:** [Acta nº 7](docs/actas/Acta-07-2026-12-01.md) · **Responsable:** Jorge Prado Novillo (Coordinador)
+- **Fecha:** 01/12/2026 · **Iteración:** Transversal (0 a N) · **Acta asociada:** [Acta nº 7, anexo del 01/12](docs/actas/Acta-07-2026-11-30.md#anexo--acuerdos-registrados-el-01122026) · **Responsable:** Jorge Prado Novillo (Coordinador)
 - **Contexto:** Conforme al Plan de Gestión de Configuración (Bloque 1 - Tema 2) y a la entrega final del Bloque 2 (15/12/2026), es necesario formalizar en el registro vivo de decisiones quién gobierna la integración del código, la aprobación de Pull Requests, el control de versiones SemVer, la validación de actas y el cumplimiento de los *Quality Gates* en todo el equipo.
 - **Decisión:**
   - **Jorge Prado Novillo (`@jorgeeprado`)** asume oficialmente el rol de **Coordinador del Proyecto y Responsable de Gestión de Configuración (SCMP)**, compaginándolo con su responsabilidad como desarrollador del Módulo 3 (`backend/modulo-realizacion-informes-dicom`).
@@ -306,7 +306,7 @@
 ---
 
 ### D-037 · Registro Persistente del Prompt Maestro SDD (Spec-Driven Development) del Equipo
-- **Fecha:** 01/12/2026 · **Iteración:** Transversal (0 a N) · **Acta asociada:** [Acta nº 7](docs/actas/Acta-07-2026-12-01.md) · **Responsables:** Jorge Prado Novillo (Coordinador) y Equipo 3B2.02
+- **Fecha:** 01/12/2026 · **Iteración:** Transversal (0 a N) · **Acta asociada:** [Acta nº 7, anexo del 01/12](docs/actas/Acta-07-2026-11-30.md#anexo--acuerdos-registrados-el-01122026) · **Responsables:** Jorge Prado Novillo (Coordinador) y Equipo 3B2.02
 - **Contexto:** El enunciado oficial de Ingeniería del Software II exige evitar el antipatrón *vibe coding* y gestionar de forma persistente los *prompts* que guían a los agentes de IA bajo enfoque *Spec-Driven Development* (SDD) y *man-in-the-loop*. Durante el desarrollo paralelo por 7 integrantes se detectaron heterogeneidades menores (ausencia de `jacoco-maven-plugin` en algunos módulos, falta de pruebas explícitas ISO/IEC 25010 o capas MVC incompletas en `modulo-catalogo-configuracion`).
 - **Decisión:** Se institucionaliza y persiste el **Prompt Maestro SDD del Equipo 3B2.02** como contrato obligatorio de trabajo para cualquier agente de IA (GitHub Copilot Chat, Gemini CLI, Antigravity) que actúe sobre el repositorio:
   ```text

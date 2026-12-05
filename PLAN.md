@@ -5,7 +5,7 @@
 > **Directriz Metodológica:** 1 Requisito Funcional = 1 Caso de Uso = 1 Iteración  
 > **Fecha de Entrega Bloque 1:** 13 de Noviembre de 2026  
 > **Fecha de Entrega Bloque 2 (Final):** 15 de Diciembre de 2026  
-> **Estado actual de versiones:** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`) · `develop` en `0.5.0-SNAPSHOT` (`607` tests en verde tras PRs #59, #74, #84–#96: CU-17 cerrado, integración E2E + portal web y Fase 1 UML en `docs/diagramas/`)
+> **Estado actual de versiones:** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`) · `develop` en `0.5.0-SNAPSHOT` (`599` tests en verde tras PRs #59, #74, #84–#96: CU-17 cerrado, integración E2E + portal web y Fase 1 UML en `docs/diagramas/`)
 
 ---
 

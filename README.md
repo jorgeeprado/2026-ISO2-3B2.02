@@ -62,6 +62,7 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
     │   ├── modulo-analitica-estadisticas/     <-- 12 diagramas .puml de Módulo 7 (CU-11, CU-16, CU-21)
     │   └── modulo-notificaciones-calidad/     <-- Diagramas .puml iniciales de Módulo 4 (CU-04)
     ├── entregas/                              <-- Documentación PDF y ZIP oficial (entrega-1/ y entrega-2/)
+    ├── manual/                                <-- Manual de usuario del Portal Web por perfil, con capturas
     ├── imagenes/                              <-- Capturas visuales del Portal Web, CI, Kanban y JaCoCo
     └── actas/                                 <-- Actas definitivas de coordinación (Acta nº 1 a nº 8)
 ```
@@ -106,11 +107,12 @@ Todos los diagramas del repositorio se mantienen sincronizados en el proyecto ma
 | :--- | :--- | :--- |
 | **`docs/entregas/entrega-1/`** | Entrega oficial `ET.01`: [`ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf`](docs/entregas/entrega-1/ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf) | [docs/entregas/entrega-1/README.md](docs/entregas/entrega-1/README.md) |
 | **`docs/entregas/entrega-2/`** | Entregables PDF y paquete ZIP de la **Entrega 2 — Testing** (`15/12/2026`) | [docs/entregas/entrega-2/README.md](docs/entregas/entrega-2/README.md) |
-| **`docs/imagenes/`** | Evidencias visuales subidas (`CI`, `JaCoCo`, `Ruleset`, `Kanban`) | [docs/imagenes/README.md](docs/imagenes/README.md) |
+| **`docs/manual/`** | Manual de usuario del Portal Web por perfil, con capturas reales | [docs/manual/manual-usuario-sescam.md](docs/manual/manual-usuario-sescam.md) |
+| **`docs/imagenes/`** | Evidencias visuales subidas (`CI`, `JaCoCo`, `Ruleset`, `Kanban`, `Portal Web`) | [docs/imagenes/README.md](docs/imagenes/README.md) |
 | **`docs/diagramas/`** | Inventario completo de modelado UML (`.vpp` / `.puml` / `.png`) | [docs/diagramas/README.md](docs/diagramas/README.md) |
 
 <details>
-<summary><strong>🖼️ Ver capturas de CI, Cobertura JaCoCo, Ruleset y Tablero Kanban (clic para desplegar)</strong></summary>
+<summary><strong>🖼️ Ver capturas de CI, Cobertura JaCoCo, Ruleset, Tablero Kanban y Portal Web (clic para desplegar)</strong></summary>
 
 ![CI GitHub Actions en verde](docs/imagenes/github-actions-ci-verde.png)
 
@@ -119,6 +121,8 @@ Todos los diagramas del repositorio se mantienen sincronizados en el proyecto ma
 | ![JaCoCo Módulo 3](docs/imagenes/jacoco-cobertura-resumen.png) | ![Ruleset GitHub](docs/imagenes/ruleset-ramas-protegidas.png) |
 
 ![Tablero Kanban GitHub Projects](docs/imagenes/tablero-kanban-github.png)
+
+![Portal Web SESCAM con informe crítico firmado y alerta al médico](docs/imagenes/portal-web-sescam.png)
 
 </details>
 
@@ -143,7 +147,7 @@ mvn -B compile
 mvn -B clean verify
 
 # Suite E2E (incluye prueba real del servidor web HTTP y arranque --smoke)
-mvn -pl integracion-e2e test -Dtest=SescamEndToEndIntegrationTest
+mvn -pl integracion-e2e -am test -Dtest=SescamEndToEndIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
 Los reportes locales se generan automáticamente tras `mvn verify` en:
@@ -167,6 +171,8 @@ java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=80
 ```
 *(En Linux/Mac cambia `;` por `:` en `$cp`. Para comprobación rápida sin dejar el puerto abierto, usa `--smoke`. Tienes el recorrido funcional completo y los datos precargados en la Wiki: **[Demo Web y Guía de Ejecución](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Demo-Web-y-Ejecucion)**).*
 
+📖 **[Manual de usuario del Portal Web](docs/manual/manual-usuario-sescam.md):** guía paso a paso de los 4 perfiles, recorrido de demostración de 5 minutos, API JSON, mensajes de error y limitaciones conocidas.
+
 ---
 
 ## 🌿 Flujo de Trabajo en Git, Ruleset y Reglas de PR (`D-044`–`D-046`)
@@ -185,5 +191,6 @@ java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=80
 - [**PLAN.md**](PLAN.md) — Planificación PUD, iteraciones, costes, hitos SemVer y estado real.
 - [**DIAGNOSTICO_SESCAM.md**](DIAGNOSTICO_SESCAM.md) — Auditoría integral SCMP, cobertura y trazabilidad de los `24` casos de uso.
 - [**docs/README.md**](docs/README.md) — Índice general de documentación, modelado UML, entregas y evidencias visuales.
+- [**docs/manual/manual-usuario-sescam.md**](docs/manual/manual-usuario-sescam.md) — Manual de usuario del Portal Web por perfil (`PACIENTE`, `MEDICO`, `ADMINISTRATIVO_ADMISION`, `ADMIN_SISTEMA`).
 - [**docs/actas/README.md**](docs/actas/README.md) — Actas oficiales de reuniones (`Acta nº 1` a `Acta nº 8`).
 - [**Wiki del Proyecto SESCAM**](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) — Páginas vivas de seguimiento, informes Surefire/JaCoCo (`S.04.02`), guía de ejecución web y entregas.
