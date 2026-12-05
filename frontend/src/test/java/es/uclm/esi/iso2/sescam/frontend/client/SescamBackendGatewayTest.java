@@ -307,14 +307,15 @@ class SescamBackendGatewayTest {
         when(citacionAdminService.reprogramarCita("CITA-1", "AG-1#09:30", "Cambio")).thenReturn(cita);
         when(citacionAdminService.cancelarCita("CITA-1", "Anula")).thenReturn(cita);
         when(citasService.listarCitasPorPaciente("PAC-1")).thenReturn(List.of());
-        when(prescripcionService.listarSolicitudesPorPaciente("PAC-1")).thenReturn(List.of(sol));
-        when(consultaCitasService.listarCitasPorSolicitud("SOL-1")).thenReturn(List.of(cita));
         when(consultaSolicitudesService.consultarSolicitudesPorMedico("MED-1")).thenReturn(List.of(sol));
         when(reasignacionService.reasignarHuecoLiberado("AG-1#09:00", "SOL-X")).thenReturn(java.util.Optional.of(cita));
         assertEquals("CITA-1", completo.asignarCitaAdministrativa("SOL-1", "AG-1#09:00", "Alta").getId());
         assertEquals("CITA-1", completo.reprogramarCitaAdministrativa("CITA-1", "AG-1#09:30", "Cambio").getId());
         assertEquals("CITA-1", completo.cancelarCitaAdministrativa("CITA-1", "Anula").getId());
-        assertEquals(1, completo.listarCitasPaciente("PAC-1").size());
+        assertEquals(0, completo.listarCitasPaciente("PAC-1").size());
+        verify(citasService).listarCitasPorPaciente("PAC-1");
+        verifyNoInteractions(prescripcionService, consultaCitasService);
+        when(consultaCitasService.listarCitasPorSolicitud("SOL-1")).thenReturn(List.of(cita));
         assertEquals(1, completo.listarCitasPorSolicitud("SOL-1").size());
         assertEquals(1, completo.consultarSolicitudesMedico("MED-1").size());
         assertTrue(completo.reasignarHuecoLiberado("AG-1#09:00", "SOL-X").isPresent());
