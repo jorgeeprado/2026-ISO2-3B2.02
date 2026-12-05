@@ -1,22 +1,22 @@
 # Diagnóstico Integral y Plan de Acción — Proyecto SESCAM (ISO2 - UCLM)
 
-> **Última actualización:** 4 de diciembre de 2026 (sección 0, estado vigente) · **Auditoría inicial:** 29 de noviembre de 2026 (secciones 1–8, registro histórico)  
-> **Entrega final objetivo:** 15 de diciembre de 2026 (quedan **11 días**)  
+> **Última actualización:** 5 de diciembre de 2026 (sección 0, estado vigente) · **Auditoría inicial:** 29 de noviembre de 2026 (secciones 1–8, registro histórico)  
+> **Entrega final objetivo:** 15 de diciembre de 2026 (quedan **10 días**)  
 > **Repositorio remoto auditado:** `https://github.com/jorgeeprado/2026-ISO2-3B2.02`  
-> **Rama base de integración (`origin/develop`):** `667a6a5` (merge de la PR #84, 04/12/2026) · **`origin/main`:** `97ea2ca` (`v0.4.0`)  
+> **Rama base de integración (`origin/develop`):** `286f238` (merge de la PR #105, 05/12/2026) · **`origin/main`:** `97ea2ca` (`v0.4.0`)  
 > **Coordinación SCMP:** Jorge Prado Novillo (`@jorgeeprado`)
 
 ---
 
-## 0. Actualización de estado — 04/12/2026 (vigente)
+## 0. Actualización de estado — 05/12/2026 (vigente)
 
 Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conservan sin cambios como registro de trazabilidad: describen el punto de partida, no el estado actual. Esta sección recoge qué se ha resuelto desde entonces y qué falta para la release `v1.0.0`.
 
 ### 0.1. Hallazgos del 29/11 y estado actual
 
-| # | Hallazgo del 29/11 | Estado a 04/12 | Evidencia |
+| # | Hallazgo del 29/11 | Estado a 05/12 | Evidencia |
 | :---: | :--- | :---: | :--- |
-| 1 | `main` congelada sin código ni releases; `develop` local desincronizado | ✅ | `main` en `v0.4.0` (`97ea2ca`, PR #82, tag y GitHub Release `v0.4.0`); `develop` en `0.5.0-SNAPSHOT` (`667a6a5`). La `v0.5.0` no se ha publicado (ver 0.4). |
+| 1 | `main` congelada sin código ni releases; `develop` local desincronizado | ✅ | `main` en `v0.4.0` (`97ea2ca`, PR #82, tag y GitHub Release `v0.4.0`); `develop` en `0.5.0-SNAPSHOT` (`286f238`). La `v0.5.0` no se ha publicado (ver 0.4). |
 | 2 | Rama remota con nombre largo que rompe `git fetch` en Windows (`MAX_PATH`) | ❌ | Sigue en remoto (`origin/8-cu-14-administrar-agendas-...`), junto a 2 ramas `copilot/*` y **32 ramas ya fusionadas sin podar**. |
 | 3 | Identificador `3B1.01` en lugar de `3B2.02` | ✅ | Corregido en código y documentación; solo queda una mención en `docs/actas/Acta-06-2026-11-29.md` (acta histórica). |
 | 4 | Todos los `pom.xml` en `0.1.0-SNAPSHOT` | ✅ | Todos en `0.5.0-SNAPSHOT`; el paso a `1.0.0` queda para la release (#72). |
@@ -27,44 +27,46 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | 9 | `CU-03`, `CU-09` y `CU-04` sin implementar | ✅ | Implementados (Módulo 3 al 100 %, `D-038`; `CU-04` en PR #88 y #91, `D-042`/`D-043`). |
 | 10 | `CU-20` parcial (`IHceClient` sin uso) | ✅ | PR #74: `IntegracionSistemasService` y `HceClientAdapter` consumen `IHceClient`. |
 | 11 | Integración E2E sin cablear | ✅ | PR #84 (`D-051`, 04/12): módulo `integracion-e2e`, `SescamWebPortalServer`, `SescamDemoApplication` y `SescamEndToEndIntegrationTest`. |
-| 12 | 0 labels, 0 milestones e issues sin plantilla | 🟡 | 32 labels, 5 milestones, issues con plantilla y tablero Projects v2 *SESCAM · Tablero Kanban PUD (3B2.02)*. Quedan abiertos los milestones `v0.2.0` y `v0.3.0` aunque no tienen issues pendientes. |
-| 13 | 0 artefactos `.vpp`, PlantUML, horas o manual | 🟡 | `SESCAM.vpp` en Teamwork (`35` diagramas) y `.puml`/`.png` en `docs/diagramas/`. Faltan el `.vpp` versionado en el repositorio (#104), los diagramas por CU de 16 casos de uso (#98–#103), la hoja de horas reales y el manual de usuario (#71). |
-| 14 | Wiki con 5 páginas vacías y actas incompletas | 🟡 | 23 páginas con contenido y `Acta nº 1` a `nº 8`. Faltan 5 de 7 autoevaluaciones (Pedro, Pablo, Inés, Carlos y Javier) Los enlaces que apuntaban a la rama de la PR #97 se redirigen a `develop` tras su fusión (04/12). |
+| 12 | 0 labels, 0 milestones e issues sin plantilla | ✅ | 32 labels, 5 milestones (`v0.1.0` a `v0.4.0` cerrados el 05/12 y `v1.0.0` abierto), issues con plantilla y tablero Projects v2 público *SESCAM · Tablero Kanban PUD (3B2.02)*. |
+| 13 | 0 artefactos `.vpp`, PlantUML, horas o manual | 🟡 | `SESCAM.vpp` en Teamwork (`35` diagramas) y `.puml`/`.png` en `docs/diagramas/`. El manual de usuario está en `docs/manual/` (PR #105) y los 12 diagramas por CU del Módulo 4, en PlantUML (PR #109). Faltan el `.vpp` versionado en el repositorio (#104), los diagramas por CU de los módulos 1, 2, 5, 6 y 7 (#98, #99, #101–#103), importar en VP los del Módulo 4 (#100) y la hoja de horas reales (#71). |
+| 14 | Wiki con 5 páginas vacías y actas incompletas | 🟡 | 23 páginas con contenido y `Acta nº 1` a `nº 8`. Faltan 5 de 7 autoevaluaciones (Pedro, Pablo, Inés, Carlos y Javier). Los enlaces que apuntaban a las ramas de las PR #97 y #105 se redirigen a `develop` tras su fusión (04/12 y 05/12). |
 
 ### 0.2. Cifras actuales
 
-- **Casos de uso:** `23` de `24` completados; **`CU-01` parcial** (ver 0.3).
-- **Build:** `12` artefactos Maven (con `integracion-e2e`). `mvn -B clean verify` en verde: **599 tests, 0 fallos**, umbrales JaCoCo cumplidos (frente a 410 tests el 29/11).
+- **Casos de uso:** `24` de `24` completados (`CU-01` cerrado el 05/12 con la PR #108, #106).
+- **Build:** `12` artefactos Maven (con `integracion-e2e`). `mvn -B clean verify` en verde: **605 tests, 0 fallos**, umbrales JaCoCo cumplidos (frente a 410 tests el 29/11). Con las PRs abiertas #107 y #111 serán 611.
 
 | Módulo | Tests | Módulo | Tests |
 | :--- | ---: | :--- | ---: |
 | `modulo-common-interfaces` | 3 | `modulo-usuarios-seguridad` (M5) | 126 |
-| `modulo-citas-agendas` (M1) | 150 | `modulo-catalogo-configuracion` (M6) | 39 |
+| `modulo-citas-agendas` (M1) | 156 | `modulo-catalogo-configuracion` (M6) | 39 |
 | `modulo-prescripcion-seguimiento` (M2) | 26 | `modulo-analitica-estadisticas` (M7) | 30 |
 | `modulo-realizacion-informes-dicom` (M3) | 68 | `frontend` | 15 |
 | `modulo-notificaciones-calidad` (M4) | 139 | `integracion-e2e` | 3 |
 
-- **GitHub:** 61 PRs (56 fusionadas, 3 cerradas y 2 abiertas: #105 y #107) y 45 issues (28 cerradas y 17 abiertas, entre ellas las 7 de diagramas por módulo #98–#104 y la de cierre de `CU-01`, #106).
+- **GitHub:** 66 PRs (59 fusionadas, 3 cerradas sin fusionar y 4 abiertas: #107, #111, #112 y #113) y 46 issues (29 cerradas y 17 abiertas, entre ellas las 7 de diagramas por módulo #98–#104, las 4 de la Entrega 2 #76–#79 y la de la alerta de `CU-24`, #110).
 - **Suites de calidad ISO/IEC 25010 (`*CalidadIso25010Test`):** solo en M3, M4 (dos suites) y M7.
 
 ### 0.3. Deuda abierta detectada
 
-- **`CU-01` (Pedro y Pablo):** `AutogestionCitasServiceImpl` no tiene tests ni controlador (`AutogestionCitasController`), y `listarCitasPorPaciente` llama a `consultaCitasService.listarCitasPorSolicitud(pacienteId)`, es decir, pasa el identificador del paciente donde se espera el de una solicitud. No se ha modificado desde el 22/11. Sus issues (#50 y #52) estaban cerradas, así que el trabajo pendiente se traza en la nueva issue **#106** (Pedro y Pablo, 08/12).
+- ✅ **`CU-01` (Pedro y Pablo):** resuelto el 05/12 con la PR #108 (#106): `listarCitasPorPaciente` recorre las solicitudes del paciente, nuevo `AutogestionCitasController`, 6 tests unitarios y comprobación E2E de `GET /api/citas?pacienteId=`.
+- **Alerta de `CU-24` (#110, Módulo 3):** si fallaba el aviso de informe disponible, la alerta por hallazgo crítico no se enviaba (`RN-06`). Lo detectó `D-052`; el arreglo está en revisión en la PR #111 (`D-053`).
+- **Estudio DICOM no válido (#68):** el portal devolvía 500 en vez de 400; arreglo en revisión en la PR #107.
 - **#68 (E2E):** el código ya está en `develop`; la issue se cerrará con el merge a `main` de la release.
-- **Ramas a limpiar:** 32 ramas remotas ya fusionadas, la de nombre largo, las 2 `copilot/*` y 3 sin fusionar y obsoletas (`feature/CU-12-gestion-listas-espera`, `feature/CU00-infraestructura-multimodulo`, `revert-30-feature/CU-17-catalogo-pruebas`).
+- **Ramas a limpiar:** 36 ramas remotas ya fusionadas en `develop` (entre ellas la de nombre largo y las 2 `copilot/*`) y 3 sin fusionar y obsoletas (`feature/CU-12-gestion-listas-espera`, `feature/CU00-infraestructura-multimodulo`, `revert-30-feature/CU-17-catalogo-pruebas`).
 
 ### 0.4. Pendiente para la release `v1.0.0` (15/12/2026)
 
 | Prioridad | Tarea | Issue | Responsable | Fecha objetivo |
 | :---: | :--- | :---: | :--- | :---: |
-| 🔴 | **Entrega 2 — Testing:** no existen aún los repositorios `ISO2-2026-Grupo3B2.02-Testing-P1`, `P2` y `P3` (la wiki *Parte Testing* los marca como pendientes). P1 (programa Maven), P3 (PDF teórico), P2 (JUnit, JaCoCo ≥ 80 % y Surefire en rama `hotfix`) y ZIP con los 3 PDF en Moodle. | #76–#79 | Parejas 1 y 2, Equipo 3 y Jorge | 05/12 · 10/12 · 14/12 · 15/12 |
-| 🟠 | Cierre funcional de `CU-01` (controlador, tests y corrección de `pacienteId`). | #106 | Pedro y Pablo | 08/12 |
-| 🟠 | Diagramas UML por CU de los módulos 1, 2, 4, 5, 6 y 7. | #98–#103 | Responsable de cada módulo | 09/12 |
+| 🔴 | **Entrega 2 — Testing:** a 05/12 no existe aún ninguno de los repositorios `ISO2-2026-Grupo3B2.02-Testing-P1`, `P2` y `P3`. Cada equipo: Paso 1 (programa Maven en `develop`), Paso 2 (PDF teórico ET.02.01) y Paso 3 (JUnit, JaCoCo ≥ 80 % y Surefire en rama `hotfix`); el coordinador sube el ZIP con los 3 PDF. Instrucciones detalladas en las issues. | #76–#79 | Parejas 1 y 2, Equipo 3 y Jorge | 07/12 · 10/12 · 14/12 · 15/12 |
+| 🟠 | Revisar y fusionar las PRs #107 (DICOM no válido → 400), #111 (alerta de `CU-24`, #110), #112 (enlaces y estado a 05/12) y #113 (README de `main`). | #68 / #110 / #72 | Revisores: Marcos y Javier | 07/12 |
+| 🟠 | Diagramas UML por CU de los módulos 1, 2, 5, 6 y 7, e importar en VP los del Módulo 4 (ya en PlantUML, PR #109). | #98–#103 | Responsable de cada módulo | 09/12 |
 | 🟠 | Especificación de los 24 CU, *Project Management* en VP y `.vpp` versionado. | #104 | Jorge | 11/12 |
 | 🟡 | Suites ISO 25010 en M1, M2, M5 y M6; `SescamClientViewTest`; JaCoCo en `integracion-e2e` (opcional). Cerrar #69 con sus horas reales. | #69 | Jorge y responsables de módulo | 11/12 |
 | 🟡 | Manual de usuario por roles, hoja de imputación de horas reales y las 5 autoevaluaciones pendientes de la wiki. | #71 | Todo el equipo | 12/12 |
 | 🟡 | Release: rama `release/v1.0.0`, `pom.xml` a `1.0.0`, PR aprobada a `main`, tag y GitHub Release `v1.0.0`; publicar `v0.5.0` o registrarla como desviación en `DECISIONS.md` (como `D-045`); cerrar milestones y limpiar ramas. | #72 | Jorge | 13/12 |
-| ⚪ | PR #97 fusionada (04/12) y `portal-web-sescam.png` subida. Falta: `Team > Commit` en VP, `.png` de casos de uso, captura `visual-paradigm-teamwork.png`, captura actualizada del tablero Kanban y acta final. | #70 / #71 | Jorge | 06/12 |
+| ⚪ | PR #97 (04/12) y PR #105 (05/12, manual y captura del portal) fusionadas. Falta: `Team > Commit` en VP, `.png` de casos de uso, captura `visual-paradigm-teamwork.png`, captura actualizada del tablero Kanban y acta final. | #70 / #71 | Jorge | 06/12 |
 
 ---
 

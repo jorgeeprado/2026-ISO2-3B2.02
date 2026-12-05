@@ -1,8 +1,40 @@
 # Entrega 2 — Parte Testing (`docs/entregas/entrega-2/`)
 
-Carpeta destinada a conservar los documentos teóricos y el paquete comprimido de la **Entrega 2 (Teoría 2 + Prácticas · Fecha límite: `15/12/2026`)**, en coherencia con la página [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing) de la Wiki:
+> **Enunciado:** *Ingeniería del Software 2 — Segundo ejercicio de teoría* (T2, v1.1) · **Fecha límite:** martes `15/12/2026`
+> **Seguimiento:** página [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing) de la wiki e issues [#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76) (Pareja 1), [#77](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/77) (Pareja 2), [#78](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/78) (Equipo 3) y [#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79) (entrega del coordinador) · **Estado a:** 05/12/2026
 
-- `ISO2-2026-Grupo3B2.02-Testing-P1.pdf` (Problema 1 — Diseño de Pruebas por Pareja 2)
-- `ISO2-2026-Grupo3B2.02-Testing-P2.pdf` (Problema 2 — Diseño de Pruebas por Equipo 3)
-- `ISO2-2026-Grupo3B2.02-Testing-P3.pdf` (Problema 3 — Diseño de Pruebas por Pareja 1)
-- Archivo ZIP consolidado entregado en Campus Virtual (`.gitignore` permite expresamente `*.zip` dentro de `docs/entregas/`).
+Esta carpeta guarda una copia de los tres documentos teóricos (Paso 2) y del ZIP que el coordinador sube al Campus Virtual. El código de cada problema no va aquí, sino en su propio repositorio.
+
+## Reparto (Tabla 1 del enunciado)
+
+| Problema | Paso 1 · Implementa el programa (Maven, rama `develop`) | Paso 2 · Diseña los casos de prueba (PDF) | Paso 3 · JUnit + Surefire + JaCoCo ≥ 80 % (rama `hotfix`) |
+| :--- | :--- | :--- | :--- |
+| **P1** · Coste de un aparcamiento | Pareja 1 (Jorge y Carlos) | Pareja 2 (Pedro y Pablo) | Equipo 3 (Javier, Marcos e Inés) |
+| **P2** · Tipología de beca | Pareja 2 (Pedro y Pablo) | Equipo 3 (Javier, Marcos e Inés) | Pareja 1 (Jorge y Carlos) |
+| **P3** · Riego de invernaderos | Equipo 3 (Javier, Marcos e Inés) | Pareja 1 (Jorge y Carlos) | Pareja 2 (Pedro y Pablo) |
+
+## Repositorios y documentos
+
+| Problema | Repositorio en GitHub | Documento teórico | Estado a 05/12 |
+| :--- | :--- | :--- | :--- |
+| **P1** | `ISO2-2026-Grupo3B2.02-Testing-P1` | `ISO2-2026-Grupo3B2.02-Testing-P1.pdf` (Pareja 2) | ⏳ Repositorio sin crear |
+| **P2** | `ISO2-2026-Grupo3B2.02-Testing-P2` | `ISO2-2026-Grupo3B2.02-Testing-P2.pdf` (Equipo 3) | ⏳ Repositorio sin crear |
+| **P3** | `ISO2-2026-Grupo3B2.02-Testing-P3` | `ISO2-2026-Grupo3B2.02-Testing-P3.pdf` (Pareja 1) | ⏳ Repositorio sin crear |
+
+Cada repositorio se comparte con los 7 integrantes y con la profesora de prácticas, contiene el enunciado y tiene una wiki con el enlace a su PDF, qué equipo hizo cada paso y el informe de Surefire y JaCoCo.
+
+## Calendario del grupo
+
+| Fecha | Hito |
+| :--- | :--- |
+| 07/12 | Paso 1 terminado: los tres repositorios creados y compartidos, con el programa en `develop` |
+| 10/12 | Paso 2 terminado: los tres PDF enlazados en la wiki de su repositorio |
+| 14/12 | Paso 3 terminado: tests en `hotfix`, cobertura ≥ 80 % e informe en la wiki de cada repositorio |
+| 15/12 | El coordinador sube el ZIP con los tres PDF al Campus Virtual |
+
+## Contenido de esta carpeta
+
+- `ISO2-2026-Grupo3B2.02-Testing-P1.pdf`, `ISO2-2026-Grupo3B2.02-Testing-P2.pdf` y `ISO2-2026-Grupo3B2.02-Testing-P3.pdf`, cuando estén terminados.
+- El ZIP entregado en el Campus Virtual (`.gitignore` permite `*.zip` dentro de `docs/entregas/`).
+
+> No subir el PDF al Campus Virtual supone un «no presentado» para todo el grupo, y no crear las wikis o no enlazarlas desde el repositorio principal supone un 0 en esta parte de la práctica.
