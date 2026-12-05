@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -226,6 +227,88 @@ class InformeClinicoServiceImplTest {
                 "MED-PRES-1", creadoConcl.getId(), "Neumotorax a tension");
         assertThrows(IllegalStateException.class,
                 () -> service.firmarInformeDigitalmente(creadoConcl.getId(), "RAD-22", "H-2"));
+    }
+
+    @Test
+    @DisplayName("RN-06 / D-053: la alerta critica sale antes que la publicacion en HCE y que el aviso al paciente")
+    void testAlertaCriticaSeEmiteAntesQueHceYAviso() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        when(hceClientMock.publicarInformeEnHce(any())).thenReturn(true);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(true));
+
+        service.firmarInformeDigitalmente(creado.getId(), "RAD-22", "SHA256-ORDEN");
+
+        InOrder orden = inOrder(notificacionesServiceMock, hceClientMock);
+        orden.verify(notificacionesServiceMock).emitirAlertaHallazgoCritico(
+                "MED-PRES-1", creado.getId(), "Lesion nodular en lobulo superior derecho");
+        orden.verify(hceClientMock).publicarInformeEnHce(any(InformeRadiologicoDTO.class));
+        orden.verify(notificacionesServiceMock).notificarInformeDisponible("PAC-10", creado.getId());
+    }
+
+    @Test
+    @DisplayName("RN-06 / D-053: si falla el aviso al paciente la alerta critica ya ha salido y el fallo se audita y se propaga")
+    void testFalloDelAvisoNoImpideLaAlertaCritica() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        when(hceClientMock.publicarInformeEnHce(any())).thenReturn(true);
+        RuntimeException falloAviso = new IllegalStateException("No hay canales de notificación configurados");
+        when(notificacionesServiceMock.notificarInformeDisponible(anyString(), anyString())).thenThrow(falloAviso);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(true));
+
+        RuntimeException error = assertThrows(RuntimeException.class,
+                () -> service.firmarInformeDigitalmente(creado.getId(), "RAD-22", "SHA256-AVISO"));
+
+        assertSame(falloAviso, error);
+        verify(notificacionesServiceMock).emitirAlertaHallazgoCritico(
+                "MED-PRES-1", creado.getId(), "Lesion nodular en lobulo superior derecho");
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "AVISO_CU02_FALLIDO", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
+        assertEquals(EstadoInforme.FIRMADO, repository.buscarPorId(creado.getId()).orElseThrow().getEstado());
+    }
+
+    @Test
+    @DisplayName("D-033 / D-053: si falla la alerta critica se publica en HCE y se avisa al paciente, y se propaga el fallo de la alerta")
+    void testFalloDeLaAlertaCriticaNoImpideHceNiAviso() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        when(hceClientMock.publicarInformeEnHce(any())).thenReturn(true);
+        RuntimeException falloAlerta = new RuntimeException("Canal de alerta caido");
+        when(notificacionesServiceMock.emitirAlertaHallazgoCritico(anyString(), anyString(), anyString()))
+                .thenThrow(falloAlerta);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(true));
+
+        RuntimeException error = assertThrows(RuntimeException.class,
+                () -> service.firmarInformeDigitalmente(creado.getId(), "RAD-22", "SHA256-ALERTA"));
+
+        assertSame(falloAlerta, error);
+        assertEquals(0, error.getSuppressed().length);
+        verify(hceClientMock).publicarInformeEnHce(any(InformeRadiologicoDTO.class));
+        verify(notificacionesServiceMock).notificarInformeDisponible("PAC-10", creado.getId());
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "ALERTA_CU24_FALLIDA", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
+        verify(auditoriaServiceMock, never()).registrarAccesoClinico(
+                anyString(), anyString(), eq("AVISO_CU02_FALLIDO"), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("D-033 / D-053: si fallan la alerta y el aviso se propaga el de la alerta con el del aviso como suprimido")
+    void testFallanAlertaYAvisoSePropagaElDeLaAlerta() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        when(hceClientMock.publicarInformeEnHce(any())).thenReturn(true);
+        RuntimeException falloAlerta = new RuntimeException("Alerta no entregada");
+        RuntimeException falloAviso = new RuntimeException("Aviso no entregado");
+        when(notificacionesServiceMock.emitirAlertaHallazgoCritico(anyString(), anyString(), anyString()))
+                .thenThrow(falloAlerta);
+        when(notificacionesServiceMock.notificarInformeDisponible(anyString(), anyString())).thenThrow(falloAviso);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(true));
+
+        RuntimeException error = assertThrows(RuntimeException.class,
+                () -> service.firmarInformeDigitalmente(creado.getId(), "RAD-22", "SHA256-AMBOS"));
+
+        assertSame(falloAlerta, error);
+        assertArrayEquals(new Throwable[]{falloAviso}, error.getSuppressed());
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "ALERTA_CU24_FALLIDA", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "AVISO_CU02_FALLIDO", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
     }
 
     @Test
