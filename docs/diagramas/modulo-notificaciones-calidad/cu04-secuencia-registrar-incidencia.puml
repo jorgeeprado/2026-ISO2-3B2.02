@@ -36,6 +36,14 @@ Service -> Service : asignar id y fechaRegistro
 opt tipo CLINICA o REACCION_ADVERSA_CONTRASTE
   Service -> Auditoria : registrarAccesoClinico(usuarioId, pacienteId,\n"CREACION", recurso, ip)
 end
+opt encuesta (comprobación y guardado sincronizados, D-043)
+  Service -> Repositorio : buscarPorPaciente(pacienteId)
+  Repositorio --> Service : registros previos
+  break ya hay encuesta para esa cita (400)
+    Service --> Controller : IllegalArgumentException
+    Controller --> Usuario : {"error": mensaje}
+  end
+end
 Service -> Repositorio : guardar(incidencia)
 Repositorio --> Service : Incidencia
 Service --> Controller : IncidenciaDTO

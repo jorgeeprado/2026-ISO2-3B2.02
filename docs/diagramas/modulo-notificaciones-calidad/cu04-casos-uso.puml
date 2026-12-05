@@ -26,6 +26,7 @@ CU04 .> CU18 : <<include>>
 CU19 .> CU04 : <<extend>>
 
 note right of CU04
+  Solo una encuesta por paciente y cita (D-043).
   RN-05: el médico hereda los casos de uso del paciente.
   La verificación RBAC se aplica en el endpoint REST (D-042).
   La auditoría solo se extiende en incidencias

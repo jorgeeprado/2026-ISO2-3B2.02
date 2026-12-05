@@ -1,0 +1,25 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 18 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title CU-24 - Clases de análisis BCE (It. 18, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+allowmixing
+
+actor "Módulo 3\n(CU-09)" as Informes
+actor "MEDICO\nprescriptor" as Medico
+
+class "InterfazAlertas" as UI <<boundary>>
+class "PasarelaCanalEnvio" as Canal <<boundary>>
+class "GestorAlertasCriticas" as Ctrl <<control>>
+class "Notificacion" as Alerta <<entity>> {
+  destinatarioId : String
+  tipo = ALERTA_HALLAZGO_CRITICO
+  mensaje : String
+  referenciaEntidadId : String
+  estadoEnvio : EstadoEnvio
+}
+
+Informes -- UI
+UI --> Ctrl : emitir alerta (prescriptor, informe, detalle)
+Ctrl --> Alerta : registra la alerta y su estado de envío
+Ctrl --> Canal : envía por cada canal configurado
+Canal -- Medico
+@enduml

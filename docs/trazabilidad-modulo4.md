@@ -1,6 +1,6 @@
 # Trazabilidad del Módulo 4 (`modulo-notificaciones-calidad`)
 
-Responsable: Marcos Díaz-Pavón Romero · Actualizado: 03/12/2026 (`D-043`)
+Responsable: Marcos Díaz-Pavón Romero · Actualizado: 05/12/2026 (`D-052`)
 
 ## Del requisito a las pruebas
 
@@ -19,6 +19,6 @@ Responsable: Marcos Díaz-Pavón Romero · Actualizado: 03/12/2026 (`D-043`)
 
 | Elemento | Casos de uso | Situación |
 |---|---|---|
-| Diagramas PlantUML | CU-02, CU-24 | Los elaborará el equipo más adelante. Los de CU-04 están en `docs/diagramas/modulo-notificaciones-calidad/` y no reflejan aún `D-043` |
+| Diagramas en Visual Paradigm 18.1 (#100) | CU-02, CU-04, CU-24 | Fuentes PlantUML y PNG preliminares en [`diagramas/modulo-notificaciones-calidad/`](diagramas/modulo-notificaciones-calidad/); falta importarlos en `SESCAM.vpp`, exportar los PNG definitivos y revisarlos |
 | Especificación en Visual Paradigm | CU-02.1, CU-02.2, CU-04 | Sin evidencia en el repositorio |
 | RBAC en consulta, marcado y alerta | CU-02.2, CU-24 | Pendiente de acordar con los módulos consumidores |

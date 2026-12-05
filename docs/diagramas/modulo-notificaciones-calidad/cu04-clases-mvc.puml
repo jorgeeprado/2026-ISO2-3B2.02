@@ -56,7 +56,9 @@ package "dominio" {
     +registrar(incidencia, solicitanteId, ip) : IncidenciaDTO
     +consultarPorPaciente(pacienteId, solicitanteId, ip) : List<IncidenciaDTO>
   }
-  class GestionIncidenciasService
+  class GestionIncidenciasService {
+    -exigirEncuestaUnica(encuesta) : void
+  }
   class Incidencia {
     -dto : IncidenciaDTO
     -registradaPor : String
