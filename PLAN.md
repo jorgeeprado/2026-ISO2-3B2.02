@@ -47,7 +47,7 @@
 - **Release v0.2.0 (planificada 04/11/2026 — consolidación parcial 08–22/11/2026 · no publicada, desviación `D-045`) · Hito 1 (Cimientos Maestros - Oleada 1):**  
   Gestión de usuarios/seguridad RBAC (`CU-18`, `CU-12`) y Agendas diarias de salas/facultativos (`CU-14`) integradas en `develop`. La deuda de alineación de `CU-17` quedó cerrada el 03/12/2026 (PR #96, `D-047`–`D-050`).
 - **Release v0.3.0 (planificada 13/11/2026 — Bloque 1 · no publicada, desviación `D-045`) · Hito 2 (Core Clínico Prescripción/Citas - Oleada 2):**  
-  Prescripciones médicas (`CU-06`, `CU-07`), Listas de espera (`CU-15`), Citación administrativa definitiva (`CU-13`) y consulta/autogestión (`CU-01`, `CU-08`). **Deuda pendiente:** añadir `AutogestionCitasController` y tests/fix `pacienteId` en `CU-01` (Pedro/Pablo). *(Nota: PR #59 de `CU-07` ya quedó integrada en `develop`).*
+  Prescripciones médicas (`CU-06`, `CU-07`), Listas de espera (`CU-15`), Citación administrativa definitiva (`CU-13`) y consulta/autogestión (`CU-01`, `CU-08`). `CU-01` cerrado el 05/12 con la PR #108 (`AutogestionCitasController`, tests y corrección de `listarCitasPorPaciente`, #106). *(Nota: PR #59 de `CU-07` ya quedó integrada en `develop`).*
 - **Release v0.4.0 (Liberada en `main` el 30/11/2026 · PR #82 / `97ea2ca`) · Hito 3 (Ejecución, Visor DICOM e Informes - Oleada 3):**  
   Checklist/Consentimiento (`CU-22`), Realización de prueba (`CU-10`), Auditoría inmutable (`CU-19`), Notificaciones (`CU-02`), Visor/Informes DICOM (`CU-09` con alerta `CU-24`) e Historial base (`CU-03`), retrofusionada en `develop` mediante PR #83 (`0.5.0-SNAPSHOT`). Tag `v0.4.0` verificado en `main` (`97ea2ca`).
 - **Release v0.5.0 (En curso en `develop` — ciclo `0.5.0-SNAPSHOT`) · Hito 4 (Cierre Funcional de Oleada 4 y Calidad ISO 25010):**  
@@ -83,7 +83,7 @@
 | **It. 6** | **CU-07:** Prescribir seguimiento periódico automatizado | `modulo-prescripcion-seguimiento` | Inés | 25/11/2026 | 30/11/2026 | ✅ Implementado en `develop` (PR #59; JaCoCo OK, falta suite ISO 25010) | `v0.5.0` | R, A, D, I, T |
 | **It. 7** | **CU-15:** Gestionar listas de espera, prioridades y huecos | `modulo-citas-agendas` | Pedro / Pablo | 10/11/2026 | 10/11/2026 | ✅ Implementado en `develop` / `main` (PR #41; JaCoCo OK) | `v0.3.0` | R, A, D, I, T |
 | **It. 8** | **CU-13:** Asignar, reprogramar y cancelar citas definitivamente | `modulo-citas-agendas` | Pedro / Pablo | 10/11/2026 | 10/11/2026 | ✅ Implementado en `develop` / `main` (PR #43; JaCoCo OK) | `v0.3.0` | R, A, D, I, T |
-| **It. 9** | **CU-01:** Consultar y autogestionar citas por paciente | `modulo-citas-agendas` | Pedro / Pablo | 10/11/2026 | En curso | ⚠️ Parcial en `develop` (PR #44; `AutogestionCitasServiceImpl` con 0% tests, sin Controller y bug `pacienteId`) | `v0.3.0` → `v0.5.0` | R, A, D, I, T |
+| **It. 9** | **CU-01:** Consultar y autogestionar citas por paciente | `modulo-citas-agendas` | Pedro / Pablo | 10/11/2026 | 05/12/2026 | ✅ Completado en `develop` (PR #44 y PR #108: `AutogestionCitasController`, 6 tests y corrección de `listarCitasPorPaciente`, #106) | `v0.3.0` → `v0.5.0` | R, A, D, I, T |
 | **It. 10** | **CU-08:** Consultar estado de solicitudes y agendas disponibles | `modulo-citas-agendas` | Pedro / Pablo | 11/11/2026 | 11/11/2026 | ✅ Implementado en `develop` / `main` (PR #46; JaCoCo OK) | `v0.3.0` | R, A, D, I, T |
 
 ### Oleada 3: Realización Clínica, DICOM, Seguridad e Informes (Módulo 3 de Jorge)
