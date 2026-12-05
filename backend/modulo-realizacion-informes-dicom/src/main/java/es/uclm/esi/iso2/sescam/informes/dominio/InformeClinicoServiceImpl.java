@@ -138,7 +138,11 @@ public class InformeClinicoServiceImpl {
 
     /**
      * Valida y firma digitalmente un informe radiológico (CU-09).
-     * Publica en HCE, notifica al paciente y dispara alerta prioritaria en CU-24 si hay hallazgo crítico (RN-06 / D-033).
+     *
+     * <p>Tras firmarlo, dispara primero la alerta prioritaria de CU-24 si hay hallazgo crítico (RN-06 / D-033),
+     * después lo publica en la HCE (RNF-07) y por último avisa al paciente (CU-02). Si falla un envío se intentan
+     * igualmente los demás; cada fallo se audita (RN-07) y, al terminar, se propaga el primero, con los siguientes
+     * como excepciones suprimidas (D-053). El informe queda firmado aunque falle algún envío.</p>
      */
     public InformeRadiologicoDTO firmarInformeDigitalmente(String informeId,
                                                            String medicoRadiologoId,
@@ -175,23 +179,32 @@ public class InformeClinicoServiceImpl {
 
         auditar(medicoRadiologoId, firmado.getPacienteId(), "FIRMA", "INFORME_DICOM:" + firmado.getId());
 
+        // RN-06 / D-033: la alerta al prescriptor es prioritaria y sale antes que la HCE y el aviso al paciente.
+        // Un envío fallido no impide los siguientes ni se silencia: se audita y se propaga al terminar (D-053).
+        RuntimeException falloNotificacion = null;
+        if (notificacionesCalidadService != null && firmado.isHallazgoCritico()) {
+            String detalle = !isBlank(firmado.getHallazgos())
+                    ? firmado.getHallazgos()
+                    : firmado.getConclusionDiagnostica();
+            falloNotificacion = intentarNotificar(firmado, "ALERTA_CU24_FALLIDA", null,
+                    () -> notificacionesCalidadService.emitirAlertaHallazgoCritico(
+                            firmado.getMedicoPrescriptorId(),
+                            firmado.getId(),
+                            detalle));
+        }
+
         if (hceClient != null) {
             intentarPublicarEnHceConCola(firmado);
         }
 
         if (notificacionesCalidadService != null) {
-            notificacionesCalidadService.notificarInformeDisponible(firmado.getPacienteId(), firmado.getId());
-            if (firmado.isHallazgoCritico()) {
-                String detalle = !isBlank(firmado.getHallazgos())
-                        ? firmado.getHallazgos()
-                        : firmado.getConclusionDiagnostica();
-                notificacionesCalidadService.emitirAlertaHallazgoCritico(
-                        firmado.getMedicoPrescriptorId(),
-                        firmado.getId(),
-                        detalle);
-            }
+            falloNotificacion = intentarNotificar(firmado, "AVISO_CU02_FALLIDO", falloNotificacion,
+                    () -> notificacionesCalidadService.notificarInformeDisponible(firmado.getPacienteId(), firmado.getId()));
         }
 
+        if (falloNotificacion != null) {
+            throw falloNotificacion;
+        }
         return firmado;
     }
 
@@ -328,6 +341,30 @@ public class InformeClinicoServiceImpl {
         consultarAntecedentesHceConTolerancia(pacienteId, usuarioSolicitanteId);
         auditar(usuarioSolicitanteId, pacienteId, "LECTURA", "HISTORIA_CLINICA:" + pacienteId);
         return historial;
+    }
+
+    /**
+     * Ejecuta un envío de notificación sin que su fallo impida los siguientes (RN-06 / D-033, D-053).
+     * El fallo se audita (RN-07) y se acumula: se conserva el primero y los demás quedan como suprimidos.
+     */
+    private RuntimeException intentarNotificar(InformeRadiologicoDTO firmado,
+                                               String accionAuditoria,
+                                               RuntimeException falloPrevio,
+                                               Runnable envio) {
+        try {
+            envio.run();
+            return falloPrevio;
+        } catch (RuntimeException ex) {
+            auditar(firmado.getMedicoRadiologoId(), firmado.getPacienteId(),
+                    accionAuditoria, "INFORME_DICOM:" + firmado.getId());
+            if (falloPrevio == null) {
+                return ex;
+            }
+            if (falloPrevio != ex) {
+                falloPrevio.addSuppressed(ex);
+            }
+            return falloPrevio;
+        }
     }
 
     private void intentarPublicarEnHceConCola(InformeRadiologicoDTO firmado) {

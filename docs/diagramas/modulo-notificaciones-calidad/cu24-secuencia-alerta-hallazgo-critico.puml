@@ -9,8 +9,10 @@ participant "INotificacionRepository" as Repositorio
 participant "ICanalNotificacion" as Canal
 
 note over Informes
-  Al firmar un informe con hallazgoCritico, después de
-  notificarInformeDisponible (CU-02). También existe
+  Al firmar un informe con hallazgoCritico, antes de la
+  publicación en la HCE y de notificarInformeDisponible (CU-02).
+  Si la alerta falla, el Módulo 3 lo audita, sigue con la HCE
+  y el aviso y propaga el error (D-053). También existe
   POST /api/notificaciones/alertas-hallazgo-critico.
 end note
 

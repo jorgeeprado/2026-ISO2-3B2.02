@@ -478,4 +478,19 @@
 - **Consecuencias:**
   - La #100 sigue abierta hasta importar los diagramas en `SESCAM.vpp` (`Team > Commit`).
   - El diagrama maestro indica que CU-13 incluye CU-02, pero el Módulo 1 todavía no invoca el servicio de notificaciones.
-  - En `InformeClinicoServiceImpl` (Módulo 3) el aviso de informe disponible se emite antes que la alerta crítica: si el primero lanza una excepción, la alerta de CU-24 no se envía (RN-06). Detectado por lectura del código, sin prueba; pendiente de tratar con su responsable.
+  - En `InformeClinicoServiceImpl` (Módulo 3) el aviso de informe disponible se emite antes que la alerta crítica: si el primero lanza una excepción, la alerta de CU-24 no se envía (RN-06). Detectado por lectura del código, sin prueba; pendiente de tratar con su responsable. Resuelto en `D-053` (#110).
+
+---
+
+### D-053 · Orden y tolerancia a fallos de los envíos al firmar un informe (CU-09, CU-24 y RN-06)
+- **Fecha:** 05/12/2026 · **Iteraciones:** 15 y 18 · **Responsable:** Jorge Prado Novillo
+- **Contexto:** `D-052` detectó que `InformeClinicoServiceImpl.firmarInformeDigitalmente` avisaba al paciente (CU-02) antes de emitir la alerta crítica (CU-24) y sin capturar errores. Si fallaba el aviso, la alerta al médico prescriptor no salía (RN-06) y el fallo no quedaba en la auditoría (#110). El diagrama de secuencia de CU-09 ya dibujaba la alerta en primer lugar.
+- **Decisión:**
+  - Tras guardar el informe `FIRMADO` y auditar la firma, el orden es: alerta de CU-24 (si `hallazgoCritico`), publicación en la HCE (RNF-07, ya tolerante a fallos con cola de reintentos) y aviso al paciente.
+  - Un envío fallido no impide los siguientes. Cada fallo se audita en `IAuditoriaService` como `ALERTA_CU24_FALLIDA` o `AVISO_CU02_FALLIDO` sobre `INFORME_DICOM:<id>` (RN-07).
+  - No se silencia ningún fallo (`D-033`): al terminar se propaga el primero (el de la alerta, si falló) y los siguientes quedan como excepciones suprimidas.
+  - El informe queda firmado aunque falle un envío: la firma no se deshace.
+- **Consecuencias:**
+  - 4 tests nuevos en `InformeClinicoServiceImplTest` cubren el orden de los envíos y las combinaciones de fallo; con el código anterior fallan los cuatro.
+  - El fallo queda trazado en los dos módulos: en la auditoría del Módulo 3 y en el estado `PARCIAL` o `FALLIDA` de la notificación en el Módulo 4.
+  - A diferencia de la HCE, las notificaciones fallidas no se reintentan automáticamente; queda como posible mejora.
