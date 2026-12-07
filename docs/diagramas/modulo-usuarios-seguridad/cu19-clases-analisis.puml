@@ -1,5 +1,5 @@
 @startuml
-' Fase PUD: Construcción | Iteración: 19 | Versión: v0.4.0 | Módulo 5: modulo-usuarios-seguridad
+' Fase PUD: Construcción | Iteración: 13 | Versión: v0.4.0 | Módulo 5: modulo-usuarios-seguridad
 ' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
 title CU-19 - Clases de Análisis (BCE): Auditoría Clínica Inmutable
 allowmixing

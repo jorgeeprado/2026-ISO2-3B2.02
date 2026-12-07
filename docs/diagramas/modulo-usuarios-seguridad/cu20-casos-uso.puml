@@ -1,5 +1,5 @@
 @startuml
-' Fase PUD: Construcción | Iteración: 20 | Versión: v1.0.0 | Módulo 5: modulo-usuarios-seguridad
+' Fase PUD: Construcción | Iteración: 21 | Versión: v1.0.0 | Módulo 5: modulo-usuarios-seguridad
 title CU-20 - Casos de Uso: Gestionar integración con sistemas externos
 left to right direction
 skinparam shadowing false

@@ -1,5 +1,5 @@
 @startuml
-' Fase PUD: Construcción | Iteración: 20 | Versión: v1.0.0 | Módulo 5: modulo-usuarios-seguridad
+' Fase PUD: Construcción | Iteración: 21 | Versión: v1.0.0 | Módulo 5: modulo-usuarios-seguridad
 ' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
 title CU-20 - Clases de Análisis (BCE): Integración con Sistemas Externos
 allowmixing

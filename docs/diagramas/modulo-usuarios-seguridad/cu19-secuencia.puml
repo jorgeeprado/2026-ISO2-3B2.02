@@ -1,5 +1,5 @@
 @startuml
-' Fase PUD: Construcción | Iteración: 19 | Versión: v0.4.0 | Módulo 5: modulo-usuarios-seguridad
+' Fase PUD: Construcción | Iteración: 13 | Versión: v0.4.0 | Módulo 5: modulo-usuarios-seguridad
 title CU-19 - Secuencia: Registro síncrono, consulta CSV e inmutabilidad de auditoría
 autonumber
 skinparam shadowing false

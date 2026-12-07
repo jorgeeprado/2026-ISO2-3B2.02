@@ -1,5 +1,5 @@
 @startuml
-' Fase PUD: Construcción | Iteración: 20 | Versión: v1.0.0 | Módulo 5: modulo-usuarios-seguridad
+' Fase PUD: Construcción | Iteración: 21 | Versión: v1.0.0 | Módulo 5: modulo-usuarios-seguridad
 title CU-20 - Secuencia: Configuración, Health-Check, Sincronización Admisión y SSO
 autonumber
 skinparam shadowing false
