@@ -1,0 +1,36 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 19 | Versión: v0.4.0 | Módulo 5: modulo-usuarios-seguridad
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+title CU-19 - Clases de Análisis (BCE): Auditoría Clínica Inmutable
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Admin Sistema" as AdminSistema #D6EAF8
+actor "Módulos Clientes" as Clientes <<Sistema>> #FFF2CC
+
+class "ConsolaAuditoriaClinica" as UI <<boundary>> #D6EAF8
+class "InterfazAuditoriaService" as Port <<boundary>> #FFF2CC
+class "GestorAuditoriaInmutable" as Ctrl <<control>> #D5E8D4
+class "AuditoriaAcceso" as Ent <<entity>> #D5E8D4 {
+  id : String
+  timestamp : LocalDateTime
+  usuarioId : String
+  rolUsuario : String
+  pacienteIdAfectado : String
+  accion : String
+  recursoAccedido : String
+  ipOrigen : String
+}
+
+AdminSistema -- UI
+Clientes -- Port
+UI --> Ctrl : consultar / exportarCsv /\nverificar inmutabilidad
+Port --> Ctrl : registrarAccesoClinico /\nconsultarAuditorias
+Ctrl --> Ent : inserta (append-only) y clona\ndefensivamente (RN-07)
+
+note bottom of UI
+  Colores por capa:
+  Presentación (#D6EAF8) | Interfaces (#FFF2CC) | Dominio (#D5E8D4)
+end note
+@enduml

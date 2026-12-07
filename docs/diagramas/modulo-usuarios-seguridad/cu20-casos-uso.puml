@@ -1,0 +1,45 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 20 | Versión: v1.0.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-20 - Casos de Uso: Gestionar integración con sistemas externos
+left to right direction
+skinparam shadowing false
+
+actor "Admin Sistema" as AdminSistema #D6EAF8
+actor "SSO Corporativo" as SSO <<Sistema Externo>> #FFF2CC
+actor "RIS/PACS" as PACS <<Sistema Externo>> #FFF2CC
+actor "Historia Clínica (HCE)" as HCE <<Sistema Externo>> #FFF2CC
+actor "Sistema Admisión (HIS)" as Admision <<Sistema Externo>> #FFF2CC
+
+rectangle "Módulo 5: Usuarios, Seguridad y Auditoría (CU-20)" #D5E8D4 {
+  usecase "CU-20: Gestionar integración\ncon sistemas externos" as CU20 #D6EAF8
+  usecase "Autenticar usuario vía\nSSO corporativo (RNF-04)" as AutenticarSSO #D6EAF8
+  usecase "Comprobar salud (health-check)\ny latencia SLA" as HealthCheck #D6EAF8
+  usecase "Sincronizar paciente desde\ncenso de Admisión/HIS" as Sincronizar #D6EAF8
+  usecase "Configurar conectores externos\n(endpoint, protocolo, timeout)" as Configurar #D6EAF8
+}
+
+usecase "CU-18: Verificar permisos\nRBAC (RNF-05)" as CU18 #FFF2CC
+usecase "CU-19: Auditar actividades\ny accesos (RN-07 / RNF-06)" as CU19 #FFF2CC
+
+AdminSistema -- CU20
+CU20 <.. AutenticarSSO : <<extend>>
+CU20 <.. HealthCheck : <<extend>>
+CU20 <.. Sincronizar : <<extend>>
+CU20 <.. Configurar : <<extend>>
+
+AutenticarSSO --> SSO : validarTokenFederado
+HealthCheck --> SSO : validarTokenFederado
+HealthCheck --> PACS : validarEstudioDicom
+HealthCheck --> HCE : consultarAntecedentesAlergiasHce
+HealthCheck --> Admision : sincronizarCensoPaciente
+Sincronizar --> Admision : sincronizarCensoPaciente
+
+CU20 ..> CU18 : <<include>> (RNF-05)
+CU20 ..> CU19 : <<include>> (RN-07)
+
+note right of CU20
+  RNF-04: Timeout objetivo SSO <= 300 ms.
+  RNF-05: Acceso restringido al rol ADMIN_SISTEMA
+  y credenciales enmascaradas en respuestas.
+end note
+@enduml

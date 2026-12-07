@@ -1,0 +1,30 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 19 | Versión: v0.4.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-19 - Casos de Uso: Auditar actividades y accesos a datos clínicos
+left to right direction
+skinparam shadowing false
+
+actor "Admin Sistema" as AdminSistema #D6EAF8
+actor "Módulos Clientes\n(CU-03 / CU-09 / CU-12 / CU-18 / CU-20)" as Clientes <<Sistema>> #FFF2CC
+
+rectangle "Módulo 5: Usuarios, Seguridad y Auditoría (CU-19)" #D5E8D4 {
+  usecase "CU-19: Auditar actividades y\naccesos a datos clínicos (RN-07)" as CU19 #D6EAF8
+  usecase "Registrar acceso clínico\nsíncrono e inmutable" as Registrar #D6EAF8
+  usecase "Consultar trazas de auditoría\n(fecha, paciente, usuario, acción)" as Consultar #D6EAF8
+  usecase "Exportar registros de auditoría\nen formato CSV" as ExportarCsv #D6EAF8
+  usecase "Bloquear modificación y borrado\nde registros (RN-07 / RNF-06)" as BloqueoInmutable #D6EAF8
+}
+
+AdminSistema -- CU19
+Clientes -- Registrar
+CU19 <.. Registrar : <<extend>>
+CU19 <.. Consultar : <<extend>>
+CU19 <.. ExportarCsv : <<extend>>
+CU19 <.. BloqueoInmutable : <<extend>>
+
+note right of CU19
+  RN-07 / RNF-06 / D-007: Log estrictamente append-only.
+  Las operaciones actualizar(), eliminar() y vaciar() en
+  IAuditoriaRepository están prohibidas y lanzan excepción.
+end note
+@enduml

@@ -1,0 +1,69 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 20 | Versión: v1.0.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-20 - Secuencia: Configuración, Health-Check, Sincronización Admisión y SSO
+autonumber
+skinparam shadowing false
+
+actor "Admin Sistema" as Admin
+participant "IntegracionSistemasController" as Ctrl #D6EAF8
+participant "IUsuariosSeguridadService" as Iface #FFF2CC
+participant "UsuariosSeguridadService" as Facade #D5E8D4
+participant "IntegracionSistemasService" as Svc #D5E8D4
+participant "IConfiguracionIntegracionRepository" as CfgRepo #FFF2CC
+participant "IUsuarioRepository" as UserRepo #FFF2CC
+participant "Puertos Externos\n(ISsoClient/ISisAdmisionClient/IPacsClient/IHceClient)" as Ports #FFF2CC
+participant "IAuditoriaService" as Aud #FFF2CC
+
+== 1. Configurar sistema externo (RNF-04 / RNF-05) ==
+Admin -> Ctrl : configurarSistemaExterno(usuarioActual, configuracion)
+Ctrl -> Ctrl : validarAdministradorSistema(usuarioActual)\n[RolUsuario.ADMIN_SISTEMA]
+Ctrl -> Iface : configurarSistemaExterno(adminId, configuracion)
+Iface -> Facade : configurarSistemaExterno(adminId, configuracion)
+Facade -> Svc : configurarSistemaExterno(adminId, configuracion)
+Svc -> UserRepo : buscarPorId(adminId) / buscarPorUsername(adminId)
+Svc -> Svc : exigirPermiso(adminId, "CONFIG_SISTEMA", ...)\n+ validarEndpointUrl() + timeout SSO <= 300ms
+Svc -> CfgRepo : guardarConfiguracion(aPersistir)
+CfgRepo --> Svc : configuracion guardada
+Svc -> Aud : registrarAccesoClinico(adminId, "N/A", "CONFIGURACION_SISTEMA_EXTERNO", "INTEGRACION_"+sistema, "CONSOLA_ADMIN")
+Svc -> Svc : enmascararCredencial(guardada)
+Svc --> Ctrl : ConfiguracionSistemaExternoDTO
+
+== 2. Health-Check global de conectores externos ==
+Admin -> Ctrl : comprobarSaludTodosSistemas(usuarioActual)
+Ctrl -> Ctrl : validarAdministradorSistema(usuarioActual)
+Ctrl -> Facade : verificarEstadoTodosSistemasExternos(adminId)
+Facade -> Svc : verificarEstadoTodosSistemasExternos(adminId)
+Svc -> Svc : exigirPermiso(adminId, "SUPERVISAR_CONECTORES", ...)
+loop para cada sistema en [SSO, ADMISION, PACS, HCE]
+  Svc -> CfgRepo : buscarConfiguracionPorSistema(sistema)
+  Svc -> Ports : seleccionarSonda(sistema) -> sonda.get()
+  Ports --> Svc : respuesta / latenciaMs
+  Svc -> CfgRepo : guardarEstadoIntegracion(EstadoIntegracionDTO)
+  Svc -> Aud : registrarAccesoClinico(adminId, "N/A", "HEALTH_CHECK_OK / FALLO", "INTEGRACION_"+sistema, "CONSOLA_ADMIN")
+end
+Svc --> Ctrl : List<EstadoIntegracionDTO>
+
+== 3. Sincronización manual de paciente con Admisión/HIS ==
+Admin -> Ctrl : ejecutarSincronizacionManualAdmision(usuarioActual, cip)
+Ctrl -> Ctrl : validarAdministradorSistema(usuarioActual)
+Ctrl -> Facade : sincronizarPacienteDesdeAdmision(adminId, cip)
+Facade -> Svc : sincronizarPacienteDesdeAdmision(adminId, cip)
+Svc -> Svc : exigirPermiso(adminId, "SINCRONIZAR_ADMISION", ...)
+Svc -> Ports : sisAdmisionClient.sincronizarCensoPaciente(cipLimpio)
+Ports --> Svc : PacienteDTO
+Svc -> CfgRepo : guardarPacienteSincronizado(paciente)
+Svc -> CfgRepo : guardarEstadoIntegracion(OPERATIVO)
+Svc -> Aud : registrarAccesoClinico(adminId, pacienteAudit, "SINCRONIZACION_ADMISION_OK", "INTEGRACION_ADMISION", "CONSOLA_ADMIN")
+Svc --> Ctrl : PacienteDTO sincronizado
+
+== 4. Autenticación federada SSO ==
+Admin -> Ctrl : autenticarConSsoCorporativo(username, tokenSso)
+Ctrl -> Facade : autenticarUsuario(username, tokenSso)
+Facade -> Svc : autenticarUsuarioSso(username, tokenSso)
+Svc -> Ports : ssoClient.validarTokenFederado(tokenSso)
+Ports --> Svc : UsuarioDTO autenticado (SLA <= 300ms)
+Svc -> UserRepo : guardar(autenticado)
+Svc -> CfgRepo : guardarEstadoIntegracion(SSO, OPERATIVO)
+Svc -> Aud : registrarAccesoClinico("SISTEMA_SEGURIDAD", id, "LOGIN_SSO_EXITOSO", "SSO_CORPORATIVO", "127.0.0.1")
+Svc --> Ctrl : UsuarioDTO
+@enduml
