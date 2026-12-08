@@ -1,0 +1,115 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 2 | Versión: v0.2.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-18 - Diseño MVC: Gestionar roles y permisos de usuarios (RBAC)
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class UsuariosSeguridadController {
+    - usuariosSeguridadService : IUsuariosSeguridadService
+    + UsuariosSeguridadController(usuariosSeguridadService : IUsuariosSeguridadService)
+    + registrarUsuario(usuario : UsuarioDTO) : UsuarioDTO
+    + modificarUsuario(usuario : UsuarioDTO) : UsuarioDTO
+    + asignarRol(usuarioId : String, nuevoRol : RolUsuario) : UsuarioDTO
+    + cambiarEstadoUsuario(usuarioId : String, activo : boolean) : boolean
+    + verificarAcceso(usuarioId : String, accionRequerida : String) : boolean
+    + autenticarSso(username : String, tokenSso : String) : UsuarioDTO
+    + consultarUsuario(usuarioId : String) : Optional<UsuarioDTO>
+    + obtenerPermisosUsuario(usuarioId : String) : Set<String>
+    + listarUsuariosPorRol(rol : RolUsuario) : List<UsuarioDTO>
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface IUsuariosSeguridadService {
+    + autenticarUsuario(username : String, tokenSso : String) : UsuarioDTO
+    + verificarPermiso(usuarioId : String, accionRequerida : String) : boolean
+  }
+  interface IAuditoriaService {
+    + registrarAccesoClinico(usuarioId : String, pacienteIdAfectado : String, accion : String, recursoAccedido : String, ipOrigen : String) : void
+  }
+  interface ISsoClient {
+    + validarTokenFederado(token : String) : UsuarioDTO
+  }
+  class UsuarioDTO {
+    - id : String
+    - username : String
+    - nombre : String
+    - apellidos : String
+    - email : String
+    - rol : RolUsuario
+    - activo : boolean
+  }
+  enum RolUsuario {
+    PACIENTE
+    MEDICO
+    ADMINISTRATIVO_ADMISION
+    ADMIN_SISTEMA
+  }
+}
+
+package "Dominio" #D5E8D4 {
+  class UsuariosSeguridadService {
+    + {static} PERMISOS_PACIENTE : Set<String>
+    + {static} PERMISOS_MEDICO_ESPECIFICOS : Set<String>
+    + {static} PERMISOS_ADMINISTRATIVO_ADMISION : Set<String>
+    + {static} PERMISOS_ADMIN_SISTEMA : Set<String>
+    - usuarioRepository : IUsuarioRepository
+    - ssoClient : ISsoClient
+    - auditoriaService : IAuditoriaService
+    + registrarUsuario(usuario : UsuarioDTO) : UsuarioDTO
+    + modificarUsuario(usuario : UsuarioDTO) : UsuarioDTO
+    + asignarRol(usuarioId : String, nuevoRol : RolUsuario) : UsuarioDTO
+    + cambiarEstadoUsuario(usuarioId : String, activo : boolean) : boolean
+    + obtenerUsuarioPorId(id : String) : Optional<UsuarioDTO>
+    + obtenerUsuarioPorUsername(username : String) : Optional<UsuarioDTO>
+    + listarUsuarios() : List<UsuarioDTO>
+    + listarUsuariosPorRol(rol : RolUsuario) : List<UsuarioDTO>
+    + obtenerPermisosDeUsuario(usuarioId : String) : Set<String>
+    + verificarPermiso(usuarioId : String, accionRequerida : String) : boolean
+    + {static} tienePermisoRol(rol : RolUsuario, accionRequerida : String) : boolean
+    + autenticarUsuario(username : String, tokenSso : String) : UsuarioDTO
+    - buscarUsuarioPorIdOUsername(idOUsername : String) : Optional<UsuarioDTO>
+    - validarDatosUsuario(usuario : UsuarioDTO) : void
+    - registrarAuditoriaSegura(accion : String, entidadId : String, recurso : String) : void
+  }
+  class UsuarioInvalidoException
+  class UsuarioNoEncontradoException
+  class UsuarioYaExisteException
+  class AutenticacionException
+}
+
+package "Persistencia" #FCE4D6 {
+  interface IUsuarioRepository #FFF2CC {
+    + guardar(usuario : UsuarioDTO) : UsuarioDTO
+    + buscarPorId(id : String) : Optional<UsuarioDTO>
+    + buscarPorUsername(username : String) : Optional<UsuarioDTO>
+    + listarTodos() : List<UsuarioDTO>
+    + listarPorRol(rol : RolUsuario) : List<UsuarioDTO>
+    + existePorUsername(username : String) : boolean
+    + existePorId(id : String) : boolean
+    + limpiar() : void
+  }
+  class UsuarioRepositoryInMemory
+  class SsoCorporativoClientAdapter
+}
+
+UsuariosSeguridadController -[hidden]down-> IUsuariosSeguridadService
+UsuariosSeguridadService -[hidden]right-> UsuarioRepositoryInMemory
+UsuariosSeguridadController --> IUsuariosSeguridadService : usuariosSeguridadService
+UsuariosSeguridadController ..> UsuariosSeguridadService : downcast gestión cuentas/roles
+UsuariosSeguridadService ..|> IUsuariosSeguridadService
+UsuariosSeguridadService --> IUsuarioRepository : usuarioRepository
+UsuariosSeguridadService --> ISsoClient : ssoClient
+UsuariosSeguridadService --> IAuditoriaService : auditoriaService
+UsuariosSeguridadService ..> UsuarioInvalidoException
+UsuariosSeguridadService ..> UsuarioNoEncontradoException
+UsuariosSeguridadService ..> UsuarioYaExisteException
+UsuariosSeguridadService ..> AutenticacionException
+UsuariosSeguridadService ..> UsuarioDTO
+UsuarioDTO --> RolUsuario : rol
+UsuarioRepositoryInMemory ..|> IUsuarioRepository
+SsoCorporativoClientAdapter ..|> ISsoClient
+@enduml

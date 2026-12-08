@@ -1,0 +1,105 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 3 | Versión: v0.2.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-12 - Diseño MVC: Alta, modificación y baja lógica de pacientes
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class PacienteController {
+    - usuariosSeguridadService : IUsuariosSeguridadService
+    + PacienteController(usuariosSeguridadService : IUsuariosSeguridadService)
+    + darAltaPaciente(paciente : PacienteDTO) : PacienteDTO
+    + modificarPaciente(paciente : PacienteDTO) : PacienteDTO
+    + darBajaLogicaPaciente(pacienteId : String) : boolean
+    + obtenerPaciente(pacienteId : String) : PacienteDTO
+    + esPacienteActivo(pacienteId : String) : boolean
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface IUsuariosSeguridadService {
+    + darAltaPaciente(paciente : PacienteDTO) : PacienteDTO
+    + modificarPaciente(paciente : PacienteDTO) : PacienteDTO
+    + darBajaLogicaPaciente(pacienteId : String) : boolean
+    + obtenerPaciente(pacienteId : String) : PacienteDTO
+  }
+  interface IAuditoriaService {
+    + registrarAccesoClinico(usuarioId : String, pacienteIdAfectado : String, accion : String, recursoAccedido : String, ipOrigen : String) : void
+  }
+  interface ISisAdmisionClient {
+    + sincronizarCensoPaciente(cip : String) : PacienteDTO
+  }
+  class PacienteDTO {
+    - id : String
+    - cip : String
+    - dni : String
+    - nombre : String
+    - apellidos : String
+    - fechaNacimiento : LocalDate
+    - telefono : String
+    - email : String
+    - activo : boolean
+  }
+}
+
+package "Dominio" #D5E8D4 {
+  class UsuariosSeguridadService {
+    - pacienteService : PacienteService
+    + darAltaPaciente(paciente : PacienteDTO) : PacienteDTO
+    + modificarPaciente(paciente : PacienteDTO) : PacienteDTO
+    + darBajaLogicaPaciente(pacienteId : String) : boolean
+    + obtenerPaciente(pacienteId : String) : PacienteDTO
+    + listarPacientes(soloActivos : boolean) : List<PacienteDTO>
+  }
+  class PacienteService {
+    - pacienteRepository : IPacienteRepository
+    - sisAdmisionClient : ISisAdmisionClient
+    - auditoriaService : IAuditoriaService
+    + darAltaPaciente(paciente : PacienteDTO) : PacienteDTO
+    + modificarPaciente(paciente : PacienteDTO) : PacienteDTO
+    + darBajaLogicaPaciente(pacienteId : String) : boolean
+    + obtenerPaciente(pacienteId : String) : PacienteDTO
+    + listarPacientes(soloActivos : boolean) : List<PacienteDTO>
+    - validarDatosAlta(paciente : PacienteDTO) : void
+    - generarCipSescam(dni : String) : String
+    - registrarAuditoriaSegura(accion : String, pacienteId : String, detalle : String) : void
+  }
+  class PacienteInvalidoException
+  class PacienteNoEncontradoException
+  class PacienteYaExisteException
+}
+
+package "Persistencia" #FCE4D6 {
+  interface IPacienteRepository #FFF2CC {
+    + guardar(paciente : PacienteDTO) : PacienteDTO
+    + buscarPorId(id : String) : Optional<PacienteDTO>
+    + buscarPorCip(cip : String) : Optional<PacienteDTO>
+    + buscarPorDni(dni : String) : Optional<PacienteDTO>
+    + buscarPorIdOCip(idOCip : String) : Optional<PacienteDTO>
+    + listarTodos() : List<PacienteDTO>
+    + listarActivos() : List<PacienteDTO>
+    + existePorCip(cip : String) : boolean
+    + existePorDni(dni : String) : boolean
+    + limpiar() : void
+  }
+  class PacienteRepositoryInMemory
+  class SisAdmisionClientAdapter
+}
+
+PacienteController -[hidden]down-> IUsuariosSeguridadService
+PacienteService -[hidden]right-> PacienteRepositoryInMemory
+PacienteController --> IUsuariosSeguridadService : usuariosSeguridadService
+UsuariosSeguridadService ..|> IUsuariosSeguridadService
+UsuariosSeguridadService *-- PacienteService : pacienteService
+PacienteService --> IPacienteRepository : pacienteRepository
+PacienteService --> ISisAdmisionClient : sisAdmisionClient
+PacienteService --> IAuditoriaService : auditoriaService
+PacienteService ..> PacienteInvalidoException
+PacienteService ..> PacienteNoEncontradoException
+PacienteService ..> PacienteYaExisteException
+PacienteService ..> PacienteDTO
+PacienteRepositoryInMemory ..|> IPacienteRepository
+SisAdmisionClientAdapter ..|> ISisAdmisionClient
+@enduml

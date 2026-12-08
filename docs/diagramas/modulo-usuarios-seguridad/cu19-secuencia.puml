@@ -1,0 +1,52 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 13 | Versión: v0.4.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-19 - Secuencia: Registro síncrono, consulta CSV e inmutabilidad de auditoría
+autonumber
+skinparam shadowing false
+
+actor "Admin Sistema" as Admin
+participant "AuditoriaController" as Ctrl #D6EAF8
+participant "IAuditoriaService" as Iface #FFF2CC
+participant "AuditoriaService" as Svc #D5E8D4
+participant "IAuditoriaRepository" as IRepo #FFF2CC
+participant "AuditoriaRepositoryInMemory" as Repo #FCE4D6
+
+== 1. Registro síncrono e inmutable (append-only / RN-07) ==
+Admin -> Ctrl : registrarAccesoClinico(usuarioId, pacienteId, accion, recurso, ip)
+Ctrl -> Iface : registrarAccesoClinico(...)
+Iface -> Svc : registrarAccesoClinico(...)
+Svc -> Svc : validarParametrosObligatorios(usuarioId, accion, recursoAccedido)
+Svc -> Svc : resolverRolUsuario(usuarioId) y generar ID AUD-...
+Svc -> IRepo : guardar(dto)
+IRepo -> Repo : guardar(registro)
+Repo -> Repo : clonar(registro) y añadir a registros / indicePorId
+Repo --> Svc : copiaInmutable
+Svc --> Ctrl : void
+
+== 2. Consulta y exportación CSV ==
+Admin -> Ctrl : exportarAuditoriasCsv(desde, hasta, pacienteId)
+Ctrl -> Svc : exportarAuditoriasCsv(desde, hasta, pacienteId)
+Svc -> Svc : consultarAuditorias(desde, hasta, pacienteId)
+Svc -> IRepo : buscar(desde, hasta, pacienteId)
+IRepo -> Repo : buscar(desde, hasta, pacienteId)
+Repo --> Svc : List<AuditoriaAccesoDTO> (copias defensivas)
+Svc -> Svc : sanitizarCsv(...) y generar CSV
+Svc --> Ctrl : String csv
+
+== 3. Bloqueo de mutación y borrado (RN-07 / RNF-06) ==
+Admin -> Ctrl : intentarModificarRegistro(registro)
+Ctrl -> Svc : intentarModificarRegistro(registro)
+Svc -> IRepo : actualizar(registro)
+IRepo -> Repo : actualizar(registro)
+Repo -->> Svc : UnsupportedOperationException
+Svc -->> Ctrl : OperacionAuditoriaNoPermitidaException
+Ctrl --> Admin : false (modificación bloqueada)
+
+Admin -> Ctrl : intentarEliminarRegistro(id)
+Ctrl -> Svc : intentarEliminarRegistro(id)
+Svc -> IRepo : eliminar(id)
+IRepo -> Repo : eliminar(id)
+Repo -->> Svc : UnsupportedOperationException
+Svc -->> Ctrl : OperacionAuditoriaNoPermitidaException
+Ctrl --> Admin : false (eliminación bloqueada)
+@enduml

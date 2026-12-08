@@ -1,0 +1,177 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 21 | Versión: v1.0.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-20 - Diseño MVC: Gestionar integración con sistemas externos
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ranksep 60
+skinparam nodesep 35
+
+package "Presentación" #D6EAF8 {
+  class IntegracionSistemasController {
+    - usuariosSeguridadService : IUsuariosSeguridadService
+    + IntegracionSistemasController(usuariosSeguridadService : IUsuariosSeguridadService)
+    + configurarSistemaExterno(usuarioActual : UsuarioDTO, configuracion : ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    + consultarConfiguracionSistema(usuarioActual : UsuarioDTO, sistema : String) : ConfiguracionSistemaExternoDTO
+    + listarConfiguracionesSistemas(usuarioActual : UsuarioDTO) : List<ConfiguracionSistemaExternoDTO>
+    + comprobarSaludSistema(usuarioActual : UsuarioDTO, sistema : String) : EstadoIntegracionDTO
+    + comprobarSaludTodosSistemas(usuarioActual : UsuarioDTO) : List<EstadoIntegracionDTO>
+    + ejecutarSincronizacionManualAdmision(usuarioActual : UsuarioDTO, cip : String) : PacienteDTO
+    + autenticarConSsoCorporativo(username : String, tokenSso : String) : UsuarioDTO
+    + verificarPermisoUsuario(usuarioId : String, accionRequerida : String) : boolean
+    - validarAdministradorSistema(usuarioActual : UsuarioDTO) : String
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface IUsuariosSeguridadService {
+    + autenticarUsuario(username : String, tokenSso : String) : UsuarioDTO
+    + verificarPermiso(usuarioId : String, accionRequerida : String) : boolean
+    + configurarSistemaExterno(administradorId : String, configuracion : ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    + obtenerConfiguracionSistemaExterno(administradorId : String, sistema : String) : ConfiguracionSistemaExternoDTO
+    + listarConfiguracionesSistemasExternos(administradorId : String) : List<ConfiguracionSistemaExternoDTO>
+    + verificarEstadoSistemaExterno(administradorId : String, sistema : String) : EstadoIntegracionDTO
+    + verificarEstadoTodosSistemasExternos(administradorId : String) : List<EstadoIntegracionDTO>
+    + sincronizarPacienteDesdeAdmision(usuarioSolicitanteId : String, cip : String) : PacienteDTO
+  }
+  interface IAuditoriaService {
+    + registrarAccesoClinico(usuarioId : String, pacienteIdAfectado : String, accion : String, recursoAccedido : String, ipOrigen : String) : void
+  }
+  interface ISsoClient {
+    + validarTokenFederado(token : String) : UsuarioDTO
+  }
+  interface ISisAdmisionClient {
+    + sincronizarCensoPaciente(cip : String) : PacienteDTO
+  }
+  interface IPacsClient {
+    + validarEstudioDicom(studyInstanceUID : String) : boolean
+    + recuperarSerieDicom(studyInstanceUID : String) : byte[]
+  }
+  interface IHceClient {
+    + publicarInformeEnHce(informe : InformeRadiologicoDTO) : boolean
+    + consultarAntecedentesAlergiasHce(cipPaciente : String) : String
+  }
+  class ConfiguracionSistemaExternoDTO {
+    - id : String
+    - sistema : String
+    - endpointUrl : String
+    - protocolo : String
+    - identificadorCliente : String
+    - credencial : String
+    - timeoutMs : int
+    - habilitado : boolean
+    - ultimaActualizacion : LocalDateTime
+  }
+  class EstadoIntegracionDTO {
+    - sistema : String
+    - disponible : boolean
+    - estado : String
+    - latenciaMs : long
+    - cumpleSla : boolean
+    - mensajeDetalle : String
+    - fechaComprobacion : LocalDateTime
+  }
+}
+
+package "Dominio" #D5E8D4 {
+  class UsuariosSeguridadService {
+    - integracionSistemasService : IntegracionSistemasService
+    + {static} tienePermisoRol(rol : RolUsuario, accionRequerida : String) : boolean
+    + configurarSistemaExterno(administradorId : String, configuracion : ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    + obtenerConfiguracionSistemaExterno(administradorId : String, sistema : String) : ConfiguracionSistemaExternoDTO
+    + listarConfiguracionesSistemasExternos(administradorId : String) : List<ConfiguracionSistemaExternoDTO>
+    + verificarEstadoSistemaExterno(administradorId : String, sistema : String) : EstadoIntegracionDTO
+    + verificarEstadoTodosSistemasExternos(administradorId : String) : List<EstadoIntegracionDTO>
+    + sincronizarPacienteDesdeAdmision(usuarioSolicitanteId : String, cip : String) : PacienteDTO
+    + autenticarUsuario(username : String, tokenSso : String) : UsuarioDTO
+  }
+  class IntegracionSistemasService {
+    + {static} TIMEOUT_SSO_OBJETIVO_MS : long
+    + {static} DEFAULT_TIMEOUT_EXTERNO_MS : int
+    - configuracionRepository : IConfiguracionIntegracionRepository
+    - usuarioRepository : IUsuarioRepository
+    - pacienteRepository : IPacienteRepository
+    - sisAdmisionClient : ISisAdmisionClient
+    - ssoClient : ISsoClient
+    - pacsClient : IPacsClient
+    - hceClient : IHceClient
+    - auditoriaService : IAuditoriaService
+    + autenticarUsuarioSso(username : String, tokenSso : String) : UsuarioDTO
+    + configurarSistemaExterno(administradorId : String, configuracion : ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    + obtenerConfiguracionSistemaExterno(administradorId : String, sistema : String) : ConfiguracionSistemaExternoDTO
+    + listarConfiguracionesSistemasExternos(administradorId : String) : List<ConfiguracionSistemaExternoDTO>
+    + verificarEstadoSistemaExterno(administradorId : String, sistema : String) : EstadoIntegracionDTO
+    + verificarEstadoTodosSistemasExternos(administradorId : String) : List<EstadoIntegracionDTO>
+    + sincronizarPacienteDesdeAdmision(usuarioSolicitanteId : String, cip : String) : PacienteDTO
+    + buscarPacienteSincronizado(identificadorOCip : String) : Optional<PacienteDTO>
+  }
+  class IntegracionExternaException
+  class AccesoDenegadoIntegracionException
+  class SistemaExternoNoDisponibleException
+  class TimeoutIntegracionException
+  class AutenticacionException
+}
+
+package "Persistencia" #FCE4D6 {
+  interface IConfiguracionIntegracionRepository #FFF2CC {
+    + guardarConfiguracion(configuracion : ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    + buscarConfiguracionPorSistema(sistema : String) : Optional<ConfiguracionSistemaExternoDTO>
+    + listarConfiguraciones() : List<ConfiguracionSistemaExternoDTO>
+    + guardarEstadoIntegracion(estado : EstadoIntegracionDTO) : EstadoIntegracionDTO
+    + buscarUltimoEstadoPorSistema(sistema : String) : Optional<EstadoIntegracionDTO>
+    + listarUltimosEstados() : List<EstadoIntegracionDTO>
+    + guardarPacienteSincronizado(paciente : PacienteDTO) : PacienteDTO
+    + buscarPacienteSincronizado(identificadorOCip : String) : Optional<PacienteDTO>
+    + limpiar() : void
+  }
+  interface IUsuarioRepository #FFF2CC
+  interface IPacienteRepository #FFF2CC
+  class ConfiguracionIntegracionRepositoryInMemory
+  abstract class AbstractSistemaExternoAdapter {
+    - sistemaClave : String
+    - configuracionRepository : IConfiguracionIntegracionRepository
+    # verificarConectividadSimulada() : void
+  }
+  class SsoCorporativoClientAdapter
+  class SisAdmisionClientAdapter
+  class PacsRisClientAdapter
+  class HceClientAdapter
+}
+
+' Layout vertical por niveles para evitar cortes horizontales
+IntegracionSistemasController -[hidden]down-> IUsuariosSeguridadService
+ConfiguracionSistemaExternoDTO -[hidden]down-> UsuariosSeguridadService
+IntegracionSistemasService -[hidden]down-> IConfiguracionIntegracionRepository
+
+IntegracionSistemasController --> IUsuariosSeguridadService : usuariosSeguridadService
+IntegracionSistemasController ..> AccesoDenegadoIntegracionException
+UsuariosSeguridadService ..|> IUsuariosSeguridadService
+UsuariosSeguridadService *-- IntegracionSistemasService : integracionSistemasService
+IntegracionSistemasService --> IConfiguracionIntegracionRepository : configuracionRepository
+IntegracionSistemasService --> IUsuarioRepository : usuarioRepository
+IntegracionSistemasService --> IPacienteRepository : pacienteRepository
+IntegracionSistemasService --> ISsoClient : ssoClient
+IntegracionSistemasService --> ISisAdmisionClient : sisAdmisionClient
+IntegracionSistemasService --> IPacsClient : pacsClient
+IntegracionSistemasService --> IHceClient : hceClient
+IntegracionSistemasService --> IAuditoriaService : auditoriaService
+IntegracionSistemasService ..> ConfiguracionSistemaExternoDTO
+IntegracionSistemasService ..> EstadoIntegracionDTO
+IntegracionSistemasService ..> AutenticacionException
+IntegracionSistemasService ..> IntegracionExternaException
+
+AccesoDenegadoIntegracionException --|> IntegracionExternaException
+SistemaExternoNoDisponibleException --|> IntegracionExternaException
+TimeoutIntegracionException --|> IntegracionExternaException
+
+ConfiguracionIntegracionRepositoryInMemory ..|> IConfiguracionIntegracionRepository
+AbstractSistemaExternoAdapter --> IConfiguracionIntegracionRepository
+SsoCorporativoClientAdapter --|> AbstractSistemaExternoAdapter
+SisAdmisionClientAdapter --|> AbstractSistemaExternoAdapter
+PacsRisClientAdapter --|> AbstractSistemaExternoAdapter
+HceClientAdapter --|> AbstractSistemaExternoAdapter
+SsoCorporativoClientAdapter ..|> ISsoClient
+SisAdmisionClientAdapter ..|> ISisAdmisionClient
+PacsRisClientAdapter ..|> IPacsClient
+HceClientAdapter ..|> IHceClient
+@enduml
