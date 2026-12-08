@@ -6,7 +6,7 @@ allowmixing
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 
-actor "Administrativo de Admisión" as Admin #D6EAF8
+actor "Personal Administrativo" as Admin #D6EAF8
 
 class "PanelGestionAgendas" as UI <<boundary>> #D6EAF8
 class "GestorAgendas" as Ctrl <<control>> #D5E8D4

@@ -4,7 +4,7 @@ title CU-13 - Casos de Uso: Asignar, reprogramar y cancelar citas definitivament
 left to right direction
 skinparam shadowing false
 
-actor "Administrativo de Admisión" as Admin #D6EAF8
+actor "Personal Administrativo" as Admin #D6EAF8
 
 rectangle "Módulo 1: Citas y Agendas (CU-13)" #D5E8D4 {
   usecase "CU-13: Asignar, reprogramar y cancelar\ncitas definitivamente" as MAIN #D6EAF8
@@ -16,6 +16,7 @@ rectangle "Módulo 1: Citas y Agendas (CU-13)" #D5E8D4 {
 
 usecase "CU-14: Administrar agendas\n(ocupar / liberar turno)" as CU14 #FFF2CC
 usecase "CU-15: Gestionar listas de espera\n(candidatos, marcar citada)" as CU15 #FFF2CC
+usecase "CU-02: Emitir y consultar\nnotificaciones" as CU02 #FFF2CC
 usecase "CU-23: Reasignación de\nhuecos liberados" as CU23 #FFF2CC
 
 Admin -- MAIN
@@ -25,7 +26,8 @@ MAIN <.. S2 : <<extend>>
 MAIN <.. S3 : <<extend>>
 MAIN ..> CU14 : <<include>>
 MAIN ..> CU15 : <<include>>
-MAIN <.. CU23 : <<extend>> (tras cancelar)
+MAIN ..> CU02 : <<include>>
+MAIN <.. CU23 : <<extend>> (D-031)
 
 note right of MAIN
   RN-02: solo el administrativo asigna, reprograma o cancela definitivamente.

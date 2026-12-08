@@ -38,6 +38,8 @@ package "Dominio" #D5E8D4 {
     - candidatosListaEsperaService : CandidatosListaEsperaService
     - citacionAdministrativaService : CitacionAdministrativaService
     - reloj : Clock
+    ~ {static} SIN_LIMITE : int
+    + ReasignacionHuecosServiceImpl(disponibilidadAgendaService : DisponibilidadAgendaService, candidatosListaEsperaService : CandidatosListaEsperaService, citacionAdministrativaService : CitacionAdministrativaService, reloj : Clock)
     + reasignarHuecoLiberado(idTurno : String, idSolicitudCancelada : String) : Optional<CitaDTO>
     - estaEnVentanaDeReasignacion(turno : TurnoAgendaDTO) : boolean
     - {static} validarTexto(valor : String, mensaje : String) : void

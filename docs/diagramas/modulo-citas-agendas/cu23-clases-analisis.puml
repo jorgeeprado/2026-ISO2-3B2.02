@@ -6,7 +6,7 @@ allowmixing
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 
-actor "Administrativo de Admisión" as Admin #D6EAF8
+actor "Personal Administrativo" as Admin #D6EAF8
 
 class "PanelReasignacionHuecos" as UI <<boundary>> #D6EAF8
 class "PasarelaAgenda" as P0 <<boundary>> #FFF2CC

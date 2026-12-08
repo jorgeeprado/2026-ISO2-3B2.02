@@ -52,6 +52,9 @@ package "Dominio" #D5E8D4 {
     - candidatosListaEsperaService : CandidatosListaEsperaService
     - reloj : Clock
     - generadorIdCita : Supplier<String>
+    ~ {static} SIN_LIMITE : int
+    + CitacionServiceImpl(disponibilidadAgendaService : DisponibilidadAgendaService, agendaService : AgendaService, candidatosListaEsperaService : CandidatosListaEsperaService)
+    + CitacionServiceImpl(citaRepository : ICitaRepository, disponibilidadAgendaService : DisponibilidadAgendaService, agendaService : AgendaService, candidatosListaEsperaService : CandidatosListaEsperaService, reloj : Clock, generadorIdCita : Supplier<String>)
     + asignarCita(idSolicitud : String, idTurno : String, motivo : String) : CitaDTO
     + reprogramarCita(idCita : String, idTurnoNuevo : String, motivo : String) : CitaDTO
     + cancelarCita(idCita : String, motivo : String) : CitaDTO

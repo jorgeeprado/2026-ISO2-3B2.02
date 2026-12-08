@@ -33,6 +33,7 @@ package "Dominio" #D5E8D4 {
   class ConsultaSolicitudesAgendasServiceImpl {
     - prescripcionService : IPrescripcionService
     - disponibilidadAgendaService : DisponibilidadAgendaService
+    + ConsultaSolicitudesAgendasServiceImpl(prescripcionService : IPrescripcionService, disponibilidadAgendaService : DisponibilidadAgendaService)
     + consultarSolicitudesPorMedico(medicoId : String) : List<SolicitudPruebaDTO>
     + consultarAgendasDisponibles(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
     - {static} copiarSolicitud(solicitud : SolicitudPruebaDTO) : SolicitudPruebaDTO

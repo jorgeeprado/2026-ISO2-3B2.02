@@ -5,8 +5,7 @@ left to right direction
 skinparam shadowing false
 
 actor "Paciente" as Paciente #D6EAF8
-actor "Médico (hereda PACIENTE, RN-05)" as Medico #D6EAF8
-actor "Usuarios y Seguridad (M5)" as M5 <<Sistema Externo>> #FFF2CC
+actor "Médico" as Medico #D6EAF8
 
 rectangle "Módulo 1: Citas y Agendas (CU-01)" #D5E8D4 {
   usecase "CU-01: Consultar y autogestionar\ncitas por paciente" as MAIN #D6EAF8
@@ -16,8 +15,6 @@ rectangle "Módulo 1: Citas y Agendas (CU-01)" #D5E8D4 {
   usecase "Solicitar cancelación de cita\n(no cancela, RN-02)" as S3 #D6EAF8
 }
 
-usecase "CU-13: Asignar, reprogramar y\ncancelar citas (ADMINISTRATIVO)" as CU13 #FFF2CC
-usecase "CU-12: Alta de pacientes" as CU12 #FFF2CC
 
 Paciente -- MAIN
 Medico -- MAIN
@@ -25,12 +22,12 @@ MAIN ..> S0 : <<include>>
 MAIN <.. S1 : <<extend>>
 MAIN <.. S2 : <<extend>>
 MAIN <.. S3 : <<extend>>
-MAIN ..> CU13 : <<include>>
-MAIN --> M5 : verificarPaciente (CU-12)
 
 note right of MAIN
   RN-02: el paciente solo registra solicitudes de cambio o cancelación;
   la reprogramación/cancelación definitiva es potestad de CU-13.
   RN-05: el rol MEDICO hereda los permisos de PACIENTE.
+  La consulta de citas reutiliza CU-13 (D-022).
+  Valida que el paciente existe consultando el módulo de usuarios (CU-12).
 end note
 @enduml

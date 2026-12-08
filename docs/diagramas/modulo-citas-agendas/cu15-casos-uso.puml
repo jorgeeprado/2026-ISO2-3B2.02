@@ -4,7 +4,7 @@ title CU-15 - Casos de Uso: Gestionar listas de espera, prioridades y huecos
 left to right direction
 skinparam shadowing false
 
-actor "Administrativo de Admisión" as Admin #D6EAF8
+actor "Personal Administrativo" as Admin #D6EAF8
 
 rectangle "Módulo 1: Citas y Agendas (CU-15)" #D5E8D4 {
   usecase "CU-15: Gestionar listas de espera,\nprioridades y huecos" as MAIN #D6EAF8
@@ -15,9 +15,7 @@ rectangle "Módulo 1: Citas y Agendas (CU-15)" #D5E8D4 {
   usecase "Proponer candidatos\npara un hueco (RN-01)" as S4 #D6EAF8
 }
 
-usecase "CU-06: Prescribir prueba" as CU06 #FFF2CC
-usecase "CU-14: Administrar agendas" as CU14 #FFF2CC
-usecase "CU-13: Citación administrativa" as CU13 #FFF2CC
+usecase "CU-13: Asignar, reprogramar y\ncancelar citas" as CU13 #FFF2CC
 
 Admin -- MAIN
 MAIN ..> S0 : <<include>>
@@ -25,13 +23,12 @@ MAIN <.. S1 : <<extend>>
 MAIN <.. S2 : <<extend>>
 MAIN <.. S3 : <<extend>>
 MAIN <.. S4 : <<extend>>
-MAIN ..> CU06 : <<include>>
-MAIN ..> CU14 : <<include>>
-MAIN <.. CU13 : <<extend>>
+CU13 ..> MAIN : <<include>>
 
 note right of MAIN
   RN-01: orden estricto por prioridad clínica y, a igualdad,
   por fecha de prescripción (OrdenListaEspera, D-018).
   Solo se inscriben solicitudes en estado PENDIENTE_CITACION.
+  CU-13 incluye CU-15 (candidatos). Consulta huecos libres de CU-14 (D-020).
 end note
 @enduml

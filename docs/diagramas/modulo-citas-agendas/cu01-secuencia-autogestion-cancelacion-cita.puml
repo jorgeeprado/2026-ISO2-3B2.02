@@ -8,7 +8,6 @@ actor "Paciente" as Pac
 participant "AutogestionCitasController" as Ctrl #D6EAF8
 participant "AutogestionCitasServiceImpl" as Svc #D5E8D4
 participant "ConsultaCitasService" as Cons #FFF2CC
-participant "IUsuariosSeguridadService" as Usr #FFF2CC
 participant "ISolicitudCambioRepository" as Repo #FFF2CC
 
 Pac -> Ctrl : solicitarCancelacionCita(citaId, motivoCancelacion)

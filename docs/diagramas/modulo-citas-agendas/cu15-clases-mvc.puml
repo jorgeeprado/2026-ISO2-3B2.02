@@ -56,6 +56,8 @@ package "Dominio" #D5E8D4 {
     - agendaService : AgendaService
     - reloj : Clock
     - ORDEN_RN01 : OrdenListaEspera
+    + ListaEsperaServiceImpl(disponibilidadAgendaService : DisponibilidadAgendaService, agendaService : AgendaService)
+    + ListaEsperaServiceImpl(listaEsperaRepository : IListaEsperaRepository, disponibilidadAgendaService : DisponibilidadAgendaService, agendaService : AgendaService, reloj : Clock)
     + inscribir(solicitud : SolicitudPruebaDTO) : EntradaListaEsperaDTO
     + cambiarPrioridad(idSolicitud : String, nuevaPrioridad : Prioridad, motivo : String) : EntradaListaEsperaDTO
     + retirar(idSolicitud : String, motivo : String) : EntradaListaEsperaDTO

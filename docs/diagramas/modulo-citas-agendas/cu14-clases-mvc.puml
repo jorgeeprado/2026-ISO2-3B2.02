@@ -24,10 +24,16 @@ package "Presentación" #D6EAF8 {
 }
 
 package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface AgendaService {
+    + crearAgenda(agenda : AgendaMedicaDTO) : AgendaMedicaDTO
+    + obtenerAgendaPorId(idAgenda : String) : AgendaMedicaDTO
+    + listarAgendasPorMedico(idMedico : String) : List<AgendaMedicaDTO>
+    + listarAgendasPorFecha(fecha : LocalDate) : List<AgendaMedicaDTO>
+    + eliminarAgenda(idAgenda : String) : boolean
+  }
   interface GestionAgendaService {
     + crearFranja(franja : AgendaMedicaDTO, tipoRecurso : TipoRecurso) : AgendaMedicaDTO
     + modificarFranja(franja : AgendaMedicaDTO) : AgendaMedicaDTO
-    + eliminarAgenda(idAgenda : String) : boolean
     + bloquearTurno(idTurno : String, motivo : String) : TurnoAgendaDTO
     + desbloquearTurno(idTurno : String, motivo : String) : TurnoAgendaDTO
     + bloquearFranja(idAgenda : String, motivo : String) : List<TurnoAgendaDTO>
@@ -51,6 +57,9 @@ package "Dominio" #D5E8D4 {
   class AgendaServiceImpl {
     - franjaRepository : IFranjaRepository
     - turnoRepository : ITurnoRepository
+    ~ {static} TIPO_RECURSO_POR_DEFECTO : TipoRecurso
+    + AgendaServiceImpl()
+    + AgendaServiceImpl(franjaRepository : IFranjaRepository, turnoRepository : ITurnoRepository)
     + crearFranja(franja : AgendaMedicaDTO, tipoRecurso : TipoRecurso) : AgendaMedicaDTO
     + modificarFranja(franja : AgendaMedicaDTO) : AgendaMedicaDTO
     + eliminarAgenda(idAgenda : String) : boolean
@@ -62,6 +71,10 @@ package "Dominio" #D5E8D4 {
     + bloquearFranja(idAgenda : String, motivo : String) : List<TurnoAgendaDTO>
     + ocuparTurno(idTurno : String, idCita : String) : TurnoAgendaDTO
     + liberarTurno(idTurno : String) : TurnoAgendaDTO
+    + crearAgenda(agenda : AgendaMedicaDTO) : AgendaMedicaDTO
+    + obtenerAgendaPorId(idAgenda : String) : AgendaMedicaDTO
+    + listarAgendasPorMedico(idMedico : String) : List<AgendaMedicaDTO>
+    + listarAgendasPorFecha(fecha : LocalDate) : List<AgendaMedicaDTO>
     - comprobarSinSolapes(franja : AgendaMedicaDTO, tipoRecurso : TipoRecurso) : void
     - {static} validarFranja(franja : AgendaMedicaDTO) : void
     - {static} seSolapan(a : AgendaMedicaDTO, b : AgendaMedicaDTO) : boolean
@@ -89,6 +102,7 @@ package "Persistencia" #FCE4D6 {
 
 AgendaController --> GestionAgendaService : gestionAgendaService
 AgendaController --> DisponibilidadAgendaService : disponibilidadAgendaService
+GestionAgendaService --|> AgendaService
 AgendaServiceImpl ..|> GestionAgendaService
 AgendaServiceImpl ..|> DisponibilidadAgendaService
 AgendaServiceImpl --> IFranjaRepository : franjaRepository

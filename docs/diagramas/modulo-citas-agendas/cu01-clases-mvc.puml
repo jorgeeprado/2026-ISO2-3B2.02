@@ -31,13 +31,14 @@ package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
     + listarCitasPorSolicitud(idSolicitud : String) : List<CitaDTO>
   }
   interface IUsuariosSeguridadService {
-    + obtenerUsuarioPorId(id : String) : Optional<UsuarioDTO>
+    + obtenerPaciente(pacienteId : String) : PacienteDTO
   }
   interface IPrescripcionService {
     + listarSolicitudesPorMedico(medicoId : String) : List<SolicitudPruebaDTO>
   }
   class CitaDTO
   class SolicitudPruebaDTO
+  class PacienteDTO
 }
 
 package "Dominio" #D5E8D4 {
@@ -48,6 +49,10 @@ package "Dominio" #D5E8D4 {
     - solicitudCambioRepository : ISolicitudCambioRepository
     - reloj : Clock
     - generadorIdSolicitud : Supplier<String>
+    + AutogestionCitasServiceImpl(usuariosSeguridadService : IUsuariosSeguridadService, consultaCitasService : ConsultaCitasService)
+    + AutogestionCitasServiceImpl(usuariosSeguridadService : IUsuariosSeguridadService, consultaCitasService : ConsultaCitasService, prescripcionService : IPrescripcionService)
+    + AutogestionCitasServiceImpl(usuariosSeguridadService : IUsuariosSeguridadService, consultaCitasService : ConsultaCitasService, solicitudCambioRepository : ISolicitudCambioRepository, reloj : Clock, generadorIdSolicitud : Supplier<String>)
+    + AutogestionCitasServiceImpl(usuariosSeguridadService : IUsuariosSeguridadService, consultaCitasService : ConsultaCitasService, prescripcionService : IPrescripcionService, solicitudCambioRepository : ISolicitudCambioRepository, reloj : Clock, generadorIdSolicitud : Supplier<String>)
     + consultarCita(citaId : String) : CitaDTO
     + listarCitasPorPaciente(pacienteId : String) : List<CitaDTO>
     + confirmarCita(citaId : String) : boolean
@@ -81,4 +86,5 @@ AutogestionCitasServiceImpl --> ISolicitudCambioRepository : solicitudCambioRepo
 SolicitudCambioRepositoryInMemory ..|> ISolicitudCambioRepository
 ISolicitudCambioRepository ..> SolicitudCambioRegistro
 AutogestionCitasServiceImpl ..> CitaDTO
+AutogestionCitasServiceImpl ..> PacienteDTO
 @enduml

@@ -12,18 +12,14 @@ rectangle "Módulo 1: Citas y Agendas (CU-08)" #D5E8D4 {
   usecase "Consultar huecos libres\nde una agenda" as S1 #D6EAF8
 }
 
-usecase "CU-06: Prescribir prueba\ndiagnóstica" as CU06 #FFF2CC
-usecase "CU-14: Administrar agendas\nde médicos y salas" as CU14 #FFF2CC
 
 Medico -- MAIN
 MAIN ..> S0 : <<include>>
 MAIN ..> S1 : <<include>>
-MAIN ..> CU06 : <<include>> (lee solicitudes)
-MAIN ..> CU14 : <<include>> (lee huecos libres, D-027)
 
 note right of MAIN
   CU-08 es solo de lectura: no modifica solicitudes ni agendas.
   Las solicitudes proceden de CU-06 (IPrescripcionService)
-  y los huecos libres de CU-14 (DisponibilidadAgendaService).
+  y los huecos libres de CU-14 (DisponibilidadAgendaService, D-027).
 end note
 @enduml

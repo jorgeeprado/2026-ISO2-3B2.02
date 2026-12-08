@@ -7,7 +7,7 @@ skinparam shadowing false
 skinparam classAttributeIconSize 0
 
 actor "Paciente" as Paciente #D6EAF8
-actor "Médico (hereda PACIENTE, RN-05)" as Medico #D6EAF8
+actor "Médico" as Medico #D6EAF8
 
 class "PortalAutogestionCitas" as UI <<boundary>> #D6EAF8
 class "PasarelaUsuarios" as P0 <<boundary>> #FFF2CC

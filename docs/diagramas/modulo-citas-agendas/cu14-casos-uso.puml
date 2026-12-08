@@ -4,7 +4,7 @@ title CU-14 - Casos de Uso: Administrar agendas diarias de médicos y salas
 left to right direction
 skinparam shadowing false
 
-actor "Administrativo de Admisión" as Admin #D6EAF8
+actor "Personal Administrativo" as Admin #D6EAF8
 
 rectangle "Módulo 1: Citas y Agendas (CU-14)" #D5E8D4 {
   usecase "CU-14: Administrar agendas diarias\nde médicos y salas" as MAIN #D6EAF8
@@ -15,10 +15,7 @@ rectangle "Módulo 1: Citas y Agendas (CU-14)" #D5E8D4 {
   usecase "Consultar agenda y huecos libres" as S4 #D6EAF8
 }
 
-usecase "CU-13: Citación administrativa" as CU13 #FFF2CC
-usecase "CU-15: Listas de espera" as CU15 #FFF2CC
-usecase "CU-08: Consultar agendas" as CU08 #FFF2CC
-usecase "CU-23: Reasignación de huecos" as CU23 #FFF2CC
+usecase "CU-13: Asignar, reprogramar y\ncancelar citas" as CU13 #FFF2CC
 
 Admin -- MAIN
 MAIN ..> S0 : <<include>>
@@ -26,14 +23,12 @@ MAIN <.. S1 : <<extend>>
 MAIN <.. S2 : <<extend>>
 MAIN <.. S3 : <<extend>>
 MAIN <.. S4 : <<extend>>
-MAIN ..> CU13 : <<include>>
-MAIN ..> CU15 : <<include>>
-MAIN ..> CU08 : <<include>>
-MAIN ..> CU23 : <<include>>
+CU13 ..> MAIN : <<include>>
 
 note right of MAIN
   Una franja no puede solaparse con otra del mismo recurso (D-011..D-016).
   Un turno puede estar LIBRE, OCUPADO o BLOQUEADO.
-  CU-14 provee las franjas y turnos que usan CU-13, CU-15, CU-08 y CU-23.
+  CU-13 incluye CU-14 (ocupar/liberar turno). CU-15, CU-08 y CU-23
+  consultan sus huecos libres.
 end note
 @enduml
