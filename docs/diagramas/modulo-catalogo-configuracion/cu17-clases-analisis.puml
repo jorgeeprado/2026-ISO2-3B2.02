@@ -1,0 +1,34 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 1 | Versión: v0.5.0 | Módulo 6: modulo-catalogo-configuracion | Autor: @pedrodlafuente
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+title CU-17 - Clases de Análisis (BCE): Configurar catálogo de pruebas y parámetros del sistema
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Admin Sistema" as Admin #D6EAF8
+
+class "PantallaCatalogoPruebas" as UI <<boundary>> #D6EAF8
+class "GestorCatalogoPruebas" as Ctrl <<control>> #D5E8D4
+class "TipoPrueba" as E0 <<entity>> #D5E8D4 {
+  id : String
+  codigo : String
+  nombre : String
+  modalidad : ModalidadPrueba
+  duracionEstimadaMinutos : int
+  requiereContraste : boolean
+  requiereConsentimientoInformado : boolean
+  instruccionesPreparacion : String
+  admiteSeguimientoPeriodico : boolean
+  activa : boolean
+}
+
+Admin -- UI
+UI --> Ctrl : obtener / listar / guardar / desactivar
+Ctrl --> E0 : crea, modifica y da de baja\n(duración 1..480, código único, RN-04)
+
+note bottom of UI
+  Colores por capa:
+  Presentación (#D6EAF8) | Interfaces (#FFF2CC) | Dominio (#D5E8D4)
+end note
+@enduml
