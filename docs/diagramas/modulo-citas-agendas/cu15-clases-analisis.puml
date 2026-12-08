@@ -1,0 +1,31 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 7 | Versión: v0.3.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+title CU-15 - Clases de Análisis (BCE): Gestionar listas de espera, prioridades y huecos
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Administrativo de Admisión" as Admin #D6EAF8
+
+class "PanelListaEspera" as UI <<boundary>> #D6EAF8
+class "PasarelaDisponibilidadAgenda" as P0 <<boundary>> #FFF2CC
+class "GestorListaEspera" as Ctrl <<control>> #D5E8D4
+class "EntradaListaEspera" as E0 <<entity>> #D5E8D4 {
+  idSolicitud : String
+  pacienteId : String
+  tipoPruebaId : String
+  prioridad : Prioridad
+  estado : EstadoEntradaEspera
+}
+
+Admin -- UI
+UI --> Ctrl : inscribir / cambiarPrioridad / retirar /\nconsultarLista / proponerCandidatos
+Ctrl --> E0 : ordena por RN-01 y gestiona estados
+Ctrl --> P0 : consulta huecos libres (CU-14)
+
+note bottom of UI
+  Colores por capa:
+  Presentación (#D6EAF8) | Interfaces (#FFF2CC) | Dominio (#D5E8D4)
+end note
+@enduml

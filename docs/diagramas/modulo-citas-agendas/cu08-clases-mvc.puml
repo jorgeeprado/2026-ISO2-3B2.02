@@ -1,0 +1,49 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 10 | Versión: v0.3.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-08 - Diseño MVC: Consultar estado de solicitudes y agendas disponibles
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class ConsultaSolicitudesAgendasController {
+    - consultaService : ConsultaSolicitudesAgendasService
+    + ConsultaSolicitudesAgendasController(consultaService : ConsultaSolicitudesAgendasService)
+    + consultarSolicitudesPorMedico(medicoId : String) : List<SolicitudPruebaDTO>
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface ConsultaSolicitudesAgendasService {
+    + consultarSolicitudesPorMedico(medicoId : String) : List<SolicitudPruebaDTO>
+    + consultarAgendasDisponibles(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
+  }
+  interface IPrescripcionService {
+    + listarSolicitudesPorMedico(medicoId : String) : List<SolicitudPruebaDTO>
+  }
+  interface DisponibilidadAgendaService {
+    + consultarHuecosLibres(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
+  }
+  class SolicitudPruebaDTO
+  class TurnoAgendaDTO
+}
+
+package "Dominio" #D5E8D4 {
+  class ConsultaSolicitudesAgendasServiceImpl {
+    - prescripcionService : IPrescripcionService
+    - disponibilidadAgendaService : DisponibilidadAgendaService
+    + consultarSolicitudesPorMedico(medicoId : String) : List<SolicitudPruebaDTO>
+    + consultarAgendasDisponibles(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
+    - {static} copiarSolicitud(solicitud : SolicitudPruebaDTO) : SolicitudPruebaDTO
+    - {static} validarTexto(valor : String, mensaje : String) : void
+  }
+}
+
+ConsultaSolicitudesAgendasController --> ConsultaSolicitudesAgendasService : consultaService
+ConsultaSolicitudesAgendasServiceImpl ..|> ConsultaSolicitudesAgendasService
+ConsultaSolicitudesAgendasServiceImpl --> IPrescripcionService : prescripcionService
+ConsultaSolicitudesAgendasServiceImpl --> DisponibilidadAgendaService : disponibilidadAgendaService
+ConsultaSolicitudesAgendasServiceImpl ..> SolicitudPruebaDTO
+ConsultaSolicitudesAgendasServiceImpl ..> TurnoAgendaDTO
+@enduml

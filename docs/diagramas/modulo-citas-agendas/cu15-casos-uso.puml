@@ -1,0 +1,37 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 7 | Versión: v0.3.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-15 - Casos de Uso: Gestionar listas de espera, prioridades y huecos
+left to right direction
+skinparam shadowing false
+
+actor "Administrativo de Admisión" as Admin #D6EAF8
+
+rectangle "Módulo 1: Citas y Agendas (CU-15)" #D5E8D4 {
+  usecase "CU-15: Gestionar listas de espera,\nprioridades y huecos" as MAIN #D6EAF8
+  usecase "Inscribir solicitud\nen la lista" as S0 #D6EAF8
+  usecase "Cambiar prioridad" as S1 #D6EAF8
+  usecase "Retirar solicitud" as S2 #D6EAF8
+  usecase "Consultar lista y posición" as S3 #D6EAF8
+  usecase "Proponer candidatos\npara un hueco (RN-01)" as S4 #D6EAF8
+}
+
+usecase "CU-06: Prescribir prueba" as CU06 #FFF2CC
+usecase "CU-14: Administrar agendas" as CU14 #FFF2CC
+usecase "CU-13: Citación administrativa" as CU13 #FFF2CC
+
+Admin -- MAIN
+MAIN ..> S0 : <<include>>
+MAIN <.. S1 : <<extend>>
+MAIN <.. S2 : <<extend>>
+MAIN <.. S3 : <<extend>>
+MAIN <.. S4 : <<extend>>
+MAIN ..> CU06 : <<include>>
+MAIN ..> CU14 : <<include>>
+MAIN <.. CU13 : <<extend>>
+
+note right of MAIN
+  RN-01: orden estricto por prioridad clínica y, a igualdad,
+  por fecha de prescripción (OrdenListaEspera, D-018).
+  Solo se inscriben solicitudes en estado PENDIENTE_CITACION.
+end note
+@enduml

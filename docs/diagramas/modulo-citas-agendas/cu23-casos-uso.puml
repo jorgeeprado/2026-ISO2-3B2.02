@@ -1,0 +1,31 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 17 | Versión: v0.4.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-23 - Casos de Uso: Reasignación inteligente de huecos liberados (<48h)
+left to right direction
+skinparam shadowing false
+
+actor "Administrativo de Admisión" as Admin #D6EAF8
+
+rectangle "Módulo 1: Citas y Agendas (CU-23)" #D5E8D4 {
+  usecase "CU-23: Reasignación inteligente de\nhuecos liberados (<48h)" as MAIN #D6EAF8
+  usecase "Comprobar ventana\nde reasignación (<48h)" as S0 #D6EAF8
+  usecase "Seleccionar primer candidato\ndistinto de la cancelada" as S1 #D6EAF8
+}
+
+usecase "CU-13: Citación administrativa\n(asignarCita)" as CU13 #FFF2CC
+usecase "CU-14: Administrar agendas" as CU14 #FFF2CC
+usecase "CU-15: Listas de espera" as CU15 #FFF2CC
+
+Admin -- MAIN
+MAIN ..> S0 : <<include>>
+MAIN ..> S1 : <<include>>
+MAIN ..> CU13 : <<include>>
+MAIN ..> CU14 : <<include>>
+MAIN ..> CU15 : <<include>>
+
+note right of MAIN
+  Se activa tras una cancelación (extend de CU-13).
+  Solo se reasigna un turno LIBRE dentro de las 48 h siguientes.
+  La asignación definitiva la hace CU-13 con motivo CU-23 (D-031).
+end note
+@enduml

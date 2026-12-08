@@ -1,0 +1,33 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 9 | Versión: v0.5.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-01 - Secuencia: Solicitud de cancelación de cita por el paciente (RN-02)
+autonumber
+skinparam shadowing false
+
+actor "Paciente" as Pac
+participant "AutogestionCitasController" as Ctrl #D6EAF8
+participant "AutogestionCitasServiceImpl" as Svc #D5E8D4
+participant "ConsultaCitasService" as Cons #FFF2CC
+participant "IUsuariosSeguridadService" as Usr #FFF2CC
+participant "ISolicitudCambioRepository" as Repo #FFF2CC
+
+Pac -> Ctrl : solicitarCancelacionCita(citaId, motivoCancelacion)
+Ctrl -> Svc : solicitarCancelacionCita(citaId, motivoCancelacion)
+Svc -> Svc : validarTexto(citaId) / validarTexto(motivoCancelacion)
+Svc -> Cons : obtenerCita(citaId)
+Cons --> Svc : CitaDTO
+alt cita inexistente
+  Svc --> Ctrl : IllegalArgumentException
+else cita existente
+  Svc -> Svc : exigirCitaActiva(cita)
+  alt cita no activa (cancelada / realizada)
+    Svc --> Ctrl : IllegalStateException
+  else cita activa
+    Svc -> Repo : guardar(SolicitudCambioRegistro CANCELACION, PENDIENTE)
+    Repo --> Svc : registro guardado
+    Svc --> Ctrl : true
+    note right of Svc : La cita NO se cancela (RN-02).\nLa resuelve el administrativo en CU-13.
+  end
+end
+Ctrl --> Pac : true
+@enduml

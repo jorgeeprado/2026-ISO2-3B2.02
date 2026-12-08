@@ -1,0 +1,84 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 9 | Versión: v0.5.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-01 - Diseño MVC: Consultar y autogestionar citas por paciente
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class AutogestionCitasController {
+    - autogestionCitasService : ICitasAgendasService
+    + AutogestionCitasController(autogestionCitasService : ICitasAgendasService)
+    + consultarCita(citaId : String) : CitaDTO
+    + listarCitasPorPaciente(pacienteId : String) : List<CitaDTO>
+    + confirmarCita(citaId : String) : boolean
+    + solicitarCambioCita(citaId : String, motivoCambio : String) : CitaDTO
+    + solicitarCancelacionCita(citaId : String, motivoCancelacion : String) : boolean
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface ICitasAgendasService {
+    + consultarCita(citaId : String) : CitaDTO
+    + listarCitasPorPaciente(pacienteId : String) : List<CitaDTO>
+    + confirmarCita(citaId : String) : boolean
+    + solicitarCambioCita(citaId : String, motivoCambio : String) : CitaDTO
+    + solicitarCancelacionCita(citaId : String, motivoCancelacion : String) : boolean
+  }
+  interface ConsultaCitasService {
+    + obtenerCita(idCita : String) : CitaDTO
+    + listarCitasPorSolicitud(idSolicitud : String) : List<CitaDTO>
+  }
+  interface IUsuariosSeguridadService {
+    + obtenerUsuarioPorId(id : String) : Optional<UsuarioDTO>
+  }
+  interface IPrescripcionService {
+    + listarSolicitudesPorMedico(medicoId : String) : List<SolicitudPruebaDTO>
+  }
+  class CitaDTO
+  class SolicitudPruebaDTO
+}
+
+package "Dominio" #D5E8D4 {
+  class AutogestionCitasServiceImpl {
+    - usuariosSeguridadService : IUsuariosSeguridadService
+    - consultaCitasService : ConsultaCitasService
+    - prescripcionService : IPrescripcionService
+    - solicitudCambioRepository : ISolicitudCambioRepository
+    - reloj : Clock
+    - generadorIdSolicitud : Supplier<String>
+    + consultarCita(citaId : String) : CitaDTO
+    + listarCitasPorPaciente(pacienteId : String) : List<CitaDTO>
+    + confirmarCita(citaId : String) : boolean
+    + solicitarCambioCita(citaId : String, motivoCambio : String) : CitaDTO
+    + solicitarCancelacionCita(citaId : String, motivoCancelacion : String) : boolean
+    + listarSolicitudesPendientes(pacienteId : String) : List<SolicitudCambioRegistro>
+    - obtenerCitaExistente(citaId : String) : CitaDTO
+    - exigirCitaActiva(cita : CitaDTO) : void
+    - exigirCitaFutura(cita : CitaDTO) : void
+    - verificarPacienteExiste(pacienteId : String) : void
+  }
+}
+
+package "Persistencia" #FCE4D6 {
+  interface ISolicitudCambioRepository #FFF2CC {
+    + guardar(registro : SolicitudCambioRegistro) : SolicitudCambioRegistro
+    + buscarPorId(idSolicitudCambio : String) : Optional<SolicitudCambioRegistro>
+    + buscarPorPaciente(pacienteId : String) : List<SolicitudCambioRegistro>
+    + buscarPorCita(idCita : String) : List<SolicitudCambioRegistro>
+  }
+  class SolicitudCambioRepositoryInMemory
+  class SolicitudCambioRegistro <<record>>
+}
+
+AutogestionCitasController --> ICitasAgendasService : autogestionCitasService
+AutogestionCitasServiceImpl ..|> ICitasAgendasService
+AutogestionCitasServiceImpl --> IUsuariosSeguridadService : usuariosSeguridadService
+AutogestionCitasServiceImpl --> ConsultaCitasService : consultaCitasService
+AutogestionCitasServiceImpl --> IPrescripcionService : prescripcionService
+AutogestionCitasServiceImpl --> ISolicitudCambioRepository : solicitudCambioRepository
+SolicitudCambioRepositoryInMemory ..|> ISolicitudCambioRepository
+ISolicitudCambioRepository ..> SolicitudCambioRegistro
+AutogestionCitasServiceImpl ..> CitaDTO
+@enduml

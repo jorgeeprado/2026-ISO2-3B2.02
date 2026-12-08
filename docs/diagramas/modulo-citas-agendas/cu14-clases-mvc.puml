@@ -1,0 +1,102 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 4 | Versión: v0.2.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-14 - Diseño MVC: Administrar agendas diarias de médicos y salas
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class AgendaController {
+    - gestionAgendaService : GestionAgendaService
+    - disponibilidadAgendaService : DisponibilidadAgendaService
+    + AgendaController(gestionAgendaService : GestionAgendaService, disponibilidadAgendaService : DisponibilidadAgendaService)
+    + altaFranja(franja : AgendaMedicaDTO, tipoRecurso : TipoRecurso) : AgendaMedicaDTO
+    + modificarFranja(franja : AgendaMedicaDTO) : AgendaMedicaDTO
+    + eliminarFranja(idAgenda : String) : boolean
+    + listarFranjas(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<AgendaMedicaDTO>
+    + consultarAgenda(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
+    + consultarHuecosLibres(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
+    + bloquearTurno(idTurno : String, motivo : String) : TurnoAgendaDTO
+    + desbloquearTurno(idTurno : String, motivo : String) : TurnoAgendaDTO
+    + bloquearFranja(idAgenda : String, motivo : String) : List<TurnoAgendaDTO>
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface GestionAgendaService {
+    + crearFranja(franja : AgendaMedicaDTO, tipoRecurso : TipoRecurso) : AgendaMedicaDTO
+    + modificarFranja(franja : AgendaMedicaDTO) : AgendaMedicaDTO
+    + eliminarAgenda(idAgenda : String) : boolean
+    + bloquearTurno(idTurno : String, motivo : String) : TurnoAgendaDTO
+    + desbloquearTurno(idTurno : String, motivo : String) : TurnoAgendaDTO
+    + bloquearFranja(idAgenda : String, motivo : String) : List<TurnoAgendaDTO>
+  }
+  interface DisponibilidadAgendaService {
+    + consultarHuecosLibres(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
+    + obtenerTurno(idTurno : String) : TurnoAgendaDTO
+    + ocuparTurno(idTurno : String, idCita : String) : TurnoAgendaDTO
+    + liberarTurno(idTurno : String) : TurnoAgendaDTO
+  }
+  class AgendaMedicaDTO
+  class TurnoAgendaDTO
+  enum EstadoTurno {
+    LIBRE
+    OCUPADO
+    BLOQUEADO
+  }
+}
+
+package "Dominio" #D5E8D4 {
+  class AgendaServiceImpl {
+    - franjaRepository : IFranjaRepository
+    - turnoRepository : ITurnoRepository
+    + crearFranja(franja : AgendaMedicaDTO, tipoRecurso : TipoRecurso) : AgendaMedicaDTO
+    + modificarFranja(franja : AgendaMedicaDTO) : AgendaMedicaDTO
+    + eliminarAgenda(idAgenda : String) : boolean
+    + listarFranjas(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<AgendaMedicaDTO>
+    + consultarAgenda(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
+    + consultarHuecosLibres(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
+    + bloquearTurno(idTurno : String, motivo : String) : TurnoAgendaDTO
+    + desbloquearTurno(idTurno : String, motivo : String) : TurnoAgendaDTO
+    + bloquearFranja(idAgenda : String, motivo : String) : List<TurnoAgendaDTO>
+    + ocuparTurno(idTurno : String, idCita : String) : TurnoAgendaDTO
+    + liberarTurno(idTurno : String) : TurnoAgendaDTO
+    - comprobarSinSolapes(franja : AgendaMedicaDTO, tipoRecurso : TipoRecurso) : void
+    - {static} validarFranja(franja : AgendaMedicaDTO) : void
+    - {static} seSolapan(a : AgendaMedicaDTO, b : AgendaMedicaDTO) : boolean
+  }
+}
+
+package "Persistencia" #FCE4D6 {
+  interface IFranjaRepository #FFF2CC {
+    + guardar(registro : FranjaRegistro) : FranjaRegistro
+    + buscarPorId(idAgenda : String) : Optional<FranjaRegistro>
+    + buscarPorRecursoYFecha(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<FranjaRegistro>
+    + eliminar(idAgenda : String) : boolean
+  }
+  class FranjaRepositoryInMemory
+  class FranjaRegistro <<record>>
+  interface ITurnoRepository #FFF2CC {
+    + guardar(turno : TurnoAgendaDTO) : TurnoAgendaDTO
+    + guardarTodos(turnos : List<TurnoAgendaDTO>) : void
+    + buscarPorId(idTurno : String) : Optional<TurnoAgendaDTO>
+    + buscarPorAgenda(idAgenda : String) : List<TurnoAgendaDTO>
+    + eliminarPorAgenda(idAgenda : String) : void
+  }
+  class TurnoRepositoryInMemory
+}
+
+AgendaController --> GestionAgendaService : gestionAgendaService
+AgendaController --> DisponibilidadAgendaService : disponibilidadAgendaService
+AgendaServiceImpl ..|> GestionAgendaService
+AgendaServiceImpl ..|> DisponibilidadAgendaService
+AgendaServiceImpl --> IFranjaRepository : franjaRepository
+AgendaServiceImpl --> ITurnoRepository : turnoRepository
+FranjaRepositoryInMemory ..|> IFranjaRepository
+TurnoRepositoryInMemory ..|> ITurnoRepository
+IFranjaRepository ..> FranjaRegistro
+AgendaServiceImpl ..> AgendaMedicaDTO
+AgendaServiceImpl ..> TurnoAgendaDTO
+TurnoAgendaDTO --> EstadoTurno : estado
+@enduml

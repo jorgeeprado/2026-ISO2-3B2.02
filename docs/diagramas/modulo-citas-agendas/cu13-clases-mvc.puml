@@ -1,0 +1,87 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 8 | Versión: v0.3.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-13 - Diseño MVC: Asignar, reprogramar y cancelar citas definitivamente
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class CitacionController {
+    - citacionAdministrativaService : CitacionAdministrativaService
+    - consultaCitasService : ConsultaCitasService
+    + CitacionController(citacionAdministrativaService : CitacionAdministrativaService, consultaCitasService : ConsultaCitasService)
+    + asignarCita(idSolicitud : String, idTurno : String, motivo : String) : CitaDTO
+    + reprogramarCita(idCita : String, idTurnoNuevo : String, motivo : String) : CitaDTO
+    + cancelarCita(idCita : String, motivo : String) : CitaDTO
+    + obtenerCita(idCita : String) : CitaDTO
+    + listarCitasPorSolicitud(idSolicitud : String) : List<CitaDTO>
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface CitacionAdministrativaService {
+    + asignarCita(idSolicitud : String, idTurno : String, motivo : String) : CitaDTO
+    + reprogramarCita(idCita : String, idTurnoNuevo : String, motivo : String) : CitaDTO
+    + cancelarCita(idCita : String, motivo : String) : CitaDTO
+  }
+  interface ConsultaCitasService {
+    + obtenerCita(idCita : String) : CitaDTO
+    + listarCitasPorSolicitud(idSolicitud : String) : List<CitaDTO>
+  }
+  interface DisponibilidadAgendaService {
+    + obtenerTurno(idTurno : String) : TurnoAgendaDTO
+    + ocuparTurno(idTurno : String, idCita : String) : TurnoAgendaDTO
+    + liberarTurno(idTurno : String) : TurnoAgendaDTO
+  }
+  interface CandidatosListaEsperaService {
+    + proponerCandidatos(idTurno : String, maximo : int) : List<EntradaListaEsperaDTO>
+    + marcarCitada(idSolicitud : String, idCita : String) : EntradaListaEsperaDTO
+    + reincorporar(idSolicitud : String, motivo : String) : EntradaListaEsperaDTO
+  }
+  class CitaDTO
+  class TurnoAgendaDTO
+  class EntradaListaEsperaDTO
+}
+
+package "Dominio" #D5E8D4 {
+  class CitacionServiceImpl {
+    - citaRepository : ICitaRepository
+    - disponibilidadAgendaService : DisponibilidadAgendaService
+    - agendaService : AgendaService
+    - candidatosListaEsperaService : CandidatosListaEsperaService
+    - reloj : Clock
+    - generadorIdCita : Supplier<String>
+    + asignarCita(idSolicitud : String, idTurno : String, motivo : String) : CitaDTO
+    + reprogramarCita(idCita : String, idTurnoNuevo : String, motivo : String) : CitaDTO
+    + cancelarCita(idCita : String, motivo : String) : CitaDTO
+    + obtenerCita(idCita : String) : CitaDTO
+    + listarCitasPorSolicitud(idSolicitud : String) : List<CitaDTO>
+    - buscarActiva(idCita : String) : CitaRegistro
+    - exigirTurnoFuturo(turno : TurnoAgendaDTO) : void
+    - exigirCompatible(turno : TurnoAgendaDTO, tipoPruebaId : String) : void
+    - {static} compensar(original : RuntimeException, acciones : Runnable...) : void
+  }
+}
+
+package "Persistencia" #FCE4D6 {
+  interface ICitaRepository #FFF2CC {
+    + guardar(registro : CitaRegistro) : CitaRegistro
+    + buscarPorId(idCita : String) : Optional<CitaRegistro>
+    + buscarPorSolicitud(idSolicitud : String) : List<CitaRegistro>
+  }
+  class CitaRepositoryInMemory
+  class CitaRegistro <<record>>
+}
+
+CitacionController --> CitacionAdministrativaService : citacionAdministrativaService
+CitacionController --> ConsultaCitasService : consultaCitasService
+CitacionServiceImpl ..|> CitacionAdministrativaService
+CitacionServiceImpl ..|> ConsultaCitasService
+CitacionServiceImpl --> ICitaRepository : citaRepository
+CitacionServiceImpl --> DisponibilidadAgendaService : disponibilidadAgendaService
+CitacionServiceImpl --> CandidatosListaEsperaService : candidatosListaEsperaService
+CitaRepositoryInMemory ..|> ICitaRepository
+ICitaRepository ..> CitaRegistro
+CitacionServiceImpl ..> CitaDTO
+@enduml
