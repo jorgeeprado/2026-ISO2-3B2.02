@@ -1,0 +1,41 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 8 | Versión: v0.3.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-13 - Secuencia: Asignación de cita a una solicitud en espera (con compensación)
+autonumber
+skinparam shadowing false
+
+actor "Administrativo" as Adm
+participant "CitacionController" as Ctrl #D6EAF8
+participant "CitacionServiceImpl" as Svc #D5E8D4
+participant "CandidatosListaEsperaService" as LE #FFF2CC
+participant "DisponibilidadAgendaService" as Ag #FFF2CC
+participant "ICitaRepository" as Repo #FFF2CC
+
+Adm -> Ctrl : asignarCita(idSolicitud, idTurno, motivo)
+Ctrl -> Svc : asignarCita(idSolicitud, idTurno, motivo)
+Svc -> LE : proponerCandidatos(idTurno, SIN_LIMITE)
+LE --> Svc : List<EntradaListaEsperaDTO> (orden RN-01)
+alt solicitud no está entre los candidatos
+  Svc --> Ctrl : IllegalStateException
+else está en la posición p
+  alt p > 0 y motivo vacío (salta el orden RN-01)
+    Svc --> Ctrl : IllegalArgumentException (exige motivo)
+  else válido
+    Svc -> Ag : obtenerTurno(idTurno)
+    Ag --> Svc : TurnoAgendaDTO
+    Svc -> Svc : exigirTurnoFuturo(turno)
+    Svc -> Ag : ocuparTurno(idTurno, idCita)
+    Svc -> LE : marcarCitada(idSolicitud, idCita)
+    opt falla marcarCitada
+      Svc -> Ag : liberarTurno(idTurno)  [compensación]
+    end
+    Svc -> Repo : guardar(CitaRegistro)
+    opt falla guardar
+      Svc -> LE : reincorporar(idSolicitud, motivo)  [compensación]
+      Svc -> Ag : liberarTurno(idTurno)  [compensación]
+    end
+    Svc --> Ctrl : CitaDTO PROGRAMADA
+  end
+end
+Ctrl --> Adm : cita asignada
+@enduml

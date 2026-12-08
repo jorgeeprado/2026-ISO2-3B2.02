@@ -1,0 +1,55 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 17 | Versión: v0.4.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-23 - Diseño MVC: Reasignación inteligente de huecos liberados (<48h)
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class ReasignacionHuecosController {
+    - reasignacionService : ReasignacionHuecosService
+    + ReasignacionHuecosController(reasignacionService : ReasignacionHuecosService)
+    + reasignarHuecoLiberado(idTurno : String, idSolicitudCancelada : String) : Optional<CitaDTO>
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface ReasignacionHuecosService {
+    + reasignarHuecoLiberado(idTurno : String, idSolicitudCancelada : String) : Optional<CitaDTO>
+  }
+  interface DisponibilidadAgendaService {
+    + obtenerTurno(idTurno : String) : TurnoAgendaDTO
+  }
+  interface CandidatosListaEsperaService {
+    + proponerCandidatos(idTurno : String, maximo : int) : List<EntradaListaEsperaDTO>
+  }
+  interface CitacionAdministrativaService {
+    + asignarCita(idSolicitud : String, idTurno : String, motivo : String) : CitaDTO
+  }
+  class CitaDTO
+  class TurnoAgendaDTO
+  class EntradaListaEsperaDTO
+}
+
+package "Dominio" #D5E8D4 {
+  class ReasignacionHuecosServiceImpl {
+    - disponibilidadAgendaService : DisponibilidadAgendaService
+    - candidatosListaEsperaService : CandidatosListaEsperaService
+    - citacionAdministrativaService : CitacionAdministrativaService
+    - reloj : Clock
+    ~ {static} SIN_LIMITE : int
+    + ReasignacionHuecosServiceImpl(disponibilidadAgendaService : DisponibilidadAgendaService, candidatosListaEsperaService : CandidatosListaEsperaService, citacionAdministrativaService : CitacionAdministrativaService, reloj : Clock)
+    + reasignarHuecoLiberado(idTurno : String, idSolicitudCancelada : String) : Optional<CitaDTO>
+    - estaEnVentanaDeReasignacion(turno : TurnoAgendaDTO) : boolean
+    - {static} validarTexto(valor : String, mensaje : String) : void
+  }
+}
+
+ReasignacionHuecosController --> ReasignacionHuecosService : reasignacionService
+ReasignacionHuecosServiceImpl ..|> ReasignacionHuecosService
+ReasignacionHuecosServiceImpl --> DisponibilidadAgendaService : disponibilidadAgendaService
+ReasignacionHuecosServiceImpl --> CandidatosListaEsperaService : candidatosListaEsperaService
+ReasignacionHuecosServiceImpl --> CitacionAdministrativaService : citacionAdministrativaService
+ReasignacionHuecosServiceImpl ..> CitaDTO
+@enduml

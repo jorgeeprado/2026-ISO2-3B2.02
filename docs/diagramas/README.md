@@ -19,7 +19,8 @@
 | [`modulo-notificaciones-calidad/`](modulo-notificaciones-calidad/) | **Módulo 4 — Casos de Uso detallados** (`PR #88`, `D-042`) | `.puml` y `.png` preliminares (PlantUML) de `CU-02`, `CU-24` y `CU-04`: casos de uso, análisis BCE, diseño MVC y secuencia (`#100`, `D-052`; pendiente Visual Paradigm) |
 | [`modulo-usuarios-seguridad/`](modulo-usuarios-seguridad/) | **Módulo 5 — Casos de Uso detallados** (`PR #115`, `#101`) | `.puml` y `.png` (PlantUML) de `CU-18`, `CU-12`, `CU-19` y `CU-20`: casos de uso, análisis BCE, diseño MVC y secuencia ([`README`](modulo-usuarios-seguridad/README.md)) |
 | [`modulo-catalogo-configuracion/`](modulo-catalogo-configuracion/) | **Módulo 6 — Casos de Uso detallados** (`PR #117`, `#102`) | `.puml` y `.png` (PlantUML) de `CU-17`: casos de uso, análisis BCE, diseño MVC y secuencia ([`README`](modulo-catalogo-configuracion/README.md)) |
-| *Resto de módulos (Fase 2 — Equipo)* | **Módulos 1 y 2** | Siguiente paso con asignación de Issues por integrante sobre esta misma raíz `docs/diagramas/` |
+| [`modulo-citas-agendas/`](modulo-citas-agendas/) | **Módulo 1 — Casos de Uso detallados** (`PR #118`, `#98`) | `.puml` y `.png` (PlantUML) de `CU-14`, `CU-15`, `CU-13`, `CU-01`, `CU-08` y `CU-23`: casos de uso, análisis BCE, diseño MVC y secuencia ([`README`](modulo-citas-agendas/README.md)) |
+| *Resto de módulos (Fase 2 — Equipo)* | **Módulo 2** | Siguiente paso con asignación de Issues por integrante sobre esta misma raíz `docs/diagramas/` |
 
 ---
 
