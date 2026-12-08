@@ -30,9 +30,10 @@ package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
 
 package "Dominio" #D5E8D4 {
   class CatalogoConfiguracionServiceImpl {
-    - {static} DURACION_MINIMA_MINUTOS : int = 1
-    - {static} DURACION_MAXIMA_MINUTOS : int = 480
+    + {static} DURACION_MINIMA_MINUTOS : int = 1
+    + {static} DURACION_MAXIMA_MINUTOS : int = 480
     - repositorio : ITipoPruebaRepository
+    + CatalogoConfiguracionServiceImpl(repositorio : ITipoPruebaRepository)
     + obtenerTipoPrueba(tipoPruebaId : String) : PruebaCatalogoDTO
     + listarCatalogoActivo() : List<PruebaCatalogoDTO>
     + guardarTipoPrueba(prueba : PruebaCatalogoDTO) : PruebaCatalogoDTO

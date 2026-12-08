@@ -14,22 +14,17 @@ rectangle "Módulo 6: Catálogo y Configuración (CU-17)" #D5E8D4 {
   usecase "Dar de baja tipo de prueba\n(baja lógica, D-049)" as S3 #D6EAF8
 }
 
-usecase "CU-06: Prescribir prueba diagnóstica" as CU06 #FFF2CC
-usecase "CU-11: Estadísticas de prescripción" as CU11 #FFF2CC
-usecase "CU-14: Administrar agendas" as CU14 #FFF2CC
 
 Admin -- MAIN
 MAIN ..> S0 : <<include>>
 MAIN ..> S1 : <<include>>
 MAIN ..> S2 : <<include>>
 MAIN ..> S3 : <<include>>
-MAIN <.. CU06 : <<extend>> consulta catálogo
-MAIN <.. CU11 : <<extend>> consulta modalidades
-MAIN <.. CU14 : <<extend>> consulta catálogo
 
 note right of MAIN
   Validaciones: datos obligatorios, duración 1..480 min,
   código único y RN-04 (RM o contraste exigen consentimiento).
   Los tipos de prueba no se borran: quedan inactivos (D-049).
+  CU-06, CU-11 y CU-14 consultan el catálogo activo.
 end note
 @enduml
