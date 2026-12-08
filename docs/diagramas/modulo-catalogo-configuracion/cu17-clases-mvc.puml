@@ -1,0 +1,63 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 1 | Versión: v0.5.0 | Módulo 6: modulo-catalogo-configuracion | Autor: @pedrodlafuente
+title CU-17 - Diseño MVC: Configurar catálogo de pruebas y parámetros del sistema
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class CatalogoConfiguracionController {
+    - catalogoService : ICatalogoConfiguracionService
+    + CatalogoConfiguracionController(catalogoService : ICatalogoConfiguracionService)
+    + obtenerTipoPrueba(idOCodigo : String) : PruebaCatalogoDTO
+    + listarCatalogoActivo() : List<PruebaCatalogoDTO>
+    + guardarTipoPrueba(prueba : PruebaCatalogoDTO) : PruebaCatalogoDTO
+    + desactivarTipoPrueba(id : String) : boolean
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface ICatalogoConfiguracionService {
+    + obtenerTipoPrueba(tipoPruebaId : String) : PruebaCatalogoDTO
+    + listarCatalogoActivo() : List<PruebaCatalogoDTO>
+    + guardarTipoPrueba(prueba : PruebaCatalogoDTO) : PruebaCatalogoDTO
+    + desactivarTipoPrueba(tipoPruebaId : String) : boolean
+  }
+  class PruebaCatalogoDTO
+  enum ModalidadPrueba
+}
+
+package "Dominio" #D5E8D4 {
+  class CatalogoConfiguracionServiceImpl {
+    - {static} DURACION_MINIMA_MINUTOS : int = 1
+    - {static} DURACION_MAXIMA_MINUTOS : int = 480
+    - repositorio : ITipoPruebaRepository
+    + obtenerTipoPrueba(tipoPruebaId : String) : PruebaCatalogoDTO
+    + listarCatalogoActivo() : List<PruebaCatalogoDTO>
+    + guardarTipoPrueba(prueba : PruebaCatalogoDTO) : PruebaCatalogoDTO
+    + desactivarTipoPrueba(tipoPruebaId : String) : boolean
+    - {static} validar(prueba : PruebaCatalogoDTO) : void
+  }
+}
+
+package "Persistencia" #FCE4D6 {
+  interface ITipoPruebaRepository #FFF2CC {
+    + guardar(registro : TipoPruebaRegistro) : TipoPruebaRegistro
+    + buscarPorId(id : String) : Optional<TipoPruebaRegistro>
+    + buscarPorCodigo(codigo : String) : Optional<TipoPruebaRegistro>
+    + listarTodos() : List<TipoPruebaRegistro>
+  }
+  class TipoPruebaRepositoryInMemory
+  class TipoPruebaRegistro <<record>>
+}
+
+CatalogoConfiguracionController --> ICatalogoConfiguracionService : catalogoService
+CatalogoConfiguracionServiceImpl ..|> ICatalogoConfiguracionService
+CatalogoConfiguracionServiceImpl --> ITipoPruebaRepository : repositorio
+TipoPruebaRepositoryInMemory ..|> ITipoPruebaRepository
+ITipoPruebaRepository ..> TipoPruebaRegistro
+CatalogoConfiguracionServiceImpl ..> PruebaCatalogoDTO
+TipoPruebaRegistro ..> PruebaCatalogoDTO : copia defensiva
+PruebaCatalogoDTO --> ModalidadPrueba : modalidad
+@enduml

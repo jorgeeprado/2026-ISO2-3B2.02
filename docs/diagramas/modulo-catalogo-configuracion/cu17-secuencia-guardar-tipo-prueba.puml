@@ -1,0 +1,35 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 1 | Versión: v0.5.0 | Módulo 6: modulo-catalogo-configuracion | Autor: @pedrodlafuente
+title CU-17 - Secuencia: Guardar un tipo de prueba (alta o modificación)
+autonumber
+skinparam shadowing false
+
+actor "Admin Sistema" as Admin
+participant "CatalogoConfiguracionController" as Ctrl #D6EAF8
+participant "CatalogoConfiguracionServiceImpl" as Svc #D5E8D4
+participant "ITipoPruebaRepository" as Repo #FFF2CC
+
+Admin -> Ctrl : guardarTipoPrueba(prueba)
+Ctrl -> Svc : guardarTipoPrueba(prueba)
+Svc -> Svc : validar(prueba)\n(obligatorios, duración 1..480, RN-04)
+alt datos inválidos
+  Svc --> Ctrl : IllegalArgumentException
+  Ctrl --> Admin : error de validación
+else datos válidos
+  Svc -> Repo : buscarPorCodigo(codigo)
+  Repo --> Svc : Optional<TipoPruebaRegistro>
+  alt el código ya lo usa otro id
+    Svc --> Ctrl : IllegalStateException
+    Ctrl --> Admin : código duplicado
+  else código libre o del mismo tipo
+    Svc -> Repo : guardar(TipoPruebaRegistro.desde(prueba))
+    Repo --> Svc : TipoPruebaRegistro
+    Svc --> Ctrl : PruebaCatalogoDTO
+    Ctrl --> Admin : tipo de prueba guardado
+  end
+end
+note over Svc
+  El método es synchronized: la comprobación
+  del código y el guardado no se intercalan.
+end note
+@enduml
