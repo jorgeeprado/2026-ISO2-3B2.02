@@ -3,7 +3,7 @@ package es.uclm.esi.iso2.sescam.prescripcion.dominio;
 import es.uclm.esi.iso2.sescam.common.dto.PacienteDTO;
 import es.uclm.esi.iso2.sescam.common.dto.SolicitudPruebaDTO;
 import es.uclm.esi.iso2.sescam.common.enums.EstadoSolicitud;
-import es.uclm.esi.iso2.sescam.common.interfaces.IPrescripcionService;
+import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
 import es.uclm.esi.iso2.sescam.common.interfaces.IUsuariosSeguridadService;
 import es.uclm.esi.iso2.sescam.prescripcion.persistencia.IPrescripcionRepository;
 import java.time.LocalDateTime;
@@ -15,32 +15,61 @@ import java.util.stream.Collectors;
 
 /**
  * Servicio de dominio para prescripciones puntuales y seguimientos periódicos (CU-05, CU-06 y CU-07).
+ *
+ * <p>Las operaciones del contrato común {@code IPrescripcionService} se mantienen sin cambios para los
+ * consumidores de sistema (Módulo 1, frontend). Las operaciones de {@link IPrescripcionAutorizadaService}
+ * añaden RBAC (RNF-05) y auditoría síncrona (RN-07 / RNF-06) según D-054.</p>
  */
-public class PrescripcionService implements IPrescripcionService {
+public class PrescripcionService implements IPrescripcionAutorizadaService {
+
+    public static final String PERMISO_PRESCRIBIR_PRUEBA = "PRESCRIBIR_PRUEBA";
+    public static final String PERMISO_PRESCRIBIR_SEGUIMIENTO = "PRESCRIBIR_SEGUIMIENTO";
+    public static final String PERMISO_CONSULTAR_HISTORIAL_CLINICO = "CONSULTAR_HISTORIAL_CLINICO";
+    public static final String PERMISO_CONSULTAR_HISTORIAL = "CONSULTAR_HISTORIAL";
+
+    public static final String ACCION_PRESCRIBIR_PRUEBA = "PRESCRIBIR_PRUEBA";
+    public static final String ACCION_PRESCRIBIR_SEGUIMIENTO = "PRESCRIBIR_SEGUIMIENTO";
+    public static final String ACCION_CONSULTAR_SEGUIMIENTO = "CONSULTAR_SEGUIMIENTO";
+    public static final String PREFIJO_ACCESO_DENEGADO = "ACCESO_DENEGADO_";
+
+    static final String ORIGEN_MODULO = "modulo-prescripcion-seguimiento";
+    private static final String RECURSO_SOLICITUD = "SOLICITUD_PRUEBA:";
+    private static final String RECURSO_PACIENTE = "PACIENTE:";
 
     private final IPrescripcionRepository repositorio;
     private final IUsuariosSeguridadService usuariosService;
+    private final IAuditoriaService auditoriaService;
 
+    /**
+     * Constructor sin auditoría: solo habilita las operaciones del contrato común.
+     * Las operaciones autorizadas fallan de forma cerrada ({@link IllegalStateException}).
+     */
     public PrescripcionService(IPrescripcionRepository repositorio, IUsuariosSeguridadService usuariosService) {
         this.repositorio = Objects.requireNonNull(repositorio, "El repositorio no puede ser nulo");
         this.usuariosService = Objects.requireNonNull(usuariosService, "El servicio de usuarios no puede ser nulo");
+        this.auditoriaService = null;
     }
+
+    public PrescripcionService(IPrescripcionRepository repositorio, IUsuariosSeguridadService usuariosService,
+                               IAuditoriaService auditoriaService) {
+        this.repositorio = Objects.requireNonNull(repositorio, "El repositorio no puede ser nulo");
+        this.usuariosService = Objects.requireNonNull(usuariosService, "El servicio de usuarios no puede ser nulo");
+        this.auditoriaService = Objects.requireNonNull(auditoriaService,
+                "El servicio de auditoria no puede ser nulo");
+    }
+
+    // =========================================================================
+    // Contrato común IPrescripcionService
+    // =========================================================================
 
     @Override
     public SolicitudPruebaDTO prescribirPrueba(SolicitudPruebaDTO solicitud) {
-        validarSolicitud(solicitud);
-        validarPaciente(solicitud.getPacienteId());
-        return guardarNuevaPrescripcion(solicitud, false, null);
+        return persistir(prepararPrueba(solicitud));
     }
 
     @Override
     public SolicitudPruebaDTO prescribirSeguimientoPeriodico(SolicitudPruebaDTO solicitud, int mesesPeriodicidad) {
-        validarSolicitud(solicitud);
-        if (mesesPeriodicidad <= 0) {
-            throw new IllegalArgumentException("La periodicidad debe ser un numero de meses positivo");
-        }
-        validarPaciente(solicitud.getPacienteId());
-        return guardarNuevaPrescripcion(solicitud, true, mesesPeriodicidad);
+        return persistir(prepararSeguimiento(solicitud, mesesPeriodicidad));
     }
 
     @Override
@@ -101,6 +130,103 @@ public class PrescripcionService implements IPrescripcionService {
         return prescribirSeguimientoPeriodico(siguiente, original.getPeriodicidadMeses());
     }
 
+    // =========================================================================
+    // Operaciones autorizadas y auditadas (RNF-05 / RNF-06 / RN-07, D-054)
+    // =========================================================================
+
+    @Override
+    public SolicitudPruebaDTO prescribirPrueba(String usuarioId, SolicitudPruebaDTO solicitud) {
+        IAuditoriaService auditoria = exigirAuditoria();
+        String pacienteId = solicitud == null ? null : solicitud.getPacienteId();
+        autorizar(auditoria, usuarioId, PERMISO_PRESCRIBIR_PRUEBA, pacienteId);
+        exigirPrescriptor(usuarioId, solicitud);
+        SolicitudPruebaDTO nueva = prepararPrueba(solicitud);
+        auditoria.registrarAccesoClinico(usuarioId, nueva.getPacienteId(), ACCION_PRESCRIBIR_PRUEBA,
+                RECURSO_SOLICITUD + nueva.getId(), ORIGEN_MODULO);
+        return persistir(nueva);
+    }
+
+    @Override
+    public SolicitudPruebaDTO prescribirSeguimientoPeriodico(String usuarioId, SolicitudPruebaDTO solicitud,
+                                                             int mesesPeriodicidad) {
+        IAuditoriaService auditoria = exigirAuditoria();
+        String pacienteId = solicitud == null ? null : solicitud.getPacienteId();
+        autorizar(auditoria, usuarioId, PERMISO_PRESCRIBIR_SEGUIMIENTO, pacienteId);
+        exigirPrescriptor(usuarioId, solicitud);
+        SolicitudPruebaDTO nueva = prepararSeguimiento(solicitud, mesesPeriodicidad);
+        auditoria.registrarAccesoClinico(usuarioId, nueva.getPacienteId(), ACCION_PRESCRIBIR_SEGUIMIENTO,
+                RECURSO_SOLICITUD + nueva.getId(), ORIGEN_MODULO);
+        return persistir(nueva);
+    }
+
+    @Override
+    public List<SolicitudPruebaDTO> consultarSeguimientoPaciente(String usuarioId, String pacienteId) {
+        IAuditoriaService auditoria = exigirAuditoria();
+        validarTextoObligatorio(usuarioId, "El identificador del usuario es obligatorio");
+        validarTextoObligatorio(pacienteId, "El identificador del paciente es obligatorio");
+        boolean autorizado = usuariosService.verificarPermiso(usuarioId, PERMISO_CONSULTAR_HISTORIAL_CLINICO)
+                || (usuarioId.equals(pacienteId)
+                && usuariosService.verificarPermiso(usuarioId, PERMISO_CONSULTAR_HISTORIAL));
+        if (!autorizado) {
+            denegar(auditoria, usuarioId, pacienteId, ACCION_CONSULTAR_SEGUIMIENTO);
+        }
+        List<SolicitudPruebaDTO> resultado = listarSolicitudesPorPaciente(pacienteId);
+        auditoria.registrarAccesoClinico(usuarioId, pacienteId, ACCION_CONSULTAR_SEGUIMIENTO,
+                RECURSO_PACIENTE + pacienteId, ORIGEN_MODULO);
+        return resultado;
+    }
+
+    private IAuditoriaService exigirAuditoria() {
+        if (auditoriaService == null) {
+            throw new IllegalStateException(
+                    "Operacion no disponible: el servicio de auditoria no esta configurado (RN-07)");
+        }
+        return auditoriaService;
+    }
+
+    private void autorizar(IAuditoriaService auditoria, String usuarioId, String permiso, String pacienteId) {
+        validarTextoObligatorio(usuarioId, "El identificador del usuario es obligatorio");
+        if (!usuariosService.verificarPermiso(usuarioId, permiso)) {
+            denegar(auditoria, usuarioId, pacienteId, permiso);
+        }
+    }
+
+    private void denegar(IAuditoriaService auditoria, String usuarioId, String pacienteId, String accion) {
+        auditoria.registrarAccesoClinico(usuarioId, pacienteId, PREFIJO_ACCESO_DENEGADO + accion,
+                pacienteId == null ? "PRESCRIPCION" : RECURSO_PACIENTE + pacienteId, ORIGEN_MODULO);
+        throw new SecurityException("El usuario " + usuarioId + " no tiene permiso para " + accion);
+    }
+
+    private void exigirPrescriptor(String usuarioId, SolicitudPruebaDTO solicitud) {
+        if (solicitud != null && estaInformado(solicitud.getMedicoPrescriptorId())
+                && !usuarioId.equals(solicitud.getMedicoPrescriptorId())) {
+            throw new SecurityException("Un medico solo puede prescribir en su propio nombre (no repudio, RNF-06)");
+        }
+    }
+
+    // =========================================================================
+    // Lógica interna
+    // =========================================================================
+
+    private SolicitudPruebaDTO prepararPrueba(SolicitudPruebaDTO solicitud) {
+        validarSolicitud(solicitud);
+        validarPaciente(solicitud.getPacienteId());
+        return construirNuevaPrescripcion(solicitud, false, null);
+    }
+
+    private SolicitudPruebaDTO prepararSeguimiento(SolicitudPruebaDTO solicitud, int mesesPeriodicidad) {
+        validarSolicitud(solicitud);
+        if (mesesPeriodicidad <= 0) {
+            throw new IllegalArgumentException("La periodicidad debe ser un numero de meses positivo");
+        }
+        validarPaciente(solicitud.getPacienteId());
+        return construirNuevaPrescripcion(solicitud, true, mesesPeriodicidad);
+    }
+
+    private SolicitudPruebaDTO persistir(SolicitudPruebaDTO nueva) {
+        return repositorio.guardar(Prescripcion.desdeDTO(nueva)).aDTO();
+    }
+
     private boolean existeCicloPosterior(Prescripcion original, LocalDateTime fechaSiguiente) {
         return repositorio.listarPorPaciente(original.getPacienteId()).stream()
                 .filter(prescripcion -> !Objects.equals(original.getId(), prescripcion.getId()))
@@ -118,14 +244,14 @@ public class PrescripcionService implements IPrescripcionService {
                         prescripcion.getJustificacionDiagnostica()));
     }
 
-    private SolicitudPruebaDTO guardarNuevaPrescripcion(SolicitudPruebaDTO solicitud,
-                                                        boolean seguimientoPeriodico,
-                                                        Integer periodicidadMeses) {
+    private SolicitudPruebaDTO construirNuevaPrescripcion(SolicitudPruebaDTO solicitud,
+                                                          boolean seguimientoPeriodico,
+                                                          Integer periodicidadMeses) {
         String id = estaInformado(solicitud.getId()) ? solicitud.getId() : "PRES-" + UUID.randomUUID();
         LocalDateTime fecha = solicitud.getFechaSolicitud() == null
                 ? LocalDateTime.now()
                 : solicitud.getFechaSolicitud();
-        SolicitudPruebaDTO nueva = new SolicitudPruebaDTO(
+        return new SolicitudPruebaDTO(
                 id,
                 solicitud.getPacienteId(),
                 solicitud.getMedicoPrescriptorId(),
@@ -137,7 +263,6 @@ public class PrescripcionService implements IPrescripcionService {
                 EstadoSolicitud.PENDIENTE_CITACION,
                 seguimientoPeriodico,
                 periodicidadMeses);
-        return repositorio.guardar(Prescripcion.desdeDTO(nueva)).aDTO();
     }
 
     private void validarSolicitud(SolicitudPruebaDTO solicitud) {

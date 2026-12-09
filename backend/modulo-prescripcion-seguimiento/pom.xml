@@ -18,10 +18,13 @@
     <description>Prescripción clínica puntual y de seguimiento periódico automatizado (Inés)</description>
 
     <dependencies>
+        <!-- Dependencia estricta únicamente del módulo común de interfaces (RNF-09) -->
         <dependency>
             <groupId>es.uclm.esi.iso2</groupId>
             <artifactId>modulo-common-interfaces</artifactId>
         </dependency>
+
+        <!-- Frameworks de test para pruebas unitarias con Mocks aislados (RNF-10) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -36,6 +39,7 @@
 
     <build>
         <plugins>
+            <!-- Cobertura de pruebas >= 80% de instrucciones (RNF-10 / D-016) -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
