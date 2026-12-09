@@ -6,16 +6,19 @@ Modelado por caso de uso e iteración PUD (`CU-05`, `CU-06` y `CU-07`) con la mi
 
 | Caso de Uso | Iteración PUD | Casos de Uso | Análisis (`BCE`) | Diseño (`MVC`) | Secuencia |
 | :--- | :---: | :--- | :--- | :--- | :--- |
-| **`CU-05`** Consultar información de seguimiento periódico | **It. 19** | [`cu05-casos-uso`](cu05-casos-uso.png) · [`.puml`](cu05-casos-uso.puml) | [`cu05-clases-analisis`](cu05-clases-analisis.png) · [`.puml`](cu05-clases-analisis.puml) | [`cu05-clases-mvc`](cu05-clases-mvc.png) · [`.puml`](cu05-clases-mvc.puml) | [`secuencia`](cu05-secuencia-consultar-seguimiento.png) · [`.puml`](cu05-secuencia-consultar-seguimiento.puml) |
-| **`CU-06`** Prescribir prueba diagnóstica puntual | **It. 5** | [`cu06-casos-uso`](cu06-casos-uso.png) · [`.puml`](cu06-casos-uso.puml) | [`cu06-clases-analisis`](cu06-clases-analisis.png) · [`.puml`](cu06-clases-analisis.puml) | [`cu06-clases-mvc`](cu06-clases-mvc.png) · [`.puml`](cu06-clases-mvc.puml) | [`secuencia`](cu06-secuencia-prescribir-prueba.png) · [`.puml`](cu06-secuencia-prescribir-prueba.puml) |
-| **`CU-07`** Prescribir seguimiento periódico automatizado (`RN-03`) | **It. 6** | [`cu07-casos-uso`](cu07-casos-uso.png) · [`.puml`](cu07-casos-uso.puml) | [`cu07-clases-analisis`](cu07-clases-analisis.png) · [`.puml`](cu07-clases-analisis.puml) | [`cu07-clases-mvc`](cu07-clases-mvc.png) · [`.puml`](cu07-clases-mvc.puml) | [`secuencia`](cu07-secuencia-prescribir-seguimiento.png) · [`.puml`](cu07-secuencia-prescribir-seguimiento.puml) |
+| **`CU-05`** Consultar información de seguimiento periódico | **It. 19** | [`cu05-casos-uso.puml`](cu05-casos-uso.puml) | [`cu05-clases-analisis.puml`](cu05-clases-analisis.puml) | [`cu05-clases-mvc.puml`](cu05-clases-mvc.puml) | [`cu05-secuencia-consultar-seguimiento.puml`](cu05-secuencia-consultar-seguimiento.puml) |
+| **`CU-06`** Prescribir prueba diagnóstica puntual | **It. 5** | [`cu06-casos-uso.puml`](cu06-casos-uso.puml) | [`cu06-clases-analisis.puml`](cu06-clases-analisis.puml) | [`cu06-clases-mvc.puml`](cu06-clases-mvc.puml) | [`cu06-secuencia-prescribir-prueba.puml`](cu06-secuencia-prescribir-prueba.puml) |
+| **`CU-07`** Prescribir seguimiento periódico automatizado (`RN-03`) | **It. 6** | [`cu07-casos-uso.puml`](cu07-casos-uso.puml) | [`cu07-clases-analisis.puml`](cu07-clases-analisis.puml) | [`cu07-clases-mvc.puml`](cu07-clases-mvc.puml) | [`cu07-secuencia-prescribir-seguimiento.puml`](cu07-secuencia-prescribir-seguimiento.puml) |
 
 Colores por capa, como en los diseños `01`–`11`: azul presentación (`#D6EAF8`), amarillo interfaces (`#FFF2CC`), verde dominio (`#D5E8D4`) y rosa persistencia (`#FCE4D6`).
 
 Cada `.puml` lleva en su primera línea los metadatos de fase, iteración, versión, módulo, autora, fecha, issue y ADR.
 
-## Visual Paradigm
+## Importación en Visual Paradigm 18.1
 
-Los `12` diagramas están en `SESCAM.vpp` (Teamwork) desde el 09/12/2026: se importaron por XML (`File > Import > XML`) a partir de estos `.puml`, reutilizando los casos de uso del diagrama maestro, los actores y las clases de diseño que ya existían en el proyecto. Los `.png` de esta carpeta son exportaciones de Visual Paradigm (Issue `#99`, `#70`).
+1. Abrir `SESCAM.vpp` desde el cliente Teamwork y hacer `Team > Update` antes de importar.
+2. `Tools > Code > Instant Reverse / Import PlantUML` (o `File > Import > PlantUML`) y seleccionar los `.puml` de esta carpeta.
+3. Mover los diagramas importados al paquete del Módulo 2 y comprobar que los estereotipos `<<boundary>>`, `<<control>>` y `<<entity>>` se conservan.
+4. Exportar los `.png` (`Export > Image`) a esta misma carpeta con el mismo nombre que el `.puml`, y hacer `Team > Commit`.
 
-El diagrama de diseño [`06-diseno-mod02-prescripcion-seguimiento.png`](../01-diseno/06-diseno-mod02-prescripcion-seguimiento.png) también está al día con `D-054`: incluye `IPrescripcionAutorizadaService` y los métodos de RBAC y auditoría de `PrescripcionService`.
+**Pendiente:** los `.png` todavía no están generados. También hay que regenerar `01-diseno/06-diseno-mod02-prescripcion-seguimiento.png`, porque su `.puml` se actualizó en `D-054`.

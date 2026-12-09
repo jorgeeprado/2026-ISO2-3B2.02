@@ -20,7 +20,7 @@
 | [`modulo-usuarios-seguridad/`](modulo-usuarios-seguridad/) | **Módulo 5 — Casos de Uso detallados** (`PR #115`, `#101`) | `.puml` y `.png` (Visual Paradigm) de `CU-18`, `CU-12`, `CU-19` y `CU-20`: casos de uso, análisis BCE, diseño MVC y secuencia ([`README`](modulo-usuarios-seguridad/README.md)) |
 | [`modulo-catalogo-configuracion/`](modulo-catalogo-configuracion/) | **Módulo 6 — Casos de Uso detallados** (`PR #117`, `#102`) | `.puml` y `.png` (Visual Paradigm) de `CU-17`: casos de uso, análisis BCE, diseño MVC y secuencia ([`README`](modulo-catalogo-configuracion/README.md)) |
 | [`modulo-citas-agendas/`](modulo-citas-agendas/) | **Módulo 1 — Casos de Uso detallados** (`PR #118`, `#98`) | `.puml` y `.png` (Visual Paradigm) de `CU-14`, `CU-15`, `CU-13`, `CU-01`, `CU-08` y `CU-23`: casos de uso, análisis BCE, diseño MVC y secuencia ([`README`](modulo-citas-agendas/README.md)) |
-| [`modulo-prescripcion-seguimiento/`](modulo-prescripcion-seguimiento/) | **Módulo 2 — Casos de Uso detallados** (`PR #121`, `#99`, `D-054`) | `.puml` y `.png` (Visual Paradigm) de `CU-05`, `CU-06` y `CU-07`: casos de uso, análisis BCE, diseño MVC y secuencia, con RBAC y auditoría ([`README`](modulo-prescripcion-seguimiento/README.md)) |
+| [`modulo-prescripcion-seguimiento/`](modulo-prescripcion-seguimiento/) | **Módulo 2 — Casos de Uso detallados** (`PR #121`, `PR #123`, `#99`, `D-054`) | `.puml` y `.png` (Visual Paradigm) de `CU-05`, `CU-06` y `CU-07`: casos de uso, análisis BCE, diseño MVC y secuencia, con RBAC y auditoría ([`README`](modulo-prescripcion-seguimiento/README.md)) |
 
 ---
 
