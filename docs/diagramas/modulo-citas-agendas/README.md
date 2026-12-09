@@ -1,6 +1,6 @@
 # Diagramas de Análisis y Diseño — Módulo 1 (`modulo-citas-agendas`)
 
-Modelado por caso de uso e iteración PUD (`CU-14`, `CU-15`, `CU-13`, `CU-01`, `CU-08` y `CU-23`) con la misma estructura que el resto de módulos. Los `.png` están generados con PlantUML a partir de los `.puml` (Issue `#98`).
+Modelado por caso de uso e iteración PUD (`CU-14`, `CU-15`, `CU-13`, `CU-01`, `CU-08` y `CU-23`) con la misma estructura que el resto de módulos. Los `.png` son exportaciones de Visual Paradigm (`SESCAM.vpp`, Teamwork) desde el 09/12/2026; los diagramas se importaron en VP a partir de estos `.puml` (Issue `#98`, `#70`).
 
 | Caso de Uso | Iteración PUD | Casos de Uso | Análisis (`BCE`) | Diseño (`MVC`) | Secuencia |
 | :--- | :---: | :--- | :--- | :--- | :--- |

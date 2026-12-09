@@ -1,6 +1,6 @@
 # Diagramas de Análisis y Diseño — Módulo 5 (`modulo-usuarios-seguridad`)
 
-Modelado por caso de uso e iteración PUD (`CU-18`, `CU-12`, `CU-19` y `CU-20`) con la misma estructura que el resto de módulos (casos de uso, clases de análisis BCE, clases de diseño MVC y secuencia). Los `.png` están generados con PlantUML a partir de los `.puml` (PR #115, `#101`).
+Modelado por caso de uso e iteración PUD (`CU-18`, `CU-12`, `CU-19` y `CU-20`) con la misma estructura que el resto de módulos (casos de uso, clases de análisis BCE, clases de diseño MVC y secuencia). Los `.png` son exportaciones de Visual Paradigm (`SESCAM.vpp`, Teamwork) desde el 09/12/2026 (PR #115, `#101`, `#70`).
 
 | Caso de Uso | Iteración PUD | Casos de Uso | Análisis (`BCE`) | Diseño (`MVC`) | Secuencia |
 | :--- | :---: | :--- | :--- | :--- | :--- |
