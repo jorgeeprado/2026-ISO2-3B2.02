@@ -3,7 +3,7 @@
 > **Proyecto:** Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica del SESCAM (Grupo `3B2.02`)  
 > **Alineado con:** rama `develop` (`0.5.0-SNAPSHOT`), [`CONTEXT.md`](../../CONTEXT.md), [`DECISIONS.md`](../../DECISIONS.md) (`D-001`–`D-052`) y [`PLAN.md`](../../PLAN.md)  
 > **Herramientas oficiales:** Visual Paradigm `18.1` (repositorio Teamwork compartido `SESCAM.vpp`) + fuentes PlantUML (`.puml`) separadas de los módulos Java/Maven (`#70`)  
-> **Cobertura acumulada (Fase 1 + Fase 2):** Diagrama Maestro de los 24 Casos de Uso + 11 Diagramas de Diseño de arquitectura sobre los `174` tipos Java reales en `develop` + **`7` Máquinas de Estados del dominio** + **`16` diagramas detallados del Módulo 3** (`CU-22`, `CU-10`, `CU-09`, `CU-03`) + `12` `.puml` del Módulo 7 (`CU-11`, `CU-16`, `CU-21`) + `12` diagramas preliminares (PlantUML) del Módulo 4 (`CU-02`, `CU-24`, `CU-04`) + `16` diagramas del Módulo 5 (`CU-18`, `CU-12`, `CU-19`, `CU-20`). Actualizado el 07/12/2026.
+> **Cobertura acumulada (Fase 1 + Fase 2):** Diagrama Maestro de los 24 Casos de Uso + 11 Diagramas de Diseño de arquitectura sobre los `174` tipos Java reales en `develop` + **`7` Máquinas de Estados del dominio** + **`16` diagramas detallados del Módulo 3** (`CU-22`, `CU-10`, `CU-09`, `CU-03`) + `12` `.puml` del Módulo 7 (`CU-11`, `CU-16`, `CU-21`) + `12` diagramas preliminares (PlantUML) del Módulo 4 (`CU-02`, `CU-24`, `CU-04`) + `16` diagramas del Módulo 5 (`CU-18`, `CU-12`, `CU-19`, `CU-20`) + `12` `.puml` del Módulo 2 (`CU-05`, `CU-06`, `CU-07`). Actualizado el 09/12/2026.
 
 ---
 
@@ -20,7 +20,7 @@
 | [`modulo-usuarios-seguridad/`](modulo-usuarios-seguridad/) | **Módulo 5 — Casos de Uso detallados** (`PR #115`, `#101`) | `.puml` y `.png` (PlantUML) de `CU-18`, `CU-12`, `CU-19` y `CU-20`: casos de uso, análisis BCE, diseño MVC y secuencia ([`README`](modulo-usuarios-seguridad/README.md)) |
 | [`modulo-catalogo-configuracion/`](modulo-catalogo-configuracion/) | **Módulo 6 — Casos de Uso detallados** (`PR #117`, `#102`) | `.puml` y `.png` (PlantUML) de `CU-17`: casos de uso, análisis BCE, diseño MVC y secuencia ([`README`](modulo-catalogo-configuracion/README.md)) |
 | [`modulo-citas-agendas/`](modulo-citas-agendas/) | **Módulo 1 — Casos de Uso detallados** (`PR #118`, `#98`) | `.puml` y `.png` (PlantUML) de `CU-14`, `CU-15`, `CU-13`, `CU-01`, `CU-08` y `CU-23`: casos de uso, análisis BCE, diseño MVC y secuencia ([`README`](modulo-citas-agendas/README.md)) |
-| *Resto de módulos (Fase 2 — Equipo)* | **Módulo 2** | Siguiente paso con asignación de Issues por integrante sobre esta misma raíz `docs/diagramas/` |
+| [`modulo-prescripcion-seguimiento/`](modulo-prescripcion-seguimiento/) | **Módulo 2 — Casos de Uso detallados** (`#99`, `D-054`) | `.puml` de `CU-05`, `CU-06` y `CU-07`: casos de uso, análisis BCE, diseño MVC y secuencia, con RBAC y auditoría ([`README`](modulo-prescripcion-seguimiento/README.md); PNG pendientes de exportar desde Visual Paradigm) |
 
 ---
 
