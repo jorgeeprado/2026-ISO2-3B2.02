@@ -25,12 +25,11 @@ Los `.puml` son la fuente versionada. Visual Paradigm no los importa directament
 
 Qué hace la importación:
 
-- Reutiliza por identificador los actores, casos de uso, estereotipos y clases `es.uclm.esi.iso2.sescam...` que ya existen en el proyecto: no crea duplicados, no modifica los diagramas de otros módulos y puede repetirse sin efectos.
+- Reutiliza por identificador los actores, casos de uso, estereotipos y clases `es.uclm.esi.iso2.sescam...` que ya existen en el proyecto: no crea duplicados, no modifica los diagramas de otros módulos (solo el `06` del Módulo 2) y puede repetirse sin efectos.
 - Crea los paquetes de análisis `Analisis_Modulo2_BCE/Analisis_CU05`, `Analisis_CU06` y `Analisis_CU07`, con el mismo criterio que el Módulo 5.
+- Actualiza el diagrama global `06. Diseño - Módulo 2 Prescripción y Seguimiento` con `IPrescripcionAutorizadaService`, `IAuditoriaService` y sus relaciones, igual que `01-diseno/06-diseno-mod02-prescripcion-seguimiento.puml`.
 - Añade la interfaz `IPrescripcionAutorizadaService` en `prescripcion/dominio`, actualiza los miembros de `PrescripcionService` y `PrescripcionController`, y renombra `guardarNuevaPrescripcion` a `construirNuevaPrescripcion` (`D-054`).
 
 En la misma carpeta hay un `modulo2-cu05-cu06-cu07.xmi` (XMI 2.1) para `Project > Import > XMI...`. No debe usarse sobre `SESCAM.vpp`: el importador XMI reescribe las operaciones de las interfaces comunes, pierde los tipos genéricos (`List<...>`) de 37 operaciones y crea clases auxiliares (`java.util.List`, `LocalDateTime`). Solo sirve para un proyecto vacío o para otra herramienta UML.
 
-Los 12 `.png` de esta carpeta se exportaron desde Visual Paradigm 18.1 después de importar `modulo2-cu05-cu06-cu07.xml` en una copia de `SESCAM.vpp` (09/12/2026).
-
-**Pendiente:** regenerar `01-diseno/06-diseno-mod02-prescripcion-seguimiento.png`, porque su `.puml` se actualizó en `D-054`.
+Los 12 `.png` de esta carpeta y `01-diseno/06-diseno-mod02-prescripcion-seguimiento.png` se exportaron desde Visual Paradigm 18.1 después de importar `modulo2-cu05-cu06-cu07.xml` en una copia de `SESCAM.vpp` (09/12/2026).
