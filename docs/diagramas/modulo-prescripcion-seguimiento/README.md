@@ -16,9 +16,20 @@ Cada `.puml` lleva en su primera línea los metadatos de fase, iteración, versi
 
 ## Importación en Visual Paradigm 18.1
 
+Los `.puml` son la fuente versionada. Visual Paradigm no los importa directamente, así que los 12 diagramas se cargan en `SESCAM.vpp` con un fichero XML nativo de VP generado a partir de ellos, el mismo procedimiento (`ImportXML`) que usaron los demás módulos. Ese fichero no está en el repositorio: está en la carpeta del cliente Teamwork, `teamwork_client/projects/SESCAM/importar-modulo2/`.
+
 1. Abrir `SESCAM.vpp` desde el cliente Teamwork y hacer `Team > Update` antes de importar.
-2. `Tools > Code > Instant Reverse / Import PlantUML` (o `File > Import > PlantUML`) y seleccionar los `.puml` de esta carpeta.
-3. Mover los diagramas importados al paquete del Módulo 2 y comprobar que los estereotipos `<<boundary>>`, `<<control>>` y `<<entity>>` se conservan.
+2. `Project > Import > XML...` y seleccionar `modulo2-cu05-cu06-cu07.xml`. Si aparece la casilla `Import project properties`, desmarcarla.
+3. Comprobar en el *Diagram Navigator* los diagramas `cu05-*`, `cu06-*` y `cu07-*`.
 4. Exportar los `.png` (`Export > Image`) a esta misma carpeta con el mismo nombre que el `.puml`, y hacer `Team > Commit`.
 
-**Pendiente:** los `.png` todavía no están generados. También hay que regenerar `01-diseno/06-diseno-mod02-prescripcion-seguimiento.png`, porque su `.puml` se actualizó en `D-054`.
+Qué hace la importación:
+
+- Reutiliza por identificador los actores, casos de uso, estereotipos y clases `es.uclm.esi.iso2.sescam...` que ya existen en el proyecto: no crea duplicados, no modifica los diagramas de otros módulos (solo el `06` del Módulo 2) y puede repetirse sin efectos.
+- Crea los paquetes de análisis `Analisis_Modulo2_BCE/Analisis_CU05`, `Analisis_CU06` y `Analisis_CU07`, con el mismo criterio que el Módulo 5.
+- Actualiza el diagrama global `06. Diseño - Módulo 2 Prescripción y Seguimiento` con `IPrescripcionAutorizadaService`, `IAuditoriaService` y sus relaciones, igual que `01-diseno/06-diseno-mod02-prescripcion-seguimiento.puml`.
+- Añade la interfaz `IPrescripcionAutorizadaService` en `prescripcion/dominio`, actualiza los miembros de `PrescripcionService` y `PrescripcionController`, y renombra `guardarNuevaPrescripcion` a `construirNuevaPrescripcion` (`D-054`).
+
+En la misma carpeta hay un `modulo2-cu05-cu06-cu07.xmi` (XMI 2.1) para `Project > Import > XMI...`. No debe usarse sobre `SESCAM.vpp`: el importador XMI reescribe las operaciones de las interfaces comunes, pierde los tipos genéricos (`List<...>`) de 37 operaciones y crea clases auxiliares (`java.util.List`, `LocalDateTime`). Solo sirve para un proyecto vacío o para otra herramienta UML.
+
+Los 12 `.png` de esta carpeta y `01-diseno/06-diseno-mod02-prescripcion-seguimiento.png` se exportaron desde Visual Paradigm 18.1 después de importar `modulo2-cu05-cu06-cu07.xml` en una copia de `SESCAM.vpp` (09/12/2026).
