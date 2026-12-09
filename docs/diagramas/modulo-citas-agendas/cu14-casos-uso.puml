@@ -1,0 +1,34 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 4 | Versión: v0.2.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-14 - Casos de Uso: Administrar agendas diarias de médicos y salas
+left to right direction
+skinparam shadowing false
+
+actor "Personal Administrativo" as Admin #D6EAF8
+
+rectangle "Módulo 1: Citas y Agendas (CU-14)" #D5E8D4 {
+  usecase "CU-14: Administrar agendas diarias\nde médicos y salas" as MAIN #D6EAF8
+  usecase "Dar de alta franja\n(genera turnos)" as S0 #D6EAF8
+  usecase "Modificar franja" as S1 #D6EAF8
+  usecase "Eliminar franja\n(sin turnos ocupados, D-014)" as S2 #D6EAF8
+  usecase "Bloquear / desbloquear turno\no franja" as S3 #D6EAF8
+  usecase "Consultar agenda y huecos libres" as S4 #D6EAF8
+}
+
+usecase "CU-13: Asignar, reprogramar y\ncancelar citas" as CU13 #FFF2CC
+
+Admin -- MAIN
+MAIN ..> S0 : <<include>>
+MAIN <.. S1 : <<extend>>
+MAIN <.. S2 : <<extend>>
+MAIN <.. S3 : <<extend>>
+MAIN <.. S4 : <<extend>>
+CU13 ..> MAIN : <<include>>
+
+note right of MAIN
+  Una franja no puede solaparse con otra del mismo recurso (D-011..D-016).
+  Un turno puede estar LIBRE, OCUPADO o BLOQUEADO.
+  CU-13 incluye CU-14 (ocupar/liberar turno). CU-15, CU-08 y CU-23
+  consultan sus huecos libres.
+end note
+@enduml

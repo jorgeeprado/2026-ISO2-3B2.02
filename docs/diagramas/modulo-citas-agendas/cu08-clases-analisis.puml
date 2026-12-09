@@ -1,0 +1,39 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 10 | Versión: v0.3.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+title CU-08 - Clases de Análisis (BCE): Consultar estado de solicitudes y agendas disponibles
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Médico" as Medico #D6EAF8
+
+class "ConsultaSolicitudesYAgendas" as UI <<boundary>> #D6EAF8
+class "PasarelaPrescripcion" as P0 <<boundary>> #FFF2CC
+class "PasarelaDisponibilidadAgenda" as P1 <<boundary>> #FFF2CC
+class "GestorConsultaSolicitudes" as Ctrl <<control>> #D5E8D4
+class "SolicitudPrueba" as E0 <<entity>> #D5E8D4 {
+  id : String
+  pacienteId : String
+  tipoPruebaId : String
+  prioridad : Prioridad
+  estado : EstadoSolicitud
+}
+class "TurnoAgenda" as E1 <<entity>> #D5E8D4 {
+  idTurno : String
+  inicio : LocalTime
+  estado : EstadoTurno
+}
+
+Medico -- UI
+UI --> Ctrl : consultarSolicitudesPorMedico /\nconsultarAgendasDisponibles
+Ctrl --> E0 : obtiene solicitudes del médico (copia defensiva)
+Ctrl --> E1 : obtiene huecos LIBRES
+Ctrl --> P0 : listarSolicitudesPorMedico (CU-06)
+Ctrl --> P1 : consultarHuecosLibres (CU-14)
+
+note bottom of UI
+  Colores por capa:
+  Presentación (#D6EAF8) | Interfaces (#FFF2CC) | Dominio (#D5E8D4)
+end note
+@enduml

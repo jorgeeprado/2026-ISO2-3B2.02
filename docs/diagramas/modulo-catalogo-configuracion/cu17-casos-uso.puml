@@ -1,0 +1,30 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 1 | Versión: v0.5.0 | Módulo 6: modulo-catalogo-configuracion | Autor: @pedrodlafuente
+title CU-17 - Casos de Uso: Configurar catálogo de pruebas y parámetros del sistema
+left to right direction
+skinparam shadowing false
+
+actor "Admin Sistema" as Admin #D6EAF8
+
+rectangle "Módulo 6: Catálogo y Configuración (CU-17)" #D5E8D4 {
+  usecase "CU-17: Configurar catálogo de pruebas\ny parámetros del sistema" as MAIN #D6EAF8
+  usecase "Consultar tipo de prueba\n(por id o código)" as S0 #D6EAF8
+  usecase "Listar catálogo activo" as S1 #D6EAF8
+  usecase "Crear o modificar\ntipo de prueba" as S2 #D6EAF8
+  usecase "Dar de baja tipo de prueba\n(baja lógica, D-049)" as S3 #D6EAF8
+}
+
+
+Admin -- MAIN
+MAIN ..> S0 : <<include>>
+MAIN ..> S1 : <<include>>
+MAIN ..> S2 : <<include>>
+MAIN ..> S3 : <<include>>
+
+note right of MAIN
+  Validaciones: datos obligatorios, duración 1..480 min,
+  código único y RN-04 (RM o contraste exigen consentimiento).
+  Los tipos de prueba no se borran: quedan inactivos (D-049).
+  CU-06, CU-11 y CU-14 consultan el catálogo activo.
+end note
+@enduml

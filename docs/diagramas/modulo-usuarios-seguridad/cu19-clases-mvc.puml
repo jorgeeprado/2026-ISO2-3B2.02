@@ -1,0 +1,93 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 13 | Versión: v0.4.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-19 - Diseño MVC: Auditar actividades y accesos a datos clínicos
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class AuditoriaController {
+    - auditoriaService : IAuditoriaService
+    + AuditoriaController(auditoriaService : IAuditoriaService)
+    + registrarAccesoClinico(usuarioId : String, pacienteIdAfectado : String, accion : String, recursoAccedido : String, ipOrigen : String) : void
+    + consultarAuditorias(desde : LocalDateTime, hasta : LocalDateTime, pacienteId : String) : List<AuditoriaAccesoDTO>
+    + exportarAuditoriasCsv(desde : LocalDateTime, hasta : LocalDateTime, pacienteId : String) : String
+    + consultarAuditoriasPorUsuario(usuarioId : String) : List<AuditoriaAccesoDTO>
+    + consultarAuditoriasPorAccion(accion : String) : List<AuditoriaAccesoDTO>
+    + intentarModificarRegistro(registro : AuditoriaAccesoDTO) : boolean
+    + intentarEliminarRegistro(id : String) : boolean
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface IAuditoriaService {
+    + registrarAccesoClinico(usuarioId : String, pacienteIdAfectado : String, accion : String, recursoAccedido : String, ipOrigen : String) : void
+    + consultarAuditorias(desde : LocalDateTime, hasta : LocalDateTime, pacienteId : String) : List<AuditoriaAccesoDTO>
+  }
+  class AuditoriaAccesoDTO {
+    - id : String
+    - timestamp : LocalDateTime
+    - usuarioId : String
+    - rolUsuario : String
+    - pacienteIdAfectado : String
+    - accion : String
+    - recursoAccedido : String
+    - ipOrigen : String
+  }
+}
+
+package "Dominio" #D5E8D4 {
+  class AuditoriaService {
+    - {static} DEFAULT_IP : String
+    - {static} DEFAULT_PACIENTE : String
+    - {static} ISO_FORMATTER : DateTimeFormatter
+    - auditoriaRepository : IAuditoriaRepository
+    + AuditoriaService(auditoriaRepository : IAuditoriaRepository)
+    + registrarAccesoClinico(usuarioId : String, pacienteIdAfectado : String, accion : String, recursoAccedido : String, ipOrigen : String) : void
+    + consultarAuditorias(desde : LocalDateTime, hasta : LocalDateTime, pacienteId : String) : List<AuditoriaAccesoDTO>
+    + registrarAcceso(registro : AuditoriaAccesoDTO) : AuditoriaAccesoDTO
+    + consultarAuditoriasPorUsuario(usuarioId : String) : List<AuditoriaAccesoDTO>
+    + consultarAuditoriasPorAccion(accion : String) : List<AuditoriaAccesoDTO>
+    + consultarAuditoriaPorId(id : String) : Optional<AuditoriaAccesoDTO>
+    + contarAuditorias() : long
+    + exportarAuditoriasCsv(desde : LocalDateTime, hasta : LocalDateTime, pacienteId : String) : String
+    + intentarModificarRegistro(registro : AuditoriaAccesoDTO) : void
+    + intentarEliminarRegistro(id : String) : void
+    - validarParametrosObligatorios(usuarioId : String, accion : String, recursoAccedido : String) : void
+    - resolverRolUsuario(usuarioId : String) : String
+    - sanitizarCsv(valor : String) : String
+  }
+  class AuditoriaInvalidaException
+  class OperacionAuditoriaNoPermitidaException
+}
+
+package "Persistencia" #FCE4D6 {
+  interface IAuditoriaRepository #FFF2CC {
+    + guardar(registro : AuditoriaAccesoDTO) : AuditoriaAccesoDTO
+    + buscarPorId(id : String) : Optional<AuditoriaAccesoDTO>
+    + buscar(desde : LocalDateTime, hasta : LocalDateTime, pacienteId : String) : List<AuditoriaAccesoDTO>
+    + buscarPorUsuario(usuarioId : String) : List<AuditoriaAccesoDTO>
+    + buscarPorAccion(accion : String) : List<AuditoriaAccesoDTO>
+    + listarTodos() : List<AuditoriaAccesoDTO>
+    + contar() : long
+    + actualizar(registro : AuditoriaAccesoDTO) : void
+    + eliminar(id : String) : void
+    + vaciar() : void
+  }
+  class AuditoriaRepositoryInMemory {
+    - registros : List<AuditoriaAccesoDTO>
+    - indicePorId : Map<String, AuditoriaAccesoDTO>
+    - clonar(original : AuditoriaAccesoDTO) : AuditoriaAccesoDTO
+  }
+}
+
+AuditoriaController --> IAuditoriaService : auditoriaService
+AuditoriaController ..> AuditoriaService : downcast consultas/CSV/inmutabilidad
+AuditoriaService ..|> IAuditoriaService
+AuditoriaService --> IAuditoriaRepository : auditoriaRepository
+AuditoriaService ..> AuditoriaInvalidaException
+AuditoriaService ..> OperacionAuditoriaNoPermitidaException
+AuditoriaService ..> AuditoriaAccesoDTO
+AuditoriaRepositoryInMemory ..|> IAuditoriaRepository
+@enduml

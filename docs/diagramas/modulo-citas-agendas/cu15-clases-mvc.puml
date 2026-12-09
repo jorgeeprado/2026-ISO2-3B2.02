@@ -1,0 +1,97 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 7 | Versión: v0.3.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-15 - Diseño MVC: Gestionar listas de espera, prioridades y huecos
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class ListaEsperaController {
+    - gestionListaEsperaService : GestionListaEsperaService
+    - candidatosListaEsperaService : CandidatosListaEsperaService
+    - disponibilidadAgendaService : DisponibilidadAgendaService
+    + ListaEsperaController(gestionListaEsperaService : GestionListaEsperaService, candidatosListaEsperaService : CandidatosListaEsperaService, disponibilidadAgendaService : DisponibilidadAgendaService)
+    + inscribir(solicitud : SolicitudPruebaDTO) : EntradaListaEsperaDTO
+    + cambiarPrioridad(idSolicitud : String, nuevaPrioridad : Prioridad, motivo : String) : EntradaListaEsperaDTO
+    + retirar(idSolicitud : String, motivo : String) : EntradaListaEsperaDTO
+    + consultarLista(tipoPruebaId : String) : List<EntradaListaEsperaDTO>
+    + consultarPosicion(idSolicitud : String) : int
+    + obtenerEntrada(idSolicitud : String) : EntradaListaEsperaDTO
+    + consultarHuecosLibres(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
+    + proponerCandidatos(idTurno : String, maximo : int) : List<EntradaListaEsperaDTO>
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface GestionListaEsperaService {
+    + inscribir(solicitud : SolicitudPruebaDTO) : EntradaListaEsperaDTO
+    + cambiarPrioridad(idSolicitud : String, nuevaPrioridad : Prioridad, motivo : String) : EntradaListaEsperaDTO
+    + retirar(idSolicitud : String, motivo : String) : EntradaListaEsperaDTO
+    + consultarLista(tipoPruebaId : String) : List<EntradaListaEsperaDTO>
+    + consultarPosicion(idSolicitud : String) : int
+    + obtenerEntrada(idSolicitud : String) : EntradaListaEsperaDTO
+  }
+  interface CandidatosListaEsperaService {
+    + proponerCandidatos(idTurno : String, maximo : int) : List<EntradaListaEsperaDTO>
+    + marcarCitada(idSolicitud : String, idCita : String) : EntradaListaEsperaDTO
+    + reincorporar(idSolicitud : String, motivo : String) : EntradaListaEsperaDTO
+  }
+  interface DisponibilidadAgendaService {
+    + consultarHuecosLibres(tipoRecurso : TipoRecurso, idRecurso : String, fecha : LocalDate) : List<TurnoAgendaDTO>
+  }
+  class SolicitudPruebaDTO
+  class EntradaListaEsperaDTO
+  enum EstadoEntradaEspera {
+    EN_ESPERA
+    CITADA
+    RETIRADA
+  }
+}
+
+package "Dominio" #D5E8D4 {
+  class ListaEsperaServiceImpl {
+    - listaEsperaRepository : IListaEsperaRepository
+    - disponibilidadAgendaService : DisponibilidadAgendaService
+    - agendaService : AgendaService
+    - reloj : Clock
+    - ORDEN_RN01 : OrdenListaEspera
+    + ListaEsperaServiceImpl(disponibilidadAgendaService : DisponibilidadAgendaService, agendaService : AgendaService)
+    + ListaEsperaServiceImpl(listaEsperaRepository : IListaEsperaRepository, disponibilidadAgendaService : DisponibilidadAgendaService, agendaService : AgendaService, reloj : Clock)
+    + inscribir(solicitud : SolicitudPruebaDTO) : EntradaListaEsperaDTO
+    + cambiarPrioridad(idSolicitud : String, nuevaPrioridad : Prioridad, motivo : String) : EntradaListaEsperaDTO
+    + retirar(idSolicitud : String, motivo : String) : EntradaListaEsperaDTO
+    + consultarLista(tipoPruebaId : String) : List<EntradaListaEsperaDTO>
+    + consultarPosicion(idSolicitud : String) : int
+    + obtenerEntrada(idSolicitud : String) : EntradaListaEsperaDTO
+    + proponerCandidatos(idTurno : String, maximo : int) : List<EntradaListaEsperaDTO>
+    + marcarCitada(idSolicitud : String, idCita : String) : EntradaListaEsperaDTO
+    + reincorporar(idSolicitud : String, motivo : String) : EntradaListaEsperaDTO
+    - buscarExistente(idSolicitud : String) : EntradaListaEsperaDTO
+    - {static} exigirEstado(entrada : EntradaListaEsperaDTO, requerido : EstadoEntradaEspera) : void
+    - {static} ordenarEnEspera(entradas : List<EntradaListaEsperaDTO>, maximo : int) : List<EntradaListaEsperaDTO>
+  }
+  class OrdenListaEspera
+}
+
+package "Persistencia" #FCE4D6 {
+  interface IListaEsperaRepository #FFF2CC {
+    + guardar(entrada : EntradaListaEsperaDTO) : EntradaListaEsperaDTO
+    + buscarPorSolicitud(idSolicitud : String) : Optional<EntradaListaEsperaDTO>
+    + buscarPorTipoPrueba(tipoPruebaId : String) : List<EntradaListaEsperaDTO>
+    + buscarPorEstado(estado : EstadoEntradaEspera) : List<EntradaListaEsperaDTO>
+  }
+  class ListaEsperaRepositoryInMemory
+}
+
+ListaEsperaController --> GestionListaEsperaService : gestionListaEsperaService
+ListaEsperaController --> CandidatosListaEsperaService : candidatosListaEsperaService
+ListaEsperaController --> DisponibilidadAgendaService : disponibilidadAgendaService
+ListaEsperaServiceImpl ..|> GestionListaEsperaService
+ListaEsperaServiceImpl ..|> CandidatosListaEsperaService
+ListaEsperaServiceImpl --> IListaEsperaRepository : listaEsperaRepository
+ListaEsperaServiceImpl --> DisponibilidadAgendaService : disponibilidadAgendaService
+ListaEsperaServiceImpl --> OrdenListaEspera : ORDEN_RN01
+ListaEsperaRepositoryInMemory ..|> IListaEsperaRepository
+EntradaListaEsperaDTO --> EstadoEntradaEspera : estado
+@enduml

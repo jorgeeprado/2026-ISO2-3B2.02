@@ -1,0 +1,54 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 2 | Versión: v0.2.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-18 - Secuencia: Gestión de usuarios, asignación de rol, verificación RBAC y SSO
+autonumber
+skinparam shadowing false
+
+actor "Admin Sistema" as Admin
+participant "UsuariosSeguridadController" as Ctrl #D6EAF8
+participant "IUsuariosSeguridadService" as Iface #FFF2CC
+participant "UsuariosSeguridadService" as Svc #D5E8D4
+participant "IUsuarioRepository" as Repo #FFF2CC
+participant "ISsoClient" as SSO #FFF2CC
+participant "IAuditoriaService" as Aud #FFF2CC
+
+== 1. Registro y asignación de rol ==
+Admin -> Ctrl : registrarUsuario(usuario)
+Ctrl -> Svc : registrarUsuario(usuario)
+Svc -> Svc : validarDatosUsuario(usuario)
+Svc -> Repo : existePorUsername(usernameLimpio)
+Repo --> Svc : false
+Svc -> Repo : guardar(usuario)
+Repo --> Svc : UsuarioDTO guardado
+Svc -> Aud : registrarAccesoClinico("SISTEMA_SEGURIDAD", id, "CREACION_USUARIO", "CONTROL_ACCESO_RBAC", "127.0.0.1")
+Svc --> Ctrl : UsuarioDTO
+
+Admin -> Ctrl : asignarRol(usuarioId, nuevoRol)
+Ctrl -> Svc : asignarRol(usuarioId, nuevoRol)
+Svc -> Repo : buscarPorId(id) / buscarPorUsername(id)
+Repo --> Svc : Optional<UsuarioDTO>
+Svc -> Svc : setRol(nuevoRol)
+Svc -> Repo : guardar(usuario)
+Svc -> Aud : registrarAccesoClinico("SISTEMA_SEGURIDAD", id, "CAMBIO_ROL_"+nuevoRol, "CONTROL_ACCESO_RBAC", "127.0.0.1")
+Svc --> Ctrl : UsuarioDTO actualizado
+
+== 2. Verificación RBAC con herencia RN-05 ==
+Admin -> Ctrl : verificarAcceso(usuarioId, accionRequerida)
+Ctrl -> Iface : verificarPermiso(usuarioId, accionRequerida)
+Iface -> Svc : verificarPermiso(usuarioId, accionRequerida)
+Svc -> Repo : buscarPorId(id) / buscarPorUsername(id)
+Repo --> Svc : Optional<UsuarioDTO> (activo == true)
+Svc -> Svc : tienePermisoRol(rol, accionLimpia)\n[MEDICO hereda PERMISOS_PACIENTE]
+Svc -> Aud : registrarAccesoClinico("SISTEMA_SEGURIDAD", id, "VERIFICACION_RBAC_OK/DENIED", "CONTROL_ACCESO_RBAC", "127.0.0.1")
+Svc --> Ctrl : boolean autorizado
+
+== 3. Autenticación federada SSO (RNF-04) ==
+Admin -> Ctrl : autenticarSso(username, tokenSso)
+Ctrl -> Iface : autenticarUsuario(username, tokenSso)
+Iface -> Svc : autenticarUsuario(username, tokenSso)
+Svc -> SSO : validarTokenFederado(tokenSso)
+SSO --> Svc : UsuarioDTO federado
+Svc -> Repo : guardar(federado)
+Svc -> Aud : registrarAccesoClinico("SISTEMA_SEGURIDAD", id, "LOGIN_SSO_EXITOSO", "SSO_CORPORATIVO", "127.0.0.1")
+Svc --> Ctrl : UsuarioDTO autenticado
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 10 | Versión: v0.3.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-08 - Casos de Uso: Consultar estado de solicitudes y agendas disponibles
+left to right direction
+skinparam shadowing false
+
+actor "Médico" as Medico #D6EAF8
+
+rectangle "Módulo 1: Citas y Agendas (CU-08)" #D5E8D4 {
+  usecase "CU-08: Consultar estado de solicitudes\ny agendas disponibles" as MAIN #D6EAF8
+  usecase "Consultar solicitudes\nde un médico" as S0 #D6EAF8
+  usecase "Consultar huecos libres\nde una agenda" as S1 #D6EAF8
+}
+
+
+Medico -- MAIN
+MAIN ..> S0 : <<include>>
+MAIN ..> S1 : <<include>>
+
+note right of MAIN
+  CU-08 es solo de lectura: no modifica solicitudes ni agendas.
+  Las solicitudes proceden de CU-06 (IPrescripcionService)
+  y los huecos libres de CU-14 (DisponibilidadAgendaService, D-027).
+end note
+@enduml
