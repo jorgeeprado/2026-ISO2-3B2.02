@@ -494,3 +494,32 @@
   - 4 tests nuevos en `InformeClinicoServiceImplTest` cubren el orden de los envíos y las combinaciones de fallo; con el código anterior fallan los cuatro.
   - El fallo queda trazado en los dos módulos: en la auditoría del Módulo 3 y en el estado `PARCIAL` o `FALLIDA` de la notificación en el Módulo 4.
   - A diferencia de la HCE, las notificaciones fallidas no se reintentan automáticamente; queda como posible mejora.
+
+---
+
+### D-054 · RBAC, auditoría y suite ISO 25010 del Módulo 2 sin modificar el contrato común (CU-05, CU-06 y CU-07)
+- **Fecha:** 09/12/2026 · **Fase:** Construcción (cierre en Transición, It. N) · **Iteraciones:** 5, 6 y 19 · **Responsable:** Inés Ballesteros Ontalba (`@Neesii`) · **Issue:** `#99`
+- **Contexto:** El Módulo 2 tenía las tres capas MVC y JaCoCo ≥ 80 %, pero no aplicaba RBAC (`RNF-05`) ni registraba accesos en `IAuditoriaService` (`RN-07` / `RNF-06`), y le faltaba la suite `*CalidadIso25010Test.java` (`RNF-10`). El contrato `IPrescripcionService` no recibe la identidad del usuario. Cambiarlo afectaría a `SescamBackendGateway` (frontend), a `AutogestionCitasServiceImpl` y `ConsultaSolicitudesAgendasServiceImpl` (Módulo 1) y a la integración E2E. Los diagramas del módulo estaban sin versionar, no mostraban seguridad y dibujaban una sincronización con la HCE que el código no hace.
+- **Decisión:**
+  - **No se modifica `IPrescripcionService`.** Se crea en `dominio` la interfaz interna `IPrescripcionAutorizadaService extends IPrescripcionService`, con `prescribirPrueba(usuarioId, solicitud)`, `prescribirSeguimientoPeriodico(usuarioId, solicitud, meses)` y `consultarSeguimientoPaciente(usuarioId, pacienteId)`. `PrescripcionService` la implementa. Las operaciones del contrato común no cambian y siguen siendo las de sistema para otros módulos (por ejemplo, la autogeneración de ciclos de `RN-03`).
+  - **RBAC en dominio** con `IUsuariosSeguridadService.verificarPermiso`, según la matriz de `CU-18`:
+    - `PRESCRIBIR_PRUEBA` (CU-06) y `PRESCRIBIR_SEGUIMIENTO` (CU-07).
+    - `CONSULTAR_HISTORIAL_CLINICO` (CU-05). El propio paciente puede consultar con `CONSULTAR_HISTORIAL` (`RN-05`).
+    - Una denegación se audita como `ACCESO_DENEGADO_<permiso>` y lanza `SecurityException`, como en `D-040`.
+    - No repudio: un médico solo prescribe en su propio nombre (`medicoPrescriptorId == usuarioId`).
+  - **Auditoría síncrona antes de persistir:** `PRESCRIBIR_PRUEBA` y `PRESCRIBIR_SEGUIMIENTO` sobre `SOLICITUD_PRUEBA:<id>`, y `CONSULTAR_SEGUIMIENTO` sobre `PACIENTE:<id>`. Si la auditoría falla, la excepción se propaga y no se guarda ni se devuelve nada. Es un fallo cerrado: no se silencia ningún error (`D-033`).
+  - Se mantiene el constructor `PrescripcionService(repositorio, usuarios)`. Con él, las operaciones autorizadas lanzan `IllegalStateException`. Se añade el constructor con `IAuditoriaService`. `PrescripcionController` admite los dos servicios. `SescamApplicationBootstrap` (integración E2E) inyecta `auditoriaService`; es una sola línea, con el visto bueno de la responsable del módulo.
+  - **Suite `PrescripcionSeguimientoCalidadIso25010Test`:**
+    - Eficiencia (`RNF-01`): `assertTimeout` ≤ 300 ms por operación, consulta sobre 5.000 prescripciones ≤ 1,5 s y P95 ≤ 1,5 s con 200 usuarios concurrentes.
+    - Seguridad (`RNF-05`/`RNF-06`): matriz RBAC por rol y auditoría obligatoria.
+    - Fiabilidad (`RNF-07`): caídas simuladas con `@Mock` de los Módulos 5 (usuarios) y de auditoría, sin estados a medias y con recuperación.
+    - Mantenibilidad (`RNF-09`): solo se importan `common` y el propio módulo, el `pom.xml` solo depende de `modulo-common-interfaces` y los colaboradores son interfaces `private final`.
+    - `RNF-02` (visor DICOM) no aplica a este módulo.
+  - **Diagramas:** 12 `.puml` versionados en `docs/diagramas/modulo-prescripcion-seguimiento/`, con el estilo, la paleta y los metadatos del resto de módulos, para importar en Visual Paradigm 18.1. Se actualiza `01-diseno/06-diseno-mod02-prescripcion-seguimiento.puml`.
+  - El `pom.xml` del módulo no cambia de plugins (JaCoCo 0.8.12, umbral 0.80, igual que los Módulos 1 y 3); solo se añaden los comentarios de homogeneización.
+- **Consecuencias:**
+  - 62 tests en el módulo: 97,87 % de instrucciones y 84,69 % de ramas con JaCoCo.
+  - El portal y el gateway del frontend siguen usando las operaciones del contrato común, sin RBAC. Para llevar el control de acceso hasta el cliente hay que ampliar `IPrescripcionService` o el gateway con el `usuarioId` autenticado. Es una decisión de equipo pendiente con el coordinador (`D-036`).
+  - La auditoría se escribe antes de guardar. Si fallara la persistencia, quedaría una traza de un intento no completado. Con el repositorio en memoria no ocurre; se revisará al introducir persistencia real.
+  - Los `.png` de los diagramas no se generan en esta tarea: se exportarán desde Visual Paradigm (`SESCAM.vpp`, `Team > Commit`) antes de cerrar `#99`.
+  - Con el JDK 27 local, JaCoCo 0.8.12 falla (`Unsupported class file major version 71`). La verificación se hace con Temurin 17, el mismo JDK que el CI (`.github/workflows/maven.yml`).

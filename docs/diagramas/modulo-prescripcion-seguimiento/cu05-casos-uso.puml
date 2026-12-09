@@ -1,0 +1,35 @@
+@startuml
+' Fase PUD: Construcción (revisado en Transición, It. N) | Iteración: 19 | Versión: v0.5.0 | Módulo 2: modulo-prescripcion-seguimiento | Autor: Inés Ballesteros (@Neesii) | Fecha: 09/12/2026 | Issue: #99 | ADR: D-054
+title CU-05 - Casos de Uso: Consultar información de seguimiento periódico
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Paciente" as Paciente #D6EAF8
+actor "Médico" as Medico #D6EAF8
+actor "Auditoría (Módulo 5)" as Auditoria <<Sistema>> #FFF2CC
+Medico --|> Paciente : RN-05
+
+rectangle "Módulo 2: Prescripción y Seguimiento" {
+  usecase "CU-05: Consultar información de\nseguimiento periódico" as UC05
+  usecase "Verificar permiso RBAC\n(RNF-05)" as RBAC
+  usecase "Registrar acceso clínico\n(RN-07 / RNF-06)" as AUD
+}
+
+Paciente --> UC05 : solo su propio seguimiento\n(CONSULTAR_HISTORIAL)
+Medico --> UC05 : cualquier paciente\n(CONSULTAR_HISTORIAL_CLINICO)
+UC05 ..> RBAC : <<include>>
+UC05 ..> AUD : <<include>>
+AUD --> Auditoria
+
+note right of UC05
+  Reglas aplicadas:
+  - Solo prescripciones activas
+    (PENDIENTE_CITACION, CITADA, EN_CURSO).
+  - Orden: prioridad (URGENTE > PREFERENTE > ORDINARIO),
+    fecha de solicitud e identificador.
+  - Paciente inexistente o inactivo: error de dominio.
+  - Acceso denegado: se audita ACCESO_DENEGADO_*
+    y se lanza SecurityException.
+end note
+@enduml

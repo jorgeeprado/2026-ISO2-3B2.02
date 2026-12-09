@@ -1,0 +1,44 @@
+@startuml
+' Fase PUD: Construcción (revisado en Transición, It. N) | Iteración: 19 | Versión: v0.5.0 | Módulo 2: modulo-prescripcion-seguimiento | Autor: Inés Ballesteros (@Neesii) | Fecha: 09/12/2026 | Issue: #99 | ADR: D-054
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+title CU-05 - Clases de Análisis (BCE): Consultar información de seguimiento periódico
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Paciente" as Paciente #D6EAF8
+actor "Médico" as Medico #D6EAF8
+Medico --|> Paciente : RN-05
+
+class "PantallaSeguimiento" as UI <<boundary>> #D6EAF8
+class "PasarelaUsuariosSeguridad" as SecPort <<boundary>> #FFF2CC
+class "PasarelaAuditoria" as AudPort <<boundary>> #FFF2CC
+class "GestorPrescripciones" as Ctrl <<control>> #D5E8D4
+class "AlmacenPrescripciones" as Store <<boundary>> #FCE4D6
+class "Prescripcion" as Presc <<entity>> #D5E8D4 {
+  id : String
+  pacienteId : String
+  medicoPrescriptorId : String
+  tipoPruebaId : String
+  prioridad : Prioridad
+  indicacionClinica : String
+  justificacionDiagnostica : String
+  fechaSolicitud : LocalDateTime
+  estado : EstadoSolicitud
+  seguimientoPeriodico : boolean
+  periodicidadMeses : Integer
+}
+
+Paciente -- UI
+UI --> Ctrl : consultarSeguimientoPaciente(usuarioId, pacienteId)
+Ctrl --> SecPort : verificarPermiso(usuarioId, permiso)\nobtenerPaciente(pacienteId)
+Ctrl --> Store : listarPorPaciente(pacienteId)
+Store --> Presc
+Ctrl --> AudPort : registrarAccesoClinico(CONSULTAR_SEGUIMIENTO)
+
+note bottom of Ctrl
+  Filtra activas y ordena por prioridad, fecha e id.
+  Médico: CONSULTAR_HISTORIAL_CLINICO.
+  Paciente: CONSULTAR_HISTORIAL solo sobre sí mismo.
+end note
+@enduml
