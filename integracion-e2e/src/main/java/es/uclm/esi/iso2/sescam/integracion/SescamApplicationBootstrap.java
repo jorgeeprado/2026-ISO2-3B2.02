@@ -164,7 +164,7 @@ public final class SescamApplicationBootstrap {
         this.catalogoConfiguracionService = new CatalogoConfiguracionServiceImpl(new TipoPruebaRepositoryInMemory());
 
         // Módulo 2: Prescripción y Seguimiento
-        this.prescripcionService = new PrescripcionService(prescripcionRepository, usuariosSeguridadService);
+        this.prescripcionService = new PrescripcionService(prescripcionRepository, usuariosSeguridadService, auditoriaService);
 
         // Módulo 1: Agendas, Lista de Espera, Citación, Autogestión, Consulta y Reasignación
         this.agendaService = new AgendaServiceImpl();

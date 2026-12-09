@@ -1,4 +1,5 @@
 @startuml
+' Actualizado el 09/12/2026 por Inés Ballesteros (@Neesii): RBAC y auditoría en el Módulo 2 (D-054, #99)
 !theme plain
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -7,7 +8,12 @@ title 06. Diseño - Módulo 2 Prescripción y Seguimiento
 package "es.uclm.esi.iso2.sescam.prescripcion.presentacion" {
   class PrescripcionController {
     -prescripcionService : IPrescripcionService
+    -prescripcionAutorizada : IPrescripcionAutorizadaService
     +PrescripcionController(IPrescripcionService)
+    +PrescripcionController(IPrescripcionAutorizadaService)
+    +prescribirPrueba(String, SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(String, SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSeguimientoPaciente(String, String) : java.util.List
     +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
     +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
     +consultarSolicitud(String) : SolicitudPruebaDTO
@@ -40,9 +46,18 @@ package "es.uclm.esi.iso2.sescam.common.interfaces" {
     +verificarEstadoTodosSistemasExternos(String) : java.util.List
     +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
   }
+  interface IAuditoriaService {
+    +registrarAccesoClinico(String, String, String, String, String) : void
+    +consultarAuditorias(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+  }
 }
 
 package "es.uclm.esi.iso2.sescam.prescripcion.dominio" {
+  interface IPrescripcionAutorizadaService {
+    +prescribirPrueba(String, SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(String, SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSeguimientoPaciente(String, String) : java.util.List
+  }
   class PacienteNoEncontradoException {
     +PacienteNoEncontradoException(String)
   }
@@ -69,7 +84,12 @@ package "es.uclm.esi.iso2.sescam.prescripcion.dominio" {
   class PrescripcionService {
     -repositorio : IPrescripcionRepository
     -usuariosService : IUsuariosSeguridadService
+    -auditoriaService : IAuditoriaService
     +PrescripcionService(IPrescripcionRepository, IUsuariosSeguridadService)
+    +PrescripcionService(IPrescripcionRepository, IUsuariosSeguridadService, IAuditoriaService)
+    +prescribirPrueba(String, SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(String, SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSeguimientoPaciente(String, String) : java.util.List
     +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
     +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
     +consultarSolicitud(String) : SolicitudPruebaDTO
@@ -77,7 +97,14 @@ package "es.uclm.esi.iso2.sescam.prescripcion.dominio" {
     +listarSolicitudesPorMedico(String) : java.util.List
     +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
     -existeCicloPosterior(Prescripcion, java.time.LocalDateTime) : boolean
-    -guardarNuevaPrescripcion(SolicitudPruebaDTO, boolean, Integer) : SolicitudPruebaDTO
+    -exigirAuditoria() : IAuditoriaService
+    -autorizar(IAuditoriaService, String, String, String) : void
+    -denegar(IAuditoriaService, String, String, String) : void
+    -exigirPrescriptor(String, SolicitudPruebaDTO) : void
+    -prepararPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    -prepararSeguimiento(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    -persistir(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    -construirNuevaPrescripcion(SolicitudPruebaDTO, boolean, Integer) : SolicitudPruebaDTO
     -validarSolicitud(SolicitudPruebaDTO) : void
     -validarPaciente(String) : void
     -estaActiva(Prescripcion) : boolean
@@ -109,9 +136,12 @@ package "es.uclm.esi.iso2.sescam.prescripcion.persistencia" {
   }
 }
 
-PrescripcionService ..|> IPrescripcionService
+IPrescripcionAutorizadaService --|> IPrescripcionService
+PrescripcionService ..|> IPrescripcionAutorizadaService
 PrescripcionRepositoryInMemory ..|> IPrescripcionRepository
 PrescripcionService --> IPrescripcionRepository : repositorio
 PrescripcionService --> IUsuariosSeguridadService : usuariosService
+PrescripcionService --> IAuditoriaService : auditoriaService
 PrescripcionController --> IPrescripcionService : prescripcionService
+PrescripcionController --> IPrescripcionAutorizadaService : prescripcionAutorizada
 @enduml

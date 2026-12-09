@@ -1,0 +1,41 @@
+@startuml
+' Fase PUD: Construcción (revisado en Transición, It. N) | Iteración: 5 | Versión: v0.5.0 | Módulo 2: modulo-prescripcion-seguimiento | Autor: Inés Ballesteros (@Neesii) | Fecha: 09/12/2026 | Issue: #99 | ADR: D-054
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+title CU-06 - Clases de Análisis (BCE): Prescribir prueba diagnóstica puntual
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Médico" as Medico #D6EAF8
+
+class "FormularioPrescripcion" as UI <<boundary>> #D6EAF8
+class "PasarelaUsuariosSeguridad" as SecPort <<boundary>> #FFF2CC
+class "PasarelaAuditoria" as AudPort <<boundary>> #FFF2CC
+class "GestorPrescripciones" as Ctrl <<control>> #D5E8D4
+class "AlmacenPrescripciones" as Store <<boundary>> #FCE4D6
+class "Prescripcion" as Presc <<entity>> #D5E8D4 {
+  id : String
+  pacienteId : String
+  medicoPrescriptorId : String
+  tipoPruebaId : String
+  prioridad : Prioridad
+  indicacionClinica : String
+  justificacionDiagnostica : String
+  fechaSolicitud : LocalDateTime
+  estado : EstadoSolicitud
+  seguimientoPeriodico : boolean
+  periodicidadMeses : Integer
+}
+
+Medico -- UI
+UI --> Ctrl : prescribirPrueba(usuarioId, solicitud)
+Ctrl --> SecPort : verificarPermiso(PRESCRIBIR_PRUEBA)\nobtenerPaciente(pacienteId)
+Ctrl --> Presc : crea (PENDIENTE_CITACION)
+Ctrl --> AudPort : registrarAccesoClinico(PRESCRIBIR_PRUEBA)
+Ctrl --> Store : guardar(prescripcion)
+
+note bottom of Ctrl
+  Audita antes de persistir: si la auditoría falla,
+  no se guarda nada (fallo cerrado, RN-07 / RNF-07).
+end note
+@enduml

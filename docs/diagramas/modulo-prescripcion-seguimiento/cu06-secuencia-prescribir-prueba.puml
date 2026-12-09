@@ -1,0 +1,52 @@
+@startuml
+' Fase PUD: Construcción (revisado en Transición, It. N) | Iteración: 5 | Versión: v0.5.0 | Módulo 2: modulo-prescripcion-seguimiento | Autor: Inés Ballesteros (@Neesii) | Fecha: 09/12/2026 | Issue: #99 | ADR: D-054
+title CU-06 - Secuencia: Prescribir prueba diagnóstica puntual con RBAC y auditoría
+autonumber
+skinparam shadowing false
+
+actor "Médico" as Medico #D6EAF8
+participant "PrescripcionController" as Ctrl #D6EAF8
+participant "PrescripcionService" as Svc #D5E8D4
+participant "IUsuariosSeguridadService" as Sec #FFF2CC
+participant "IAuditoriaService" as Aud #FFF2CC
+participant "IPrescripcionRepository" as Repo #FCE4D6
+
+Medico -> Ctrl : prescribirPrueba(usuarioId, solicitud)
+activate Ctrl
+Ctrl -> Svc : prescribirPrueba(usuarioId, solicitud)
+activate Svc
+Svc -> Svc : exigirAuditoria()
+Svc -> Sec : verificarPermiso(usuarioId, PRESCRIBIR_PRUEBA)
+Sec --> Svc : boolean
+
+alt sin permiso (Paciente, Administrativo, Admin. sistema)
+  Svc -> Aud : registrarAccesoClinico(usuarioId, pacienteId,\nACCESO_DENEGADO_PRESCRIBIR_PRUEBA, PACIENTE:id)
+  Svc --> Ctrl : <<exception>> SecurityException
+else autorizado
+  alt solicitud.medicoPrescriptorId != usuarioId
+    Svc --> Ctrl : <<exception>> SecurityException (no repudio, RNF-06)
+  else prescriptor coincide
+    Svc -> Svc : validarSolicitud(solicitud)
+    Svc -> Sec : obtenerPaciente(pacienteId)
+    Sec --> Svc : PacienteDTO
+    alt datos inválidos / paciente inexistente / inactivo
+      Svc --> Ctrl : <<exception>> IllegalArgumentException /\nPacienteNoEncontradoException / IllegalStateException
+    else paciente activo
+      Svc -> Svc : construirNuevaPrescripcion(seguimiento=false)\nid PRES-<UUID>, estado PENDIENTE_CITACION
+      Svc -> Aud : registrarAccesoClinico(usuarioId, pacienteId,\nPRESCRIBIR_PRUEBA, SOLICITUD_PRUEBA:id)
+      alt fallo de auditoría (RNF-07)
+        Svc --> Ctrl : <<exception>> se propaga; nada persistido
+      else traza registrada
+        Svc -> Repo : guardar(Prescripcion.desdeDTO(nueva))
+        activate Repo
+        Repo --> Svc : Prescripcion
+        deactivate Repo
+        Svc --> Ctrl : SolicitudPruebaDTO
+      end
+    end
+  end
+end
+deactivate Svc
+Ctrl --> Medico : resultado o error
+deactivate Ctrl
+@enduml

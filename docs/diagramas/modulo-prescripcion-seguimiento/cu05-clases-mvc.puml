@@ -1,0 +1,104 @@
+@startuml
+' Fase PUD: Construcción (revisado en Transición, It. N) | Iteración: 19 | Versión: v0.5.0 | Módulo 2: modulo-prescripcion-seguimiento | Autor: Inés Ballesteros (@Neesii) | Fecha: 09/12/2026 | Issue: #99 | ADR: D-054
+title CU-05 - Diseño MVC: Consultar información de seguimiento periódico
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+set namespaceSeparator none
+
+package "Presentación" #D6EAF8 {
+  class PrescripcionController {
+    - prescripcionService : IPrescripcionService
+    - prescripcionAutorizada : IPrescripcionAutorizadaService
+    + PrescripcionController(prescripcionService : IPrescripcionService)
+    + PrescripcionController(prescripcionAutorizada : IPrescripcionAutorizadaService)
+    + consultarSeguimientoPaciente(usuarioId : String, pacienteId : String) : List<SolicitudPruebaDTO>
+    + listarSolicitudesPorPaciente(pacienteId : String) : List<SolicitudPruebaDTO>
+  }
+}
+
+package "Interfaces y Contratos (modulo-common-interfaces)" #FFF2CC {
+  interface IPrescripcionService {
+    + listarSolicitudesPorPaciente(pacienteId : String) : List<SolicitudPruebaDTO>
+  }
+  interface IUsuariosSeguridadService {
+    + obtenerPaciente(pacienteId : String) : PacienteDTO
+    + verificarPermiso(usuarioId : String, accionRequerida : String) : boolean
+  }
+  interface IAuditoriaService {
+    + registrarAccesoClinico(usuarioId : String, pacienteIdAfectado : String, accion : String, recursoAccedido : String, ipOrigen : String) : void
+  }
+  class SolicitudPruebaDTO
+  class PacienteDTO
+  enum Prioridad {
+    URGENTE
+    PREFERENTE
+    ORDINARIO
+  }
+  enum EstadoSolicitud
+}
+
+package "Dominio" #D5E8D4 {
+  interface IPrescripcionAutorizadaService {
+    + consultarSeguimientoPaciente(usuarioId : String, pacienteId : String) : List<SolicitudPruebaDTO>
+  }
+  class PrescripcionService {
+    + {static} PERMISO_PRESCRIBIR_PRUEBA : String
+    + {static} PERMISO_PRESCRIBIR_SEGUIMIENTO : String
+    + {static} PERMISO_CONSULTAR_HISTORIAL_CLINICO : String
+    + {static} PERMISO_CONSULTAR_HISTORIAL : String
+    - repositorio : IPrescripcionRepository
+    - usuariosService : IUsuariosSeguridadService
+    - auditoriaService : IAuditoriaService
+    + PrescripcionService(repositorio : IPrescripcionRepository, usuariosService : IUsuariosSeguridadService)
+    + PrescripcionService(repositorio : IPrescripcionRepository, usuariosService : IUsuariosSeguridadService, auditoriaService : IAuditoriaService)
+    + consultarSeguimientoPaciente(usuarioId : String, pacienteId : String) : List<SolicitudPruebaDTO>
+    + listarSolicitudesPorPaciente(pacienteId : String) : List<SolicitudPruebaDTO>
+    - validarPaciente(pacienteId : String) : void
+    - estaActiva(prescripcion : Prescripcion) : boolean
+    - denegar(auditoria : IAuditoriaService, usuarioId : String, pacienteId : String, accion : String) : void
+  }
+  class Prescripcion {
+    - id : String
+    - pacienteId : String
+    - medicoPrescriptorId : String
+    - prioridad : Prioridad
+    - fechaSolicitud : LocalDateTime
+    - estado : EstadoSolicitud
+    - seguimientoPeriodico : boolean
+    - periodicidadMeses : Integer
+    + {static} desdeDTO(solicitud : SolicitudPruebaDTO) : Prescripcion
+    + aDTO() : SolicitudPruebaDTO
+  }
+  class PacienteNoEncontradoException
+}
+
+package "Persistencia" #FCE4D6 {
+  interface IPrescripcionRepository {
+    + listarPorPaciente(pacienteId : String) : List<Prescripcion>
+  }
+  class PrescripcionRepositoryInMemory {
+    - storage : Map<String, Prescripcion>
+  }
+}
+
+PrescripcionController --> IPrescripcionService
+PrescripcionController --> IPrescripcionAutorizadaService
+IPrescripcionService <|-- IPrescripcionAutorizadaService
+IPrescripcionAutorizadaService <|.. PrescripcionService
+PrescripcionService --> IPrescripcionRepository
+PrescripcionService --> IUsuariosSeguridadService
+PrescripcionService --> IAuditoriaService
+PrescripcionService ..> Prescripcion
+PrescripcionService ..> SolicitudPruebaDTO
+PrescripcionRepositoryInMemory ..|> IPrescripcionRepository
+IPrescripcionRepository ..> Prescripcion
+Prescripcion --> Prioridad
+Prescripcion --> EstadoSolicitud
+
+note bottom of IPrescripcionAutorizadaService
+  Interfaz interna del módulo (D-054): amplía el contrato común
+  sin modificarlo. Las operaciones con usuarioId aplican RBAC
+  y auditoría; sin IAuditoriaService fallan de forma cerrada.
+end note
+@enduml

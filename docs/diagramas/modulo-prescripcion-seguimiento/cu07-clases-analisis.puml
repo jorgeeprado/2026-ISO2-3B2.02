@@ -1,0 +1,43 @@
+@startuml
+' Fase PUD: Construcción (revisado en Transición, It. N) | Iteración: 6 | Versión: v0.5.0 | Módulo 2: modulo-prescripcion-seguimiento | Autor: Inés Ballesteros (@Neesii) | Fecha: 09/12/2026 | Issue: #99 | ADR: D-054
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+title CU-07 - Clases de Análisis (BCE): Prescribir seguimiento periódico automatizado
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Médico" as Medico #D6EAF8
+actor "Sistema (fin de ciclo)" as Sistema #FFF2CC
+
+class "FormularioSeguimiento" as UI <<boundary>> #D6EAF8
+class "PasarelaUsuariosSeguridad" as SecPort <<boundary>> #FFF2CC
+class "PasarelaAuditoria" as AudPort <<boundary>> #FFF2CC
+class "GestorPrescripciones" as Ctrl <<control>> #D5E8D4
+class "AlmacenPrescripciones" as Store <<boundary>> #FCE4D6
+class "Prescripcion" as Presc <<entity>> #D5E8D4 {
+  id : String
+  pacienteId : String
+  medicoPrescriptorId : String
+  tipoPruebaId : String
+  prioridad : Prioridad
+  indicacionClinica : String
+  justificacionDiagnostica : String
+  fechaSolicitud : LocalDateTime
+  estado : EstadoSolicitud
+  seguimientoPeriodico : boolean
+  periodicidadMeses : Integer
+}
+
+Medico -- UI
+Sistema --> Ctrl : autogenerarSiguienteCicloSeguimiento(id)
+UI --> Ctrl : prescribirSeguimientoPeriodico(usuarioId, solicitud, meses)
+Ctrl --> SecPort : verificarPermiso(PRESCRIBIR_SEGUIMIENTO)\nobtenerPaciente(pacienteId)
+Ctrl --> Presc : crea con periodicidadMeses\ny gestiona ciclos (RN-03)
+Ctrl --> AudPort : registrarAccesoClinico(PRESCRIBIR_SEGUIMIENTO)
+Ctrl --> Store : buscarPorId / listarPorPaciente / guardar
+
+note bottom of Ctrl
+  RN-03: siguiente ciclo = fecha original + meses,
+  solo desde COMPLETADA y sin duplicar ciclos.
+end note
+@enduml
