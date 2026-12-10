@@ -1,6 +1,6 @@
 # Diagramas de Análisis y Diseño — Módulo 6 (`modulo-catalogo-configuracion`)
 
-Modelado del caso de uso `CU-17` (Iteración 1) con la misma estructura que el resto de módulos (casos de uso, clases de análisis BCE, clases de diseño MVC y secuencia). Los `.png` están generados con PlantUML a partir de los `.puml` (Issue `#102`).
+Modelado del caso de uso `CU-17` (Iteración 1) con la misma estructura que el resto de módulos (casos de uso, clases de análisis BCE, clases de diseño MVC y secuencia). Los `.png` son exportaciones de Visual Paradigm (`SESCAM.vpp`, Teamwork) desde el 09/12/2026; los diagramas se importaron en VP a partir de estos `.puml` (Issue `#102`, `#70`).
 
 | Caso de Uso | Iteración PUD | Casos de Uso | Análisis (`BCE`) | Diseño (`MVC`) | Secuencia |
 | :--- | :---: | :--- | :--- | :--- | :--- |

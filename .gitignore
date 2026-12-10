@@ -34,6 +34,8 @@ out/
 *.vpp.lck
 .*.vpp.lck
 *.vpp.tmp
+*.vpp.orig
+.vpprefdata
 .vpprefdata/
 
 # OS generated files
