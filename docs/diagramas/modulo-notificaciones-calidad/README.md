@@ -1,6 +1,6 @@
 # Diagramas de Análisis y Diseño — Módulo 4 (`modulo-notificaciones-calidad`)
 
-Modelado por caso de uso e iteración PUD (`CU-02`, `CU-24` y `CU-04`) con la misma estructura que el resto de módulos (casos de uso, clases de análisis BCE, clases de diseño MVC y secuencia):
+Modelado por caso de uso e iteración PUD (`CU-02`, `CU-24` y `CU-04`) con la misma estructura que el resto de módulos (casos de uso, clases de análisis BCE, clases de diseño MVC y secuencia). Los `.png` son exportaciones de Visual Paradigm (`SESCAM.vpp`, Teamwork) desde el 09/12/2026; los diagramas se importaron en VP a partir de estos `.puml` (Issue `#100`, `#70`).
 
 | Caso de Uso | Iteración PUD | Casos de Uso | Análisis (`BCE`) | Diseño (`MVC`) | Secuencia |
 | :--- | :---: | :--- | :--- | :--- | :--- |
