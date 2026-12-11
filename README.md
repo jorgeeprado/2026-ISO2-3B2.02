@@ -89,7 +89,7 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
     ├── entregas/                              <-- PDF de las entregas (entrega-1/ y entrega-2/) y memoria de la Entrega 2
     ├── manual/                                <-- Manual de usuario del Portal Web por perfil, con capturas
     ├── imagenes/                              <-- Capturas visuales del Portal Web, CI, Kanban y JaCoCo
-    └── actas/                                 <-- Actas definitivas de coordinación (Acta nº 1 a nº 8)
+    └── actas/                                 <-- Actas definitivas: coordinación (nº 1–8) y equipos de la Entrega 2 (nº 9–17)
 ```
 
 > **Regla arquitectónica clave (`RNF-09`):** ningún módulo de negocio depende de clases concretas de otro módulo ni del cliente `frontend`. Toda comunicación intermodular pasa exclusivamente por interfaces y DTOs definidos en [`modulo-common-interfaces`](modulo-common-interfaces), permitiendo pruebas aisladas con Mockito (`RNF-10`) y arquitectura MVC en tres capas (`presentacion`, `dominio`, `persistencia`).
@@ -217,5 +217,5 @@ java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=80
 - [**DIAGNOSTICO_SESCAM.md**](DIAGNOSTICO_SESCAM.md) — Auditoría integral SCMP, cobertura y trazabilidad de los `24` casos de uso.
 - [**docs/README.md**](docs/README.md) — Índice general de documentación, modelado UML, entregas y evidencias visuales.
 - [**docs/manual/manual-usuario-sescam.md**](docs/manual/manual-usuario-sescam.md) — Manual de usuario del Portal Web por perfil (`PACIENTE`, `MEDICO`, `ADMINISTRATIVO_ADMISION`, `ADMIN_SISTEMA`).
-- [**docs/actas/README.md**](docs/actas/README.md) — Actas oficiales de reuniones (`Acta nº 1` a `Acta nº 8`).
+- [**docs/actas/README.md**](docs/actas/README.md) — Actas oficiales de reuniones: coordinación (`Acta nº 1` a `Acta nº 8`) y reuniones de cada pareja o trío de la Entrega 2 (`Acta nº 9` a `Acta nº 17`).
 - [**Wiki del Proyecto SESCAM**](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) — Páginas vivas de seguimiento, [especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso), informes Surefire/JaCoCo (`S.04.02`), guía de ejecución web y entregas.
