@@ -2,8 +2,8 @@
 
 | | |
 | :--- | :--- |
-| **Versión del sistema** | `develop` @ `667a6a5` (Iteración N.1, integración E2E de la PR #84) |
-| **Fecha** | 04/12/2026 |
+| **Versión del sistema** | `develop` @ `8063308` (11/12/2026). Las capturas son de `667a6a5` (04/12, integración E2E de la PR #84); las pantallas del portal no han cambiado desde entonces |
+| **Fecha** | 04/12/2026 · revisado el 11/12/2026 |
 | **Issue** | [#71](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/71) — Manual de usuario (Transición, `v1.0.0`) |
 | **Código de referencia** | [`SescamWebPortalServer`](../../frontend/src/main/java/es/uclm/esi/iso2/sescam/frontend/ui/SescamWebPortalServer.java), [`SescamClientView`](../../frontend/src/main/java/es/uclm/esi/iso2/sescam/frontend/ui/SescamClientView.java), [`SescamBackendGateway`](../../frontend/src/main/java/es/uclm/esi/iso2/sescam/frontend/client/SescamBackendGateway.java), [`SescamDemoApplication`](../../integracion-e2e/src/main/java/es/uclm/esi/iso2/sescam/integracion/SescamDemoApplication.java), [`SescamApplicationBootstrap`](../../integracion-e2e/src/main/java/es/uclm/esi/iso2/sescam/integracion/SescamApplicationBootstrap.java) |
 
@@ -344,11 +344,11 @@ Cuando algo falla, el recuadro de resultados (o la respuesta de la API) muestra 
 
 | Código | Significado | Ejemplos reales |
 | :---: | :--- | :--- |
-| **400** | Datos no válidos o regla de negocio incumplida | `No existe el paciente con identificador: PAC-99` · `La solicitud NOEXISTE no está en espera o no es compatible con el turno …` · `Asignar a una solicitud que no es la primera candidata (RN-01) exige motivo` · `No enum constant …RolUsuario.ENFERMERO` (rol inexistente) |
+| **400** | Datos no válidos o regla de negocio incumplida | `No existe el paciente con identificador: PAC-99` · `La solicitud NOEXISTE no está en espera o no es compatible con el turno …` · `Asignar a una solicitud que no es la primera candidata (RN-01) exige motivo` · `No enum constant …RolUsuario.ENFERMERO` (rol inexistente) · `El StudyInstanceUID [INVALIDO-1] no existe o no es válido en el servidor PACS` (estudio DICOM no válido, PR #107) |
 | **403** | El usuario no tiene permiso | `Acceso denegado: el usuario [PAC-1] no tiene permiso EXPORTAR_ESTADISTICAS` |
 | **404** | La ruta no existe | `Ruta no encontrada` |
 | **405** | Método incorrecto (por ejemplo, abrir en el navegador una ruta que solo admite `POST`) | `Metodo no permitido` |
-| **500** | Error no clasificado | `El StudyInstanceUID [INVALIDO-1] no existe o no es válido en el servidor PACS` |
+| **500** | Error interno no previsto | `{"error":"Error interno"}` o el mensaje de la excepción. En el recorrido de este manual no aparece ninguno |
 
 ## 10. Limitaciones conocidas de esta versión
 
@@ -358,14 +358,15 @@ Cuando algo falla, el recuadro de resultados (o la respuesta de la API) muestra 
 4. **Agenda solo para mañana.** La única franja precargada es la del día siguiente al arranque; cualquier otra fecha devuelve una lista vacía.
 5. **Cuadro de mando sobre datos de ejemplo.** Los indicadores se calculan con los datos analíticos precargados (§5); en esta versión las prescripciones y citas hechas en el portal no los actualizan.
 6. **Sistemas externos simulados.** SSO, admisión (SIS), PACS e HCE son simulaciones en memoria. El PACS simulado rechaza los `StudyInstanceUID` vacíos o que empiezan por `INVALIDO`.
-7. **Código 500 en un estudio DICOM no válido.** La excepción `EstudioDicomNoValidoException` no se traduce a 400 en el portal; el mensaje es correcto, pero el código debería ser 400.
-8. **Acceso local.** El portal solo escucha en `127.0.0.1`.
-9. **CU-01 (citas del paciente).** `AutogestionCitasServiceImpl.listarCitasPorPaciente` busca por solicitud usando el identificador del paciente (deuda abierta en [`DIAGNOSTICO_SESCAM.md`](../../DIAGNOSTICO_SESCAM.md) §0.3). El portal lo compensa en `SescamBackendGateway.listarCitasPaciente`, que recorre las solicitudes del paciente; por eso `GET /api/citas?pacienteId=` devuelve las citas correctas.
+7. **Acceso local.** El portal solo escucha en `127.0.0.1`.
+8. **Sin recordatorio de cita.** Al asignar una cita no se envía el recordatorio de `CU-02` (`D-057`); en el buzón del paciente solo aparecen los avisos de informe disponible.
+
+Ya no son limitaciones: desde el 05/12, un estudio DICOM no válido devuelve 400 en lugar de 500 (PR #107), y `GET /api/citas?pacienteId=` usa directamente `listarCitasPorPaciente` del Módulo 1, que ya recorre las solicitudes del paciente (PR #108, #106).
 
 ## 11. Comprobación automática
 
 ```bash
-# Solo la suite End-to-End: 7 módulos reales, servidor HTTP y modo --smoke (3 tests)
+# Solo la suite End-to-End: 7 módulos reales, servidor HTTP, estudio DICOM no válido (400) y modo --smoke (4 tests)
 mvn -pl integracion-e2e -am test -Dtest=SescamEndToEndIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
 
 # Verificación completa del proyecto: compilación, todos los tests y umbrales de cobertura JaCoCo

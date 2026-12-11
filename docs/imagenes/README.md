@@ -10,7 +10,7 @@ Galería de evidencias visuales del repositorio (separada de los módulos Maven 
 | [`ruleset-ramas-protegidas.png`](ruleset-ramas-protegidas.png) | Reglas de protección en `main` y `develop` (PR obligatoria, status checks y block force push) | ✅ Subida |
 | [`tablero-kanban-github.png`](tablero-kanban-github.png) | Vista del Tablero Kanban PUD de GitHub Projects (`Backlog`, `In Review`, `Done`) | ✅ Subida |
 | [`jacoco-cobertura-resumen.png`](jacoco-cobertura-resumen.png) | Informe HTML de cobertura **JaCoCo** del Módulo 3 (`92 %` instrucciones, `81 %` ramas) | ✅ Subida |
-| `visual-paradigm-teamwork.png` | Modelo maestro `SESCAM.vpp` (`35` diagramas) en Visual Paradigm 18.1 / Teamwork | ⏳ Pendiente de captura tras `Team > Commit` |
+| `visual-paradigm-teamwork.png` | Modelo maestro `SESCAM.vpp` (`115` diagramas) en Visual Paradigm 18.1 / Teamwork | ⏳ Pendiente de captura tras el `Team > Commit` del 11/12 |
 | [`portal-web-sescam.png`](portal-web-sescam.png) | Portal Web de `SescamDemoApplication` (`http://127.0.0.1:8080`) con el perfil `MEDICO`: catálogo, prescripción `URGENTE`, informe crítico firmado y alerta a `MED-1`. Más capturas por perfil en el [manual de usuario](../manual/manual-usuario-sescam.md) | ✅ Subida |
 
 ### Vista rápida

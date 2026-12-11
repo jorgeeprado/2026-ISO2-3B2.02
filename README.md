@@ -10,7 +10,27 @@
 Proyecto de curso de **Ingeniería del Software II (Curso 2026/27)**  
 Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, Ciudad Real)** · **Grupo 3B2.02**
 
-> **Accesos rápidos:** [📚 Wiki del Proyecto](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) · [📦 Entregas y Evidencias (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) · [📐 Diagramas UML (`docs/diagramas/`)](docs/diagramas/README.md) · [📁 Entregas PDF (`docs/entregas/`)](docs/entregas/README.md) · [🖼️ Galería (`docs/imagenes/`)](docs/imagenes/README.md) · [📋 Tablero Kanban](https://github.com/users/jorgeeprado/projects/1/views/1) · [🧪 Parte Testing — Entrega 2 (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing)
+> **Accesos rápidos:** [📚 Wiki del Proyecto](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) · [📝 Especificación de los 24 CU (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso) · [📦 Entregas y Evidencias (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) · [📐 Diagramas UML (`docs/diagramas/`)](docs/diagramas/README.md) · [📁 Entregas PDF (`docs/entregas/`)](docs/entregas/README.md) · [🖼️ Galería (`docs/imagenes/`)](docs/imagenes/README.md) · [📋 Tablero Kanban](https://github.com/users/jorgeeprado/projects/1/views/1) · [🧪 Parte Testing — Entrega 2 (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing)
+
+---
+
+## 📊 Estado del proyecto (11/12/2026)
+
+- **Casos de uso:** los `24` están implementados, probados e integrados en `develop`. Su especificación (actores, precondiciones, flujo principal, flujos alternativos y postcondiciones) está en la wiki, en [Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso), y en la descripción de cada caso de uso de `SESCAM.vpp`.
+- **Build y pruebas:** `12` artefactos Maven. La CI (*Build con Maven*) está en verde en `develop` con **647 tests y 0 fallos**, y el check de JaCoCo (≥ 80 %) se cumple en los 7 módulos backend y en `frontend`.
+
+  | Módulo | Tests | Módulo | Tests |
+  | :--- | ---: | :--- | ---: |
+  | `modulo-common-interfaces` | 3 | `modulo-usuarios-seguridad` (M5) | 126 |
+  | `modulo-citas-agendas` (M1) | 156 | `modulo-catalogo-configuracion` (M6) | 39 |
+  | `modulo-prescripcion-seguimiento` (M2) | 62 | `modulo-analitica-estadisticas` (M7) | 30 |
+  | `modulo-realizacion-informes-dicom` (M3) | 73 | `frontend` | 15 |
+  | `modulo-notificaciones-calidad` (M4) | 139 | `integracion-e2e` | 4 |
+
+- **Modelado:** `115` diagramas en `SESCAM.vpp` (Visual Paradigm 18.1, Teamwork): el maestro de casos de uso, 4 diagramas por cada caso de uso (casos de uso, análisis BCE, diseño MVC y secuencia), 11 de diseño y 7 máquinas de estados. Todos los `.png` de [`docs/diagramas/`](docs/diagramas/README.md) son exportaciones de VP.
+- **Versiones:** `main` en [`v0.4.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v0.4.0) y `develop` en `0.5.0-SNAPSHOT`. La release `v1.0.0` está prevista para el 13/12 ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)) y la entrega final es el 15/12.
+- **Entrega 2 (Testing):** tres repositorios, uno por problema, con su wiki. El estado de cada paso está en [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing) y en [`docs/entregas/entrega-2/`](docs/entregas/entrega-2/README.md).
+- **Pendiente:** horas reales y autoevaluaciones ([#71](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/71)), release `v1.0.0` ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)) y cierre de la Entrega 2 ([#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76)–[#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)). El detalle está en [`DIAGNOSTICO_SESCAM.md`](DIAGNOSTICO_SESCAM.md) §0.
 
 ---
 
@@ -37,7 +57,7 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
 ├── pom.xml                                <-- Reactor Maven multimódulo (Java 17 LTS, JUnit 5, JaCoCo ≥ 80%)
 ├── .github/workflows/maven.yml            <-- CI GitHub Actions ("Build con Maven": mvn -B verify en PRs)
 ├── CONTEXT.md                             <-- Reglas de negocio (RN-01..08) y RNF ISO/IEC 25010 (RNF-01..11)
-├── DECISIONS.md                           <-- Registro ADR (D-001..D-052) y Prompt Maestro SDD
+├── DECISIONS.md                           <-- Registro ADR (D-001..D-057) y Prompt Maestro SDD
 ├── PLAN.md                                <-- Planificación PUD, estimación económica e hitos SemVer
 ├── DIAGNOSTICO_SESCAM.md                  <-- Auditoría técnica integral SCMP y trazabilidad
 │
@@ -54,14 +74,19 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
 ├── integracion-e2e/                       <-- COMPOSICIÓN E2E (ensamblado Cliente-Servidor, demostrador web y pruebas E2E)
 │
 └── docs/                                  <-- DOCUMENTACIÓN, MODELADO Y EVIDENCIAS (separado del código)
-    ├── diagramas/                             <-- Modelado UML (.puml + .png exportados de SESCAM.vpp)
+    ├── diagramas/                             <-- Modelado UML: SESCAM.vpp (115 diagramas) + .puml + .png exportados de VP
+    │   ├── SESCAM.vpp                         <-- Proyecto de Visual Paradigm 18.1 (copia del último Team > Commit)
     │   ├── 00-casos-uso/                      <-- Diagrama maestro de 24 CDUs y 8 actores
     │   ├── 01-diseno/                         <-- 11 diagramas globales y modulares sobre clases reales
     │   ├── 02-estados/                        <-- 7 máquinas de estados de dominio (EstadoCita..EstadoSolicitudCambio)
-    │   ├── modulo-realizacion-informes-dicom/ <-- 16 diagramas de Módulo 3 (CU-22, CU-10, CU-09, CU-03)
-    │   ├── modulo-analitica-estadisticas/     <-- 12 diagramas .puml de Módulo 7 (CU-11, CU-16, CU-21)
-    │   └── modulo-notificaciones-calidad/     <-- 12 diagramas .puml/.png de Módulo 4 (CU-02, CU-24, CU-04)
-    ├── entregas/                              <-- Documentación PDF y ZIP oficial (entrega-1/ y entrega-2/)
+    │   ├── modulo-citas-agendas/              <-- 24 diagramas del Módulo 1 (CU-01, CU-08, CU-13, CU-14, CU-15, CU-23)
+    │   ├── modulo-prescripcion-seguimiento/   <-- 12 diagramas del Módulo 2 (CU-05, CU-06, CU-07)
+    │   ├── modulo-realizacion-informes-dicom/ <-- 16 diagramas del Módulo 3 (CU-03, CU-09, CU-10, CU-22)
+    │   ├── modulo-notificaciones-calidad/     <-- 12 diagramas del Módulo 4 (CU-02, CU-04, CU-24)
+    │   ├── modulo-usuarios-seguridad/         <-- 16 diagramas del Módulo 5 (CU-12, CU-18, CU-19, CU-20)
+    │   ├── modulo-catalogo-configuracion/     <-- 4 diagramas del Módulo 6 (CU-17)
+    │   └── modulo-analitica-estadisticas/     <-- 12 diagramas del Módulo 7 (CU-11, CU-16, CU-21)
+    ├── entregas/                              <-- PDF de las entregas (entrega-1/ y entrega-2/) y memoria de la Entrega 2
     ├── manual/                                <-- Manual de usuario del Portal Web por perfil, con capturas
     ├── imagenes/                              <-- Capturas visuales del Portal Web, CI, Kanban y JaCoCo
     └── actas/                                 <-- Actas definitivas de coordinación (Acta nº 1 a nº 8)
@@ -73,7 +98,7 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
 
 ## 📐 Vistas Clave del Modelado UML (`Visual Paradigm 18.1` + PlantUML)
 
-El proyecto maestro `SESCAM.vpp` (Visual Paradigm 18.1, Teamwork) contiene `35` diagramas, con sus fuentes `.puml` y sus imágenes `.png` en [`docs/diagramas/`](docs/diagramas/README.md). Los diagramas por caso de uso de los módulos 4 y 7 están en `.puml` y faltan por importar en Visual Paradigm ([#100](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/100), [#103](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/103)).
+El proyecto maestro [`SESCAM.vpp`](docs/diagramas/SESCAM.vpp) (Visual Paradigm 18.1, Teamwork) contiene `115` diagramas: `59` de clases (24 de análisis BCE, 24 de diseño MVC y 11 de diseño), `25` de casos de uso, `24` de secuencia y `7` máquinas de estados. Sus fuentes `.puml` y sus imágenes `.png` están en [`docs/diagramas/`](docs/diagramas/README.md), y cada caso de uso lleva en VP su especificación textual y la pestaña *Project Management* completa (#70, #98–#104).
 
 ### Casos de Uso del Sistema (24 CDUs · 8 Actores · Herencia `RN-05`)
 
@@ -84,10 +109,10 @@ El proyecto maestro `SESCAM.vpp` (Visual Paradigm 18.1, Teamwork) contiene `35` 
 ![Diagrama global de arquitectura Cliente-Servidor SESCAM](docs/diagramas/01-diseno/01-diseno-global-arquitectura.png)
 
 <details>
-<summary><strong>🔄 Ver avance Fase 2: 7 Máquinas de Estados del Dominio y 16 Diagramas del Módulo 3 (clic para desplegar)</strong></summary>
+<summary><strong>🔄 Ver ejemplos: máquinas de estados y diagramas por caso de uso (clic para desplegar)</strong></summary>
 
 - **Máquinas de Estados ([`docs/diagramas/02-estados/`](docs/diagramas/02-estados/README.md)):** modela los `7` enums de estado reales (`EstadoCita`, `EstadoSolicitud`, `EstadoInforme`, `EstadoTurno`, `EstadoEntradaEspera`, `EstadoEnvio`, `EstadoSolicitudCambio`).
-- **Módulo 3 completo ([`docs/diagramas/modulo-realizacion-informes-dicom/`](docs/diagramas/modulo-realizacion-informes-dicom/README.md)):** `16` diagramas (`CU-22`, `CU-10`, `CU-09`, `CU-03`) cubriendo Casos de Uso, Clases de Análisis (`BCE`), Clases de Diseño (`MVC`) y Secuencia.
+- **Diagramas por caso de uso:** cada uno de los `24` CU tiene 4 diagramas (casos de uso, clases de análisis `BCE`, clases de diseño `MVC` y secuencia) en la carpeta de su módulo, con un `README` que los enlaza. Abajo, como ejemplo, la secuencia de `CU-09` del Módulo 3.
 
 #### Vista previa — Ciclo de vida de `EstadoInforme` (`CU-09` / `CU-03`)
 
@@ -106,7 +131,7 @@ El proyecto maestro `SESCAM.vpp` (Visual Paradigm 18.1, Teamwork) contiene `35` 
 | Carpeta | Propósito | Índice / Guía |
 | :--- | :--- | :--- |
 | **`docs/entregas/entrega-1/`** | Entrega oficial `ET.01`: [`ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf`](docs/entregas/entrega-1/ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf) | [docs/entregas/entrega-1/README.md](docs/entregas/entrega-1/README.md) |
-| **`docs/entregas/entrega-2/`** | Entregables PDF y paquete ZIP de la **Entrega 2 — Testing** (`15/12/2026`) | [docs/entregas/entrega-2/README.md](docs/entregas/entrega-2/README.md) |
+| **`docs/entregas/entrega-2/`** | PDF del Paso 2 de los tres problemas y memoria de la **Entrega 2 — Testing** (`15/12/2026`) | [docs/entregas/entrega-2/README.md](docs/entregas/entrega-2/README.md) |
 | **`docs/manual/`** | Manual de usuario del Portal Web por perfil, con capturas reales | [docs/manual/manual-usuario-sescam.md](docs/manual/manual-usuario-sescam.md) |
 | **`docs/imagenes/`** | Evidencias visuales subidas (`CI`, `JaCoCo`, `Ruleset`, `Kanban`, `Portal Web`) | [docs/imagenes/README.md](docs/imagenes/README.md) |
 | **`docs/diagramas/`** | Inventario completo de modelado UML (`.vpp` / `.puml` / `.png`) | [docs/diagramas/README.md](docs/diagramas/README.md) |
@@ -180,17 +205,17 @@ java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=80
 1. **Ramas protegidas (`main` y `develop`):** el Ruleset del repositorio exige **1 aprobación por pares distinta del autor**, *Dismiss stale approvals* y check obligatorio **`build`** en verde (*Build con Maven*).
 2. **Ramas de trabajo:** se crean desde `develop` con prefijo semántico (`feature/CUXX-...`, `fix/...`, `docs/...`, `hotfix/...`).
 3. **Plantilla obligatoria de PR (`.github/pull_request_template.md`):** cada PR documenta resumen, **uso de IA**, **revisión humana realizada**, verificaciones ejecutadas y enlace trazable al issue (`Closes #N` o `Ref #N`).
-4. **Releases SemVer (`D-045`):** versión estable actual en `main` **`v0.4.0`** (`develop` en **`0.5.0-SNAPSHOT`** rumbo a `v1.0.0`; `v0.1.0`–`v0.3.0` quedaron consolidadas y registradas como desviación documental en `DECISIONS.md`).
+4. **Releases SemVer (`D-045`):** versión estable actual en `main` **`v0.4.0`** (`develop` en **`0.5.0-SNAPSHOT`** rumbo a `v1.0.0`, prevista para el 13/12 en la rama `release/v1.0.0`, #72; `v0.1.0`–`v0.3.0` quedaron consolidadas y registradas como desviación documental en `DECISIONS.md`).
 
 ---
 
 ## 📚 Índice Documental
 
 - [**CONTEXT.md**](CONTEXT.md) — Dominio SESCAM, actores, reglas de negocio (`RN-01`..`RN-08`) y RNF (`RNF-01`..`RNF-11`).
-- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-052`) y Prompt Maestro SDD.
+- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-057`) y Prompt Maestro SDD.
 - [**PLAN.md**](PLAN.md) — Planificación PUD, iteraciones, costes, hitos SemVer y estado real.
 - [**DIAGNOSTICO_SESCAM.md**](DIAGNOSTICO_SESCAM.md) — Auditoría integral SCMP, cobertura y trazabilidad de los `24` casos de uso.
 - [**docs/README.md**](docs/README.md) — Índice general de documentación, modelado UML, entregas y evidencias visuales.
 - [**docs/manual/manual-usuario-sescam.md**](docs/manual/manual-usuario-sescam.md) — Manual de usuario del Portal Web por perfil (`PACIENTE`, `MEDICO`, `ADMINISTRATIVO_ADMISION`, `ADMIN_SISTEMA`).
 - [**docs/actas/README.md**](docs/actas/README.md) — Actas oficiales de reuniones (`Acta nº 1` a `Acta nº 8`).
-- [**Wiki del Proyecto SESCAM**](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) — Páginas vivas de seguimiento, informes Surefire/JaCoCo (`S.04.02`), guía de ejecución web y entregas.
+- [**Wiki del Proyecto SESCAM**](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) — Páginas vivas de seguimiento, [especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso), informes Surefire/JaCoCo (`S.04.02`), guía de ejecución web y entregas.

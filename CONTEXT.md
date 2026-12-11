@@ -6,6 +6,7 @@
 > **Coordinación SCMP y Gobierno de PRs:** Jorge Prado Novillo (`@jorgeeprado`) — ver `DECISIONS.md` (`D-036`)  
 > **Prompt Maestro SDD Persistente:** Obligatorio en cada intervención de IA — ver `DECISIONS.md` (`D-037`)  
 > **Metodología:** Proceso Unificado de Desarrollo (PUD) — 1 RF : 1 CU : 1 Iteración  
+> **Estado a 11/12/2026:** los 24 casos de uso están implementados e integrados en `develop`; su especificación textual está en la wiki ([Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso)) y en `docs/diagramas/SESCAM.vpp`  
 
 ---
 
@@ -78,12 +79,13 @@ El Servicio de Salud de Castilla-La Mancha (SESCAM) requiere un sistema integral
 | Capa / Módulo Maven | Responsable(s) | Casos de Uso Asignados |
 | :--- | :--- | :--- |
 | **`modulo-common-interfaces`** (Raíz) | Todo el equipo | DTOs, Enums y Contratos de Servicio Java transversales |
-| **`frontend`** (Cliente) | Capa Presentación | Gateway cliente desacoplado (`SescamBackendGateway`) y vistas por rol (`SescamClientView`) |
-| **`backend/modulo-citas-agendas`** (Módulo 1) | Pedro de la Fuente, Pablo Sánchez | **CU-01:** Consultar/autogestionar citas<br>**CU-08:** Consultar solicitudes/agendas<br>**CU-13:** Asignar/reprogramar citas definitivamente<br>**CU-14:** Administrar agendas diarias de médicos y salas<br>**CU-15:** Gestionar listas de espera y huecos<br>**CU-23:** Reasignación inteligente de huecos liberados (<48h) |
+| **`frontend`** (Cliente) | Capa Presentación | Gateway cliente desacoplado (`SescamBackendGateway`), vistas por rol (`SescamClientView`) y Portal Web HTTP (`SescamWebPortalServer`) |
+| **`integracion-e2e`** (Composición) | Jorge Prado Novillo | Raíz de composición Cliente-Servidor (`SescamApplicationBootstrap`), demostrador web (`SescamDemoApplication`) y pruebas E2E (`D-051`) |
+| **`backend/modulo-citas-agendas`** (Módulo 1) | Pedro de la Fuente, Pablo Sánchez | **CU-01:** Consultar/autogestionar citas<br>**CU-08:** Consultar solicitudes/agendas<br>**CU-13:** Asignar, reprogramar y cancelar citas definitivamente<br>**CU-14:** Administrar agendas diarias de médicos y salas<br>**CU-15:** Gestionar listas de espera y huecos<br>**CU-23:** Reasignación inteligente de huecos liberados (<48h) |
 | **`backend/modulo-prescripcion-seguimiento`** (Módulo 2) | Inés Ballesteros | **CU-05:** Consultar información de seguimiento periódico<br>**CU-06:** Prescribir prueba diagnóstica puntual<br>**CU-07:** Prescribir seguimiento periódico automatizado |
 | **`backend/modulo-realizacion-informes-dicom`** (Módulo 3) | Jorge Prado Novillo | **CU-03:** Consultar historial de pruebas realizadas<br>**CU-09:** Crear/consultar informes clínicos y visor DICOM<br>**CU-10:** Registrar realización de prueba e incidencias<br>**CU-22:** Firmar consentimiento informado y checklist seguridad |
 | **`backend/modulo-notificaciones-calidad`** (Módulo 4) | Marcos Díaz-Pavón Romero | **CU-02:** Emitir/consultar notificaciones y recordatorios<br>**CU-04:** Comunicar incidencias y encuestas de satisfacción<br>**CU-24:** Emitir alerta clínica por hallazgo radiológico crítico |
-| **`backend/modulo-usuarios-seguridad`** (Módulo 5) | Carlos de la Dueña Marques | **CU-12:** Alta, modificación y baja lógica de pacientes<br>**CU-18:** Administrar roles y permisos de usuarios (RBAC)<br>**CU-19:** Auditar actividades y accesos a datos clínicos<br>**CU-20:** Integración técnica con sistemas externos (SSO/HCE) |
+| **`backend/modulo-usuarios-seguridad`** (Módulo 5) | Carlos de la Dueña Marques | **CU-12:** Alta, modificación y baja lógica de pacientes<br>**CU-18:** Gestionar roles y permisos de usuarios (RBAC)<br>**CU-19:** Auditar actividades y accesos a datos clínicos<br>**CU-20:** Gestionar integración con sistemas externos (SSO/HCE/PACS) |
 | **`backend/modulo-catalogo-configuracion`** (Módulo 6) | Pedro de la Fuente, Pablo Sánchez | **CU-17:** Configurar catálogo de pruebas y parámetros del sistema |
 | **`backend/modulo-analitica-estadisticas`** (Módulo 7) | Javier Gómez-Lobo Ramírez | **CU-11:** Consultar estadísticas de prescripción médica<br>**CU-16:** Generar informes operativos de ocupación y demoras<br>**CU-21:** Generar estadísticas globales y cuadros de mando |
 
@@ -99,7 +101,7 @@ El Servicio de Salud de Castilla-La Mancha (SESCAM) requiere un sistema integral
 - **RNF-06 (No Repudio y Trazabilidad):** Registro síncrono e inmutable de toda lectura/mutación sobre datos clínicos o DICOM.
 - **RNF-07 (Disponibilidad y Tolerancia a Fallos):** Disponibilidad $\ge 99.9\%$ (24/7), RTO $\le 1$ h, RPO $\le 15$ min. Desacoplamiento ante caídas de HCE/PACS mediante colas de reintento.
 - **RNF-08 (Accesibilidad y Usabilidad):** Cumplimiento WCAG 2.1 nivel AA; flujos de cita en $\le 4$ pasos/clics.
-- **RNF-09 (Modularidad SOLID y Maven):** Arquitectura Maven multimódulo (9 submódulos JAR + 2 POMs contenedores = 11 artefactos: `modulo-common-interfaces`, `frontend` y 7 módulos de negocio en `backend/`); 0 dependencias entre módulos de negocio ni desde `frontend/` hacia `backend/`; comunicación 100% vía interfaces versionadas con SemVer.
+- **RNF-09 (Modularidad SOLID y Maven):** Arquitectura Maven multimódulo (10 submódulos JAR + 2 POMs contenedores = 12 artefactos: `modulo-common-interfaces`, `frontend`, `integracion-e2e` y 7 módulos de negocio en `backend/`); 0 dependencias entre módulos de negocio ni desde `frontend/` hacia `backend/`; comunicación 100% vía interfaces versionadas con SemVer. Solo `integracion-e2e`, la raíz de composición, depende de todos los módulos para ensamblarlos (`D-051`).
 - **RNF-10 (Testabilidad y Gestión de Configuración):** Cobertura de pruebas unitarias/integración $\ge 80\%$ con JaCoCo, pruebas explícitas ISO/IEC 25010 (`*CalidadIso25010Test.java`), ejecución aislada con Mocks/Stubs; Git Flow estricto supervisado por el Coordinador (`D-036`) con 0 commits directos a `main`, integración vía Pull Request trazada a Issues y actas validadas en `docs/actas/`.
 - **RNF-11 (Portabilidad Multiplataforma):** Backend desacoplado en Java 17 que da soporte a clientes de escritorio, web responsiva y móvil.
 

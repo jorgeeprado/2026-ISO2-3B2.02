@@ -227,6 +227,14 @@
 - **Motivo / Justificación:** Reutilizar el contrato común de CU-14 mantiene una única fuente de verdad para el estado y filtrado de turnos, y cumple RNF-09.
 - **Consecuencias:** Por D-025, CU-13 no modifica `EstadoSolicitud`; por tanto, una solicitud ya citada puede seguir apareciendo como `PENDIENTE_CITACION` en CU-08. CU-08 muestra el estado recibido de prescripción y no lo infiere ni lo modifica. Cualquier sincronización futura requiere un contrato acordado con el módulo de prescripción.
 
+### D-028 a D-030 · Numeración sin uso
+- **Fecha:** 11/12/2026 (aclaración) · **Responsable:** Jorge Prado Novillo (coordinación SCMP, `D-036`)
+- **Contexto:** El registro salta de `D-027` a `D-031`. Los números `D-028` y `D-029` se escribieron el 12/11/2026 en un borrador de `CU-01` (commit `58212fb`), que entró en `DECISIONS.md` con marcas de conflicto y se retiró en el commit siguiente (`e9a6a4c`). Describían una autogestión de citas con `SolicitudCambioCitaDTO` en el módulo común que no llegó al código. `D-030` no se llegó a usar.
+- **Decisión:** Se dejan los tres números sin asignar para no reutilizar identificadores que aparecen en el historial de Git.
+- **Consecuencias:** `CU-01` se cerró el 05/12 con la PR #108 (#106): `listarCitasPorPaciente` recorre las solicitudes del paciente y las solicitudes de cambio o cancelación se guardan como `SolicitudCambioRegistro` dentro del Módulo 1, sin tocar el contrato común.
+
+---
+
 ### D-031 · Reasignación de huecos liberados (CU-23)
 - **Fecha:** 12/11/2026 · **Iteración:** 17 · **Responsables:** Pedro de la Fuente, Pablo Sánchez
 - **Contexto:** Al cancelar una cita, CU-13 libera el turno y reincorpora la solicitud a la lista de espera. CU-23 permite ofrecer explícitamente ese hueco a otra solicitud compatible sin alterar RNF-09 ni duplicar la persistencia de CU-13.
@@ -523,3 +531,42 @@
   - La auditoría se escribe antes de guardar. Si fallara la persistencia, quedaría una traza de un intento no completado. Con el repositorio en memoria no ocurre; se revisará al introducir persistencia real.
   - Los `.png` de los diagramas no se generan en esta tarea: se exportarán desde Visual Paradigm (`SESCAM.vpp`, `Team > Commit`) antes de cerrar `#99`.
   - Con el JDK 27 local, JaCoCo 0.8.12 falla (`Unsupported class file major version 71`). La verificación se hace con Temurin 17, el mismo JDK que el CI (`.github/workflows/maven.yml`).
+
+---
+
+### D-055 · Diagramas por caso de uso en Visual Paradigm mediante XML y PNG exportados de VP (#70, #98–#103)
+- **Fecha:** 09/12/2026 · **Fase:** Transición (It. N.3) · **Responsable:** Jorge Prado Novillo · **PR:** #122 y #123
+- **Contexto:** Los diagramas por caso de uso de los Módulos 1, 4 y 6 estaban en `develop` como `.puml`, pero `SESCAM.vpp` solo tenía los del Módulo 3, el 5 y el 7. En Visual Paradigm 18.1 CE del equipo del coordinador no aparece `File > Import > PlantUML`, y dibujar a mano 40 diagramas ya modelados duplicaba el trabajo y el riesgo de errores. Al mismo tiempo, Inés importó por su cuenta los 12 diagramas del Módulo 2 (revisiones 16 a 18 de Teamwork), así que tras el `Team > Update` el Módulo 2 quedó repetido.
+- **Decisión:**
+  - Los `.puml` siguen siendo la fuente versionada. A partir de ellos se genera un XML nativo de VP que se importa con la línea de comandos de VP 18.1 (`com.vp.cmd.ImportXML`), reutilizando por identificador los actores, casos de uso y clases que ya existen.
+  - Siempre se prueba primero en una copia de `SESCAM.vpp`. Sobre la copia de trabajo de Teamwork solo se importa con VP cerrado, después de `Team > Update` y con copia de seguridad; luego el coordinador revisa en VP y hace `Team > Commit`.
+  - Del Módulo 2 se conserva la versión de Inés y se eliminan los duplicados: diagramas, miembros con sufijo `2` y asociaciones repetidas (revisiones 20 y 21).
+  - Los `.png` de `docs/diagramas/` son exportaciones de VP (`ExportDiagramImage`), pasadas a RGB con fondo blanco.
+- **Consecuencias:**
+  - `SESCAM.vpp` tiene `115` diagramas desde la revisión 21 (09/12). Los PNG están en `develop` con las PR #122 (Módulos 1, 4, 5, 6 y 7 y diseños `01` y `05`) y #123 (Módulo 2 y diseño `06`).
+  - `ImportXML` fusiona por identificador: añade y actualiza, pero nunca borra. Para cambiar un diagrama hay que reutilizar los identificadores de sus formas y conectores, y un modelo no se puede mover de paquete por XML porque queda en los dos sitios.
+  - El tamaño de las cajas puede variar algo entre equipos porque depende de las fuentes instaladas; el contenido es el mismo.
+
+---
+
+### D-056 · Especificación textual de los 24 casos de uso a partir del código y `SESCAM.vpp` versionado (#104)
+- **Fecha:** 11/12/2026 · **Fase:** Transición (It. N.3) · **Responsable:** Jorge Prado Novillo · **Issue:** #104
+- **Contexto:** La #104 pedía la especificación textual de los 24 CU (actor, precondiciones, flujo principal, flujos alternativos, postcondiciones y reglas) en VP y en la wiki, y el `.vpp` versionado en el repositorio. Las descripciones de VP se escribieron en noviembre y algunas ya no coincidían con el código: `CU-01` y `CU-17` seguían como «Parcial», `CU-06` dejaba la solicitud en un estado `SOLICITADA` que no existe (es `PENDIENTE_CITACION`) y `CU-11` pedía un intervalo de fechas que el método no recibe.
+- **Decisión:**
+  - La fuente de la especificación es el código de `develop` y los diagramas de secuencia. Cada flujo alternativo indica el paso en el que se desvía y la excepción o respuesta real con la que termina, y cada ficha enlaza el servicio, el controlador, los tests y el diagrama de secuencia.
+  - Se publica en la wiki, en la página [Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso), enlazada desde *Requisitos y casos de uso*.
+  - En VP va en la descripción de cada caso de uso y en sus campos *Pre Conditions* y *Post Conditions*. Se importa con un XML que solo contiene los 24 casos de uso, porque importar el proyecto completo tocaba 1045 modelos y cambiaba el orden de los elementos de 18 diagramas. Con el XML parcial solo cambian esos 24 casos de uso, y `CU-01` pasa de *Implemented* a *Tested*, como el resto.
+  - No se usan los pasos de *Flow of Events* de VP: el proyecto no tiene ninguno que sirva de modelo y la descripción es lo que se ve y se exporta.
+  - `SESCAM.vpp` se versiona en `docs/diagramas/` como copia del último `Team > Commit`. Teamwork sigue siendo el original. Las copias de seguridad de VP (`*.vpp.bak*`, `*.vpp.orig`, `*.vpp.lck`, `.vpprefdata`) ya estaban en `.gitignore`.
+- **Consecuencias:**
+  - La especificación vive en dos sitios. Si cambia el comportamiento de un caso de uso, su responsable actualiza la ficha de la wiki y el coordinador la vuelca en VP y renueva la copia del `.vpp`.
+  - El `.vpp` es binario (unos 13 MB): Git no muestra diferencias, así que cada cambio se explica en el mensaje del commit.
+  - Al escribir la especificación salió la desviación de `D-057`.
+
+---
+
+### D-057 · Desviación: el recordatorio de cita de `CU-02` no se envía desde `CU-13`
+- **Fecha:** 11/12/2026 · **Responsable del registro:** Jorge Prado Novillo · **Módulos afectados:** Módulo 1 (`CU-13`) y Módulo 4 (`CU-02`)
+- **Contexto:** El modelo de casos de uso y la matriz de trazabilidad dicen que `CU-13` incluye `CU-02` para avisar al paciente de su cita. El Módulo 4 tiene la operación `enviarRecordatorioCita(citaId, pacienteId)` en el contrato `INotificacionesCalidadService` y en `NotificacionController`, con sus tests. Sin embargo, `CitacionServiceImpl.asignarCita` no la llama: el Módulo 1 no recibe ese contrato y `SescamApplicationBootstrap` no lo conecta.
+- **Decisión:** Se registra como desviación y la especificación de `CU-02` y `CU-13` describe el comportamiento real. Corregirlo supone inyectar `INotificacionesCalidadService` en `CitacionServiceImpl`, llamar al recordatorio después de guardar la cita y conectarlo en `SescamApplicationBootstrap`. Lo deciden los responsables del Módulo 1 con el coordinador (`D-036`).
+- **Consecuencias:** Mientras no se corrija, el recordatorio de cita solo se envía si se llama directamente a la operación del Módulo 4. Un fallo del recordatorio no debería deshacer la cita, igual que en `D-053` con los envíos al firmar un informe.

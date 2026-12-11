@@ -15,7 +15,7 @@
     <packaging>jar</packaging>
 
     <name>SESCAM :: Frontend (Cliente)</name>
-    <description>Capa de presentación y cliente desacoplado del sistema (RNF-11)</description>
+    <description>Capa de presentación: gateway cliente desacoplado, vistas por rol y Portal Web HTTP (RNF-11)</description>
 
     <dependencies>
         <!-- Dependencia estricta ÚNICAMENTE del módulo común de interfaces (RNF-09 y RNF-11) -->
