@@ -1,9 +1,9 @@
 # Diagramas UML y Arquitectura SESCAM (`docs/diagramas/`)
 
 > **Proyecto:** Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica del SESCAM (Grupo `3B2.02`)  
-> **Alineado con:** rama `develop` (`0.5.0-SNAPSHOT`), [`CONTEXT.md`](../../CONTEXT.md), [`DECISIONS.md`](../../DECISIONS.md) (`D-001`–`D-052`) y [`PLAN.md`](../../PLAN.md)  
+> **Alineado con:** rama `develop` (`0.5.0-SNAPSHOT`), [`CONTEXT.md`](../../CONTEXT.md), [`DECISIONS.md`](../../DECISIONS.md) (`D-001`–`D-057`) y [`PLAN.md`](../../PLAN.md)  
 > **Herramientas oficiales:** Visual Paradigm `18.1` (repositorio Teamwork compartido `SESCAM.vpp`) + fuentes PlantUML (`.puml`) separadas de los módulos Java/Maven (`#70`)  
-> **Cobertura acumulada (Fase 1 + Fase 2):** Diagrama Maestro de los 24 Casos de Uso + 11 Diagramas de Diseño de arquitectura sobre los `174` tipos Java reales en `develop` + **`7` Máquinas de Estados del dominio** + **`16` diagramas detallados del Módulo 3** (`CU-22`, `CU-10`, `CU-09`, `CU-03`) + `12` diagramas del Módulo 7 (`CU-11`, `CU-16`, `CU-21`) + `12` diagramas del Módulo 4 (`CU-02`, `CU-24`, `CU-04`) + `16` diagramas del Módulo 5 (`CU-18`, `CU-12`, `CU-19`, `CU-20`) + `4` diagramas del Módulo 6 (`CU-17`) + `24` diagramas del Módulo 1 (`CU-01`, `CU-08`, `CU-13`, `CU-14`, `CU-15`, `CU-23`) + `12` diagramas del Módulo 2 (`CU-05`, `CU-06`, `CU-07`). Los `115` diagramas están en `SESCAM.vpp` y todos los `.png` son exportaciones de Visual Paradigm. Actualizado el 09/12/2026.
+> **Cobertura acumulada (Fase 1 + Fase 2):** Diagrama Maestro de los 24 Casos de Uso + 11 Diagramas de Diseño de arquitectura sobre los `174` tipos Java reales en `develop` + **`7` Máquinas de Estados del dominio** + **`16` diagramas detallados del Módulo 3** (`CU-22`, `CU-10`, `CU-09`, `CU-03`) + `12` diagramas del Módulo 7 (`CU-11`, `CU-16`, `CU-21`) + `12` diagramas del Módulo 4 (`CU-02`, `CU-24`, `CU-04`) + `16` diagramas del Módulo 5 (`CU-18`, `CU-12`, `CU-19`, `CU-20`) + `4` diagramas del Módulo 6 (`CU-17`) + `24` diagramas del Módulo 1 (`CU-01`, `CU-08`, `CU-13`, `CU-14`, `CU-15`, `CU-23`) + `12` diagramas del Módulo 2 (`CU-05`, `CU-06`, `CU-07`). Los `115` diagramas están en [`SESCAM.vpp`](SESCAM.vpp) y todos los `.png` son exportaciones de Visual Paradigm. Cada uno de los 24 casos de uso lleva en VP su especificación (actores, precondiciones, flujo principal, flujos alternativos y postcondiciones), la misma que la página [Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso) de la wiki. Actualizado el 11/12/2026.
 
 ---
 
@@ -11,6 +11,7 @@
 
 | Carpeta | Alcance | Contenido / Estado |
 | :--- | :--- | :--- |
+| [`SESCAM.vpp`](SESCAM.vpp) | **Proyecto de Visual Paradigm `18.1`** (`#104`) | Copia del proyecto Teamwork tras el último `Team > Commit` (rev. 23, 11/12/2026). Tiene `115` diagramas: `59` de clases (`24` de análisis BCE, `24` de diseño MVC y `11` de diseño), `25` de casos de uso (el maestro y uno por CU), `24` de secuencia y `7` máquinas de estados. Los 24 casos de uso llevan su especificación en la descripción y la pestaña *Project Management* completa. Las copias de seguridad de VP (`*.vpp.bak*`, `*.vpp.orig`, `.vpprefdata`) no se versionan (`.gitignore`) |
 | [`00-casos-uso/`](00-casos-uso/) | **Vista Maestra del Sistema** | Diagrama completo de los `24` CDUs (`CU-01`–`CU-24`), `8` actores, herencia `RN-05`, relaciones `<<include>>` / `<<extend>>` y trazabilidad RADIT/PUD |
 | [`01-diseno/`](01-diseno/) | **Diseño Arquitectónico Global (11 diagramas)** | Vista Cliente-Servidor global + `modulo-common-interfaces` (contratos y DTOs) + `frontend` + diagramas de diseño de los `7` módulos backend |
 | [`02-estados/`](02-estados/) | **Máquinas de Estados del Dominio (`7` diagramas)** | Diagramas `.puml` y `.png` exportados de Visual Paradigm (`EstadoCita`, `EstadoSolicitud`, `EstadoInforme`, `EstadoTurno`, `EstadoEntradaEspera`, `EstadoEnvio`, `EstadoSolicitudCambio`) |
@@ -75,4 +76,4 @@
 
 ---
 
-*Generado y validado frente a `develop` (`b72689e`) y Visual Paradigm 18.1 (`35` diagramas en `SESCAM.vpp`, `04/12/2026` — Coordinación: Jorge Prado Novillo).*
+*Validado frente a `develop` y Visual Paradigm 18.1 (`115` diagramas en `SESCAM.vpp`, 11/12/2026 — Coordinación: Jorge Prado Novillo).*

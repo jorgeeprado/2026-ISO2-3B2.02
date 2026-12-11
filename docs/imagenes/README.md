@@ -2,7 +2,7 @@
 
 Galería de evidencias visuales del repositorio (separada de los módulos Maven Java), incrustada en [`README.md`](../../README.md) y enlazada desde [`Entregas y Evidencias`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) en la Wiki.
 
-## Evidencias disponibles (`5 / 6`)
+## Evidencias disponibles (`6 / 6`)
 
 | Captura | Descripción | Estado |
 | :--- | :--- | :---: |
@@ -10,7 +10,7 @@ Galería de evidencias visuales del repositorio (separada de los módulos Maven 
 | [`ruleset-ramas-protegidas.png`](ruleset-ramas-protegidas.png) | Reglas de protección en `main` y `develop` (PR obligatoria, status checks y block force push) | ✅ Subida |
 | [`tablero-kanban-github.png`](tablero-kanban-github.png) | Vista del Tablero Kanban PUD de GitHub Projects (`Backlog`, `In Review`, `Done`) | ✅ Subida |
 | [`jacoco-cobertura-resumen.png`](jacoco-cobertura-resumen.png) | Informe HTML de cobertura **JaCoCo** del Módulo 3 (`92 %` instrucciones, `81 %` ramas) | ✅ Subida |
-| `visual-paradigm-teamwork.png` | Modelo maestro `SESCAM.vpp` (`35` diagramas) en Visual Paradigm 18.1 / Teamwork | ⏳ Pendiente de captura tras `Team > Commit` |
+| [`visual-paradigm-teamwork.png`](visual-paradigm-teamwork.png) | Proyecto [`SESCAM.vpp`](../diagramas/SESCAM.vpp) abierto en Visual Paradigm 18.1 (Teamwork, rev. 23): vista *Diagrams* con los 25 diagramas de casos de uso y los 59 de clases, de un total de `115` | ✅ Subida (11/12) |
 | [`portal-web-sescam.png`](portal-web-sescam.png) | Portal Web de `SescamDemoApplication` (`http://127.0.0.1:8080`) con el perfil `MEDICO`: catálogo, prescripción `URGENTE`, informe crítico firmado y alerta a `MED-1`. Más capturas por perfil en el [manual de usuario](../manual/manual-usuario-sescam.md) | ✅ Subida |
 
 ### Vista rápida
@@ -26,6 +26,9 @@ Galería de evidencias visuales del repositorio (separada de los módulos Maven 
 
 #### Tablero Kanban PUD (`3B2.02`)
 ![Tablero Kanban de GitHub Projects](tablero-kanban-github.png)
+
+#### Visual Paradigm 18.1 · `SESCAM.vpp` (115 diagramas)
+![Proyecto SESCAM.vpp abierto en Visual Paradigm](visual-paradigm-teamwork.png)
 
 #### Portal Web SESCAM (`SescamDemoApplication`, perfil `MEDICO`)
 ![Portal Web SESCAM con informe crítico firmado y alerta al médico](portal-web-sescam.png)

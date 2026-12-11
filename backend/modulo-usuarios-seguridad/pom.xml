@@ -15,7 +15,7 @@
     <packaging>jar</packaging>
 
     <name>SESCAM :: Módulo 5 - Usuarios y Seguridad</name>
-    <description>Filiación de pacientes, RBAC, auditoría inmutable e integración SSO/HCE (Carlos)</description>
+    <description>Filiación de pacientes, RBAC, auditoría inmutable e integración con SSO corporativo, HCE, PACS/RIS y SIS de Admisión (Carlos)</description>
 
     <dependencies>
         <dependency>

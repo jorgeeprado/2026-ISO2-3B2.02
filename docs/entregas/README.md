@@ -5,4 +5,4 @@ Espacio centralizado del repositorio para conservar los entregables oficiales de
 | Entrega | Carpeta | Contenido esperado | Fecha límite |
 | :--- | :--- | :--- | :---: |
 | **Entrega 1** (Bloque 1 · Modelado y Arquitectura) | [`entrega-1/`](entrega-1/README.md) | Memoria PDF / documentación entregada de Análisis, Casos de Uso, Diseño y SCMP | Completada |
-| **Entrega 2** (Bloque 2 · Testing Teoría/Práctica) | [`entrega-2/`](entrega-2/README.md) | ZIP con los 3 PDFs (`ISO2-2026-Grupo3B2.02-Testing-P1.pdf`, `P2.pdf`, `P3.pdf`) y evidencias | `15/12/2026` |
+| **Entrega 2** (Bloque 2 · Testing Teoría/Práctica) | [`entrega-2/`](entrega-2/README.md) | Los 3 PDF del Paso 2 (`ISO2-2026-Grupo3B2.02-Testing-P1.pdf`, `P2.pdf`, `P3.pdf`), la memoria única (`ISO2-2026-Grupo3B2.02-Testing.pdf`: los tres problemas, el reparto con los usuarios de GitHub y el uso de IA) y el ZIP que se sube al Campus Virtual | `15/12/2026` |

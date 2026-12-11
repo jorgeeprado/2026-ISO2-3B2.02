@@ -11,6 +11,85 @@
 
     <name>SESCAM :: Sistema Integral de Radiodiagnóstico e Imagen Médica (Parent)</name>
     <description>Proyecto Multimódulo de Ingeniería del Software II (Curso 2026/27) - Grupo 3B2.02</description>
+    <url>https://github.com/jorgeeprado/2026-ISO2-3B2.02</url>
+
+    <organization>
+        <name>Escuela Superior de Informática (UCLM) - Ingeniería del Software II</name>
+    </organization>
+
+    <!-- Equipo 3B2.02: usuario de GitHub como id; reparto de módulos en CONTEXT.md, sección 4 -->
+    <developers>
+        <developer>
+            <id>jorgeeprado</id>
+            <name>Jorge Prado Novillo</name>
+            <roles>
+                <role>Coordinador SCMP</role>
+                <role>Módulo 3 - Realización, Informes y DICOM</role>
+                <role>Integración E2E</role>
+            </roles>
+        </developer>
+        <developer>
+            <id>pedrodlafuente</id>
+            <name>Pedro de la Fuente</name>
+            <roles>
+                <role>Módulo 1 - Citas y Agendas</role>
+                <role>Módulo 6 - Catálogo y Configuración</role>
+            </roles>
+        </developer>
+        <developer>
+            <id>PabloSanchezOr</id>
+            <name>Pablo Sánchez</name>
+            <roles>
+                <role>Módulo 1 - Citas y Agendas</role>
+                <role>Módulo 6 - Catálogo y Configuración</role>
+            </roles>
+        </developer>
+        <developer>
+            <id>Neesii</id>
+            <name>Inés Ballesteros</name>
+            <roles>
+                <role>Módulo 2 - Prescripción y Seguimiento</role>
+            </roles>
+        </developer>
+        <developer>
+            <id>marcoss66</id>
+            <name>Marcos Díaz-Pavón Romero</name>
+            <roles>
+                <role>Módulo 4 - Notificaciones y Calidad</role>
+            </roles>
+        </developer>
+        <developer>
+            <id>carldm011</id>
+            <name>Carlos de la Dueña Marques</name>
+            <roles>
+                <role>Módulo 5 - Usuarios y Seguridad</role>
+            </roles>
+        </developer>
+        <developer>
+            <id>javiglr</id>
+            <name>Javier Gómez-Lobo Ramírez</name>
+            <roles>
+                <role>Módulo 7 - Analítica y Estadísticas</role>
+            </roles>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/jorgeeprado/2026-ISO2-3B2.02.git</connection>
+        <developerConnection>scm:git:git@github.com:jorgeeprado/2026-ISO2-3B2.02.git</developerConnection>
+        <url>https://github.com/jorgeeprado/2026-ISO2-3B2.02</url>
+        <tag>HEAD</tag>
+    </scm>
+
+    <issueManagement>
+        <system>GitHub Issues</system>
+        <url>https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues</url>
+    </issueManagement>
+
+    <ciManagement>
+        <system>GitHub Actions</system>
+        <url>https://github.com/jorgeeprado/2026-ISO2-3B2.02/actions</url>
+    </ciManagement>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
