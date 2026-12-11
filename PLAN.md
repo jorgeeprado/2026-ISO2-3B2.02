@@ -5,7 +5,7 @@
 > **Directriz Metodológica:** 1 Requisito Funcional = 1 Caso de Uso = 1 Iteración  
 > **Fecha de Entrega Bloque 1:** 13 de Noviembre de 2026  
 > **Fecha de Entrega Bloque 2 (Final):** 15 de Diciembre de 2026  
-> **Estado actual de versiones (11/12/2026):** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`; README de estado con el hotfix PR #113) · `develop` en `0.5.0-SNAPSHOT`, 115 commits por delante de `main`, con la CI en verde: **647 tests**, 0 fallos y JaCoCo OK (último merge, PR #125). Desde el 09/12 se han fusionado las PR #120 (índice del Módulo 7), #122 (PNG de Visual Paradigm de los Módulos 1, 4, 5, 6 y 7), #124 y #125 (PDF del Paso 2 de la Entrega 2), y se han cerrado #99 y #100, así que las 6 issues de diagramas por módulo (#98–#103) están cerradas. `SESCAM.vpp` tiene los 115 diagramas y, desde el 11/12, la especificación textual de los 24 CU en la descripción de cada caso de uso; la misma especificación está en la wiki (`D-056`, #104). Con la copia de `SESCAM.vpp` versionada en `docs/diagramas/` se cierran #104 y #70. Próximos hitos: `v1.0.0` en `main` el 13/12 (#72) y entrega final el 15/12 (memoria de la Entrega 2, #79).
+> **Estado actual de versiones (11/12/2026):** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`; README de estado con el hotfix PR #113) · `develop` en `0.5.0-SNAPSHOT` (`03e004e`, tras fusionar la PR #126 con `SESCAM.vpp` de 115 diagramas, actas nº 9–17, memoria única de Testing y especificación de los 24 CU en VP y en la wiki, `D-055`–`D-057`), con la CI en verde (**647 tests**, 0 fallos y JaCoCo OK en los 8 módulos con lógica). Con la fusión de la PR #126 quedan completadas `#104` y `#70`, y actualizada la memoria única de Teoría 2 con los modelos del Equipo 3 (`#78`). Próximos hitos: horas reales y autoevaluaciones el 12/12 (`#71`), `v1.0.0` en `main` el 13/12 (`#72`) y entrega final en Moodle el 15/12 (`#79`).
 
 ---
 
@@ -37,6 +37,18 @@
 | **Fase 3: Construcción** | Iteraciones 21 a 24 (Oleada 4) | 80 h | 200 h | 2.000,00 € |
 | **Fase 4: Transición** | Iteración N (Integración final) | 80 h | 160 h | 2.000,00 € (Fijo según enunciado) |
 | **TOTALES** | **26 Iteraciones** | **600 h** | **1.420 h** | **15.000,00 €** |
+
+### 1.4. Seguimiento de Imputación de Horas Reales (`#71`, estado a 11/12/2026)
+
+| Integrante | Módulo(s) / Rol | Horas reales imputadas (`#71`) | Estado autoevaluación en Wiki |
+| :--- | :--- | :---: | :--- |
+| **Jorge Prado Novillo** (`@jorgeeprado`) | Coordinador SCMP · Módulo 3 · E2E | *Pendiente en `#71`* | Texto completo; falta nota individual |
+| **Pedro de la Fuente Pintado** (`@pedrodlafuente`) | Módulos 1 y 6 | **7–8 h** (código 2–3 h, diagramas 2 h, testing 2 h, reuniones 1 h) | Texto completo; falta nota individual |
+| **Pablo Sánchez Orozco** (`@PabloSanchezOr`) | Módulos 1 y 6 | **8 h** (código 3 h, diagramas 1,5 h, testing 2,5 h, reuniones 1 h) | Texto completo; falta nota individual |
+| **Inés Ballesteros Ontalba** (`@Neesii`) | Módulo 2 | *Pendiente en `#71`* | Faltan autocrítica, IA y nota |
+| **Marcos Díaz-Pavón Romero** (`@marcoss66`) | Módulo 4 | *Pendiente en `#71`* | Ampliar reflexión e IA y poner nota |
+| **Carlos de la Dueña Marques** (`@carldm011`) | Módulo 5 | *Pendiente en `#71`* | Faltan autocrítica, IA y nota |
+| **Javier Gómez-Lobo Ramírez** (`@javiglr`) | Módulo 7 y CI | *Pendiente en `#71`* | Texto completo; falta nota individual |
 
 ---
 
@@ -115,4 +127,4 @@
 ### Cierre del Proyecto
 | Iteración | Alcance | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | Coste Asignado |
 | :---: | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/CI (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (`#69` CI/JaCoCo + `D-044..D-046` completados PR #92/#93; Fase 1 UML + Acta 8 integradas PR #95; Fase 2 UML (estados + Módulo 3) y alineación de CU-17 en Visual Paradigm en PR #97; `It. N.1` E2E + portal web integrada en `develop` con la PR #84 el 04/12/2026, `D-051`; `It. N.3`: diagramas por CU de los 7 módulos en `develop` (PR #109, #115, #117–#119, #121, #123), 115 diagramas en `SESCAM.vpp` el 09/12 y PNG de Visual Paradigm en las PR #122 y #123, `D-055`; `It. N.3`: especificación de los 24 CU en la wiki y en `SESCAM.vpp` el 11/12, `D-056`; quedan las horas reales y las autoevaluaciones, #71, la release `v1.0.0`, #72, y el cierre de la Entrega 2, #76–#79) | `v1.0.0` | 2.000,00 € |
+| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/CI (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (`#68` y `#69` cerradas: CI/JaCoCo + `D-044..D-046` PR #92/#93 y E2E/Portal Web PR #84 `D-051`; `#98`–`#103` diagramas de los 7 módulos y `115` diagramas en `SESCAM.vpp` + PNG PR #120/#122/#123 `D-055`; `#104` y `#70` consolidadas en `develop` con PR #126 el 11/12 (`D-056`, actas nº 9–17 y manual PR #105); estructura de `Autoevaluación-y-experiencia` y memoria única Testing actualizadas con modelos del Equipo 3; quedan imputar todas las horas/notas en `#71`, `release/v1.0.0` el 13/12 (`#72`) y entrega en Moodle el 15/12 (`#76`–`#79`)) | `v1.0.0` | 2.000,00 € |
