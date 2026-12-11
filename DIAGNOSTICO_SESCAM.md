@@ -64,7 +64,7 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | 🟠 | Revisar y fusionar la PR de documentación del 11/12 (`SESCAM.vpp` versionado y estado al 11/12) y cerrar #104 y #70. | #104 / #70 | Jorge; revisión de otro integrante | 12/12 |
 | 🟡 | Horas reales en las issues (cerradas: #62, #63, #66, #68, #69, #98–#100, #102 y #103; abiertas: #70–#72 y #104), hoja de imputación y autoevaluaciones de la wiki con la estructura del 08/12. | #71 | Todo el equipo | 12/12 |
 | 🟡 | Release: rama `release/v1.0.0`, `pom.xml` a `1.0.0`, PR aprobada a `main`, tag y GitHub Release `v1.0.0`; publicar `v0.5.0` o registrarla como desviación (como `D-045`); cerrar el milestone y limpiar ramas. | #72 | Jorge | 13/12 |
-| ⚪ | Capturas pendientes: `visual-paradigm-teamwork.png` y tablero Kanban actualizado. | #70 / #71 | Jorge | 12/12 |
+| ⚪ | Captura del tablero Kanban actualizado al cierre (la de Visual Paradigm ya está en `docs/imagenes/` desde el 11/12). | #71 | Jorge | 13/12 |
 | ⚪ | Mejoras opcionales de la sección 0.3 (`D-057`, RBAC hasta el cliente, suites ISO 25010 y JaCoCo en `integracion-e2e`). | — | Responsables de módulo | Después de `v1.0.0` |
 
 ---
