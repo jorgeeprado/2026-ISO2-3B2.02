@@ -29,7 +29,7 @@ Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, 
 
 - **Modelado:** `115` diagramas en `SESCAM.vpp` (Visual Paradigm 18.1, Teamwork): el maestro de casos de uso, 4 diagramas por cada caso de uso (casos de uso, análisis BCE, diseño MVC y secuencia), 11 de diseño y 7 máquinas de estados. Todos los `.png` de [`docs/diagramas/`](docs/diagramas/README.md) son exportaciones de VP.
 - **Versiones:** `main` en [`v0.4.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v0.4.0) y `develop` en `0.5.0-SNAPSHOT`. La release `v1.0.0` está prevista para el 13/12 ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)) y la entrega final es el 15/12.
-- **Entrega 2 (Testing):** memoria única en PDF (`51` páginas, lista para subir a Moodle), ZIP completo y PDF de cada problema ya actualizados en [`docs/entregas/entrega-2/`](docs/entregas/entrega-2/README.md) y en [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing).
+- **Entrega 2 (Testing):** memoria única en PDF (`52` páginas, lista para subir a Moodle), ZIP completo y PDF de cada problema ya actualizados en [`docs/entregas/entrega-2/`](docs/entregas/entrega-2/README.md) y en [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing).
 - **Pendiente para el cierre (`12/12–15/12`):** horas reales, notas y bloques pendientes de autoevaluación ([#71](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/71)), release `v1.0.0` ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)), aceptación de la invitación en P2, subida a Moodle y correo a la profesora ([#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76)–[#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)). El detalle está en [`DIAGNOSTICO_SESCAM.md`](DIAGNOSTICO_SESCAM.md) §0.
 
 ---
@@ -131,7 +131,7 @@ El proyecto maestro [`SESCAM.vpp`](docs/diagramas/SESCAM.vpp) (Visual Paradigm 1
 | Carpeta | Propósito | Índice / Guía |
 | :--- | :--- | :--- |
 | **`docs/entregas/entrega-1/`** | Entrega oficial `ET.01`: [`ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf`](docs/entregas/entrega-1/ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf) | [docs/entregas/entrega-1/README.md](docs/entregas/entrega-1/README.md) |
-| **`docs/entregas/entrega-2/`** | Memoria única PDF (`51` págs.), ZIP completo y PDFs de los 3 problemas para la **Entrega 2 — Testing** (`15/12/2026`) | [docs/entregas/entrega-2/README.md](docs/entregas/entrega-2/README.md) |
+| **`docs/entregas/entrega-2/`** | Memoria única PDF (`52` págs.), ZIP completo y PDFs de los 3 problemas para la **Entrega 2 — Testing** (`15/12/2026`) | [docs/entregas/entrega-2/README.md](docs/entregas/entrega-2/README.md) |
 | **`docs/manual/`** | Manual de usuario del Portal Web por perfil, con capturas reales | [docs/manual/manual-usuario-sescam.md](docs/manual/manual-usuario-sescam.md) |
 | **`docs/imagenes/`** | Evidencias visuales subidas (`CI`, `JaCoCo`, `Ruleset`, `Kanban`, `Portal Web`) | [docs/imagenes/README.md](docs/imagenes/README.md) |
 | **`docs/diagramas/`** | Inventario completo de modelado UML (`.vpp` / `.puml` / `.png`) | [docs/diagramas/README.md](docs/diagramas/README.md) |
