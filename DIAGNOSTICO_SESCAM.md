@@ -27,7 +27,7 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | 9 | `CU-03`, `CU-09` y `CU-04` sin implementar | ✅ | Implementados (Módulo 3 al 100 %, `D-038`; `CU-04` en PR #88 y #91, `D-042`/`D-043`). |
 | 10 | `CU-20` parcial (`IHceClient` sin uso) | ✅ | PR #74: `IntegracionSistemasService` y `HceClientAdapter` consumen `IHceClient`. |
 | 11 | Integración E2E sin cablear | ✅ | PR #84 (`D-051`, 04/12): módulo `integracion-e2e`, `SescamWebPortalServer`, `SescamDemoApplication` y `SescamEndToEndIntegrationTest`. |
-| 12 | 0 labels, 0 milestones e issues sin plantilla | ✅ | 32 labels, 5 milestones (`v0.1.0` a `v0.4.0` cerrados y `v1.0.0` abierto, con 23 issues cerradas y 8 abiertas), issues con plantilla y tablero Projects v2 público *SESCAM · Tablero Kanban PUD (3B2.02)* con 66 tarjetas (58 *Done*, 1 *In Review* y 7 *In Progress*). |
+| 12 | 0 labels, 0 milestones e issues sin plantilla | ✅ | 32 labels, 5 milestones (`v0.1.0` a `v0.4.0` cerrados y `v1.0.0` abierto, con 23 issues cerradas y 8 abiertas), issues con plantilla y tablero Projects v2 público *SESCAM · Tablero Kanban PUD (3B2.02)* con 67 tarjetas (58 *Done*, 2 *In Review* —#76 y la PR #126— y 7 *In Progress*). |
 | 13 | 0 artefactos `.vpp`, PlantUML, horas o manual | 🟡 | `SESCAM.vpp` con `115` diagramas y la especificación de los 24 CU, versionado en `docs/diagramas/` (`D-055`, `D-056`); `.puml` y `.png` exportados de VP de todos los diagramas; especificación en la wiki; manual de usuario en `docs/manual/` (PR #105). Falta la hoja de horas reales (#71). |
 | 14 | Wiki con 5 páginas vacías y actas incompletas | 🟡 | 23 páginas con contenido (nueva: *Especificación de los 24 casos de uso*) y `Acta nº 1` a `nº 8`. La página de autoevaluación tiene a los 7 integrantes, pero a 5 (Pedro, Pablo, Inés, Carlos y Javier) les faltan la autocrítica y la experiencia con IA, y falta la estructura que pidió la profesora el 08/12: diario, nota de grupo, nota individual, evaluación de la asignatura y consejos (#71). |
 
@@ -45,7 +45,7 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | `modulo-notificaciones-calidad` (M4) | 139 | `integracion-e2e` | 4 |
 
 - **Modelado:** `115` diagramas en `SESCAM.vpp`: el maestro de casos de uso, 4 por cada caso de uso (96), 11 de diseño y 7 máquinas de estados. Las 6 issues de diagramas por módulo (#98–#103) están cerradas.
-- **GitHub:** 78 PR (75 fusionadas, 3 cerradas sin fusionar y ninguna abierta) y 46 issues (38 cerradas y 8 abiertas: #70, #71, #72, #104 y las 4 de la Entrega 2, #76–#79).
+- **GitHub:** 79 PR (75 fusionadas, 3 cerradas sin fusionar y 1 abierta, la #126 de este estado) y 46 issues (38 cerradas y 8 abiertas: #70, #71, #72, #104 y las 4 de la Entrega 2, #76–#79).
 - **Suites de calidad ISO/IEC 25010 (`*CalidadIso25010Test`):** en M2, M3, M4 (dos suites) y M7.
 
 ### 0.3. Deuda abierta detectada
