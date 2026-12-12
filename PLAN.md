@@ -5,7 +5,7 @@
 > **Directriz Metodológica:** 1 Requisito Funcional = 1 Caso de Uso = 1 Iteración  
 > **Fecha de Entrega Bloque 1:** 13 de Noviembre de 2026  
 > **Fecha de Entrega Bloque 2 (Final):** 15 de Diciembre de 2026  
-> **Estado actual de versiones (12/12/2026):** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`; README de estado con el hotfix PR #113) · `develop` en `0.5.0-SNAPSHOT` (`df5d98c`, tras fusionar la PR #128 con `AGENTS.md`, Excel/CSV de imputaciones, `D-058` y memoria única Testing de `52` págs., la **PR #129** `fix/m3-orden-consentimientos` [`D-059`], la **PR #130** `feat/portal-web-ui` [`D-060`] y la **PR #131**, con **`650` tests en verde**, 0 fallos y JaCoCo OK en los 8 módulos con lógica). Con la PR #126 quedaron completadas `#104` y `#70`, y actualizada la memoria única de Teoría 2 con los modelos del Equipo 3 (`#78`). Próximos hitos: nota individual pendiente de Pablo en `#71` (`8 h` imputadas; los otros 6 integrantes ya constan completos), volcado final al Excel, `v1.0.0` en `main` el 13/12 (`#72`) y entrega final en Moodle el 15/12 (`#79`).
+> **Estado actual de versiones (12/12/2026):** `main` en `v0.4.0` (`97ea2ca`, PR #82 + tag `v0.4.0`; README de estado con el hotfix PR #113) · `develop` en `0.5.0-SNAPSHOT` (`df5d98c`, tras fusionar la PR #128 con `AGENTS.md`, `D-058` y memoria única Testing de `52` págs., la **PR #129** `fix/m3-orden-consentimientos` [`D-059`], la **PR #130** `feat/portal-web-ui` [`D-060`] y la **PR #131**, con **`650` tests en verde**, 0 fallos y JaCoCo OK en los 8 módulos con lógica). Consolidado en la **PR #132** (`Closes #71`) el cierre completo de horas reales (`7/7` integrantes, **`240,5 h`**), notas individuales, consenso grupal (**`9 / 10`**) y capturas HIS/RIS renovadas. Próximos hitos: aprobar/fusionar la PR #132 (`Closes #71`), liberar `v1.0.0` en `main` el 13/12 (`#72`) y entrega final en Moodle el 15/12 (`#76`–`#79`).
 
 ---
 
@@ -38,17 +38,18 @@
 | **Fase 4: Transición** | Iteración N (Integración final) | 80 h | 160 h | 2.000,00 € (Fijo según enunciado) |
 | **TOTALES** | **26 Iteraciones** | **600 h** | **1.420 h** | **15.000,00 €** |
 
-### 1.4. Seguimiento de Imputación de Horas Reales (`#71`, estado a 12/12/2026)
+### 1.4. Seguimiento de Imputación de Horas Reales (`#71`, consolidado `7 / 7` a 12/12/2026)
 
 | Integrante | Módulo(s) / Rol | Horas reales imputadas (`#71`) | Estado autoevaluación en Wiki |
 | :--- | :--- | :---: | :--- |
-| **Jorge Prado Novillo** (`@jorgeeprado`) | Coordinador SCMP · Módulo 3 · E2E/CI/VP | **85 h** (`23 h` Mód. 3 + `32 h` Arq./E2E/CI + `19 h` VP/Wiki/SCMP + `11 h` Testing E2) | Completo (`10 / 10` e historial IA completo) |
-| **Pedro de la Fuente Pintado** (`@pedrodlafuente`) | Módulos 1 y 6 | **21 h** (CU: 7 h, código M1/P2: 4 h, diagramas: 3 h, testing: 5 h, reuniones: 2 h) | Completo (`7 / 10`, `Claude Sonnet 5.5` + Copilot; apoya `8,75` grupal) |
-| **Pablo Sánchez Orozco** (`@PabloSanchezOr`) | Módulos 1 y 6 | **8 h** (código 3 h, diagramas 1,5 h, testing 2,5 h, reuniones 1 h) | Texto completo (`Claude`); falta nota individual |
-| **Inés Ballesteros Ontalba** (`@Neesii`) | Módulo 2 | **25 h** (Mód. 2: 9 h, RBAC/ISO: 5 h, UML/VP: 6 h, Testing E3: 3 h, reuniones/PRs: 2 h) | Completo (`8 / 10`, `Claude Code Sonnet 5.5` y `Gemini`; apoya `9` grupal) |
-| **Marcos Díaz-Pavón Romero** (`@marcoss66`) | Módulo 4 | **23 h** (`11 h` Mód. 4, `1 h` PR #91, `3 h` diagramas, `6 h` Testing E3, `2 h` reuniones/PR) *(imputado en `#71`; pend. volcado al Excel)* | Completo (`9 / 10`, `Claude Code Sonnet 5.5`; apoya `9` grupal) |
-| **Carlos de la Dueña Marques** (`@carldm011`) | Módulo 5 | **30,5 h** (`13,5 h` Mód. 5, `6 h` VP `#101`, `11 h` Testing P1/P2/P3) *(imputado en `#71`; pend. volcado al Excel)* | Completo (`7 / 10`, `Gemini 3.0 Flash High` + Antigravity) |
-| **Javier Gómez-Lobo Ramírez** (`@javiglr`) | Módulo 7 y CI | **36 h** (M7: 22 h, diagramas: 5 h, CI/calidad: 3 h, Testing E3: 5 h, revisiones: 1 h) | Completo (`9 / 10`, `Claude Opus/Sonnet` + Copilot; propone `9,25` grupal) |
+| **Jorge Prado Novillo** (`@jorgeeprado`) | Coordinador SCMP · Módulo 3 · E2E/CI/VP | **85 h** (`23 h` Mód. 3 + `32 h` Arq./E2E/CI + `19 h` VP/Wiki/SCMP + `11 h` Testing E2) | ✅ Completo (`10 / 10`, historial IA completo; conforme `9 / 10` grupal) |
+| **Javier Gómez-Lobo Ramírez** (`@javiglr`) | Módulo 7 y CI | **36 h** (M7: 22 h, diagramas: 5 h, CI/calidad: 3 h, Testing E3: 5 h, revisiones: 1 h) | ✅ Completo (`9 / 10`, `Claude Opus/Sonnet` + Copilot; propone `9,25` grupal) |
+| **Carlos de la Dueña Marques** (`@carldm011`) | Módulo 5 | **30,5 h** (`13,5 h` Mód. 5, `6 h` VP `#101`, `11 h` Testing P1/P2/P3) | ✅ Completo (`7 / 10`, `Gemini 3.0 Flash High` + Antigravity; apoya `9` grupal) |
+| **Inés Ballesteros Ontalba** (`@Neesii`) | Módulo 2 | **25 h** (Mód. 2: 9 h, RBAC/ISO: 5 h, UML/VP: 6 h, Testing E3: 3 h, reuniones/PRs: 2 h) | ✅ Completo (`8 / 10`, `Claude Code Sonnet 5.5` y `Gemini`; apoya `9` grupal) |
+| **Marcos Díaz-Pavón Romero** (`@marcoss66`) | Módulo 4 | **23 h** (`11 h` Mód. 4, `1 h` PR #91, `3 h` diagramas, `6 h` Testing E3, `2 h` reuniones/PR) | ✅ Completo (`9 / 10`, `Claude Code Sonnet 5.5`; conforme `8,75` / acepta `9`) |
+| **Pedro de la Fuente Pintado** (`@pedrodlafuente`) | Módulos 1 y 6 | **21 h** (CU: 7 h, código M1/P2: 4 h, diagramas: 3 h, testing: 5 h, reuniones: 2 h) | ✅ Completo (`7 / 10`, `Claude Sonnet 5.5` + Copilot; apoya `8,75` grupal) |
+| **Pablo Sánchez Orozco** (`@PabloSanchezOr`) | Módulos 1 y 6 | **20 h** (CU: 6 h, código M1/M6/P2: 5 h, diagramas: 3 h, Testing: 4 h, reuniones/PR: 2 h) | ✅ Completo (`7 / 10`, `Claude Opus 5.5` en `claude.ai`; apoya `9` grupal) |
+| **TOTAL EQUIPO (`7 / 7`)** | **Todos los módulos + Testing E2** | **`240,5 h` reales consolidadas** | ✅ **`7 / 7` completos · Nota grupal consensuada: `9 / 10`** |
 
 ### 1.5. Control Exportable de Fechas (`Fin Previsto` vs `Fin Real`), Versión de Módulo e Imputaciones
 
@@ -136,5 +137,5 @@
 | **It. N.1** | Integración Cliente-Servidor E2E y Portal Web (`#68`) | **Jorge** | 29/11/2026 | 08/12/2026 | 05/12/2026 | ✅ Completado (`PR #84`, `D-051`) + estación HIS/RIS y guardarraíl `X-Portal-Rol` (`PR #130`, `D-060`) | `v1.0.0` | Incluido en 2.000,00 € |
 | **It. N.2** | Testing T4/T5, JaCoCo ≥ 80 % (`650` tests) y CI GitHub Actions (`#69`) | **Jorge** (+ Javier CI `PR #92`) | 29/11/2026 | 08/12/2026 | 05/12/2026 | ✅ `BUILD SUCCESS` en `develop` (`df5d98c`) y `8 / 8` checks JaCoCo (`PR #92`, `D-044`–`D-046`) | `v1.0.0` | Incluido en 2.000,00 € |
 | **It. N.3** | Modelado UML en Visual Paradigm (`115` diagramas, `SESCAM.vpp`, `24` CU, `#70`, `#98`–`#104`) | **Jorge** + Todo el equipo | 29/11/2026 | 11/12/2026 | 11/12/2026 | ✅ Consolidado (`PR #120`, `#122`, `#123` y `#126`, `D-055`, `D-056`) | `v1.0.0` | Incluido en 2.000,00 € |
-| **It. N.4** | Manual HIS/RIS (`12/12`), Autoevaluación Wiki, Excel `#71` y Entrega 2 (`#76`–`#79`) | Todos (Coord. **Jorge**) | 29/11/2026 | 12/12/2026 | *En curso (`12/12`)* | 🔄 Memoria Testing (`52` págs.) y `PR #128`–`#131` integradas; falta nota de Pablo (`8 h`) para volcado al Excel y subida Moodle `15/12` | `v1.0.0` | Incluido en 2.000,00 € |
+| **It. N.4** | Manual HIS/RIS (`12/12`), Autoevaluación Wiki, Excel `#71` y Entrega 2 (`#76`–`#79`) | Todos (Coord. **Jorge**) | 29/11/2026 | 12/12/2026 | `12/12/2026` *(cierre `#71`)* | ✅ `7/7` completos (`240,5 h`, nota grupal `9/10`), Excel `.xlsx`/`.csv` consolidado, capturas HIS/RIS `12/12` y memoria Testing (`52` págs.) en PR `#132` (`Closes #71`); pendiente subida Moodle `15/12` | `v1.0.0` | Incluido en 2.000,00 € |
 | **It. N.5** | Liberación SemVer `1.0.0`, rama `release/v1.0.0` → `main` y entrega final (`#72`) | **Jorge** (Coord.) | 29/11/2026 | 13/12/2026 *(ent. `15/12`)* | *Previsto `13/12`* | 🟡 Pendiente tras completar `#71` y `#72` (conservar ramas históricas `D-058`) | `v1.0.0` | 2.000,00 € total Transición |
