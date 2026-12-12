@@ -7,9 +7,9 @@ Esta carpeta guarda una copia de los tres documentos teóricos (Paso 2), de la m
 
 ## Qué se entrega
 
-El 15/12 el coordinador sube **una sola vez** a la tarea de Moodle (*«Subir Trabajo Teoría 2»*) un único fichero: la memoria única **[`ISO2-2026-Grupo3B2.02-Testing.pdf`](ISO2-2026-Grupo3B2.02-Testing.pdf)** (51 páginas, tal como precisaron los profesores el 08/12 y el 11/12). Además se conserva el paquete completo [`ISO2-2026-Grupo3B2.02-Testing.zip`](ISO2-2026-Grupo3B2.02-Testing.zip) con todo el material generado en la rotación:
+El 15/12 el coordinador sube **una sola vez** a la tarea de Moodle (*«Subir Trabajo Teoría 2»*) un único fichero: la memoria única **[`ISO2-2026-Grupo3B2.02-Testing.pdf`](ISO2-2026-Grupo3B2.02-Testing.pdf)** (52 páginas, tal como precisaron los profesores el 08/12 y el 11/12). Además se conserva el paquete completo [`ISO2-2026-Grupo3B2.02-Testing.zip`](ISO2-2026-Grupo3B2.02-Testing.zip) con todo el material generado en la rotación:
 
-- **[`ISO2-2026-Grupo3B2.02-Testing.pdf`](ISO2-2026-Grupo3B2.02-Testing.pdf), la memoria única (51 páginas).** Tiene una portada con los 7 componentes y su usuario de GitHub, el reparto de pasos con las fechas de entrega y las actas nº 9 a 17, los repositorios y el enunciado, un resumen comparativo y explicación de cada problema, los resultados del Paso 3 con los fallos encontrados y el uso de la IA de los nueve pasos (actualizado con Claude Opus y Sonnet declarados por el Equipo 3 en `#78` y la aclaración de Pablo Sánchez en `#77`). Los anexos I, II y III son las tres resoluciones completas.
+- **[`ISO2-2026-Grupo3B2.02-Testing.pdf`](ISO2-2026-Grupo3B2.02-Testing.pdf), la memoria única (52 páginas).** Tiene una portada con los 7 componentes y su usuario de GitHub, el reparto de pasos con las fechas de entrega y las actas nº 9 a 17, los repositorios y el enunciado, la descripción en prosa del código y de las respuestas a los supuestos abiertos de los 3 problemas junto al resumen y explicación del diseño de casos de prueba, los resultados del Paso 3 con los fallos encontrados y el uso de la IA de los nueve pasos (actualizado con Claude Opus y Sonnet declarados por el Equipo 3 en `#78` y la aclaración de Pablo Sánchez en `#77`). Los anexos I, II y III son las tres resoluciones completas.
 - **`resoluciones/`:** los tres PDF del Paso 2 sueltos.
 - **`material/`:** los CSV, los scripts y el modelo PICT del Paso 2 de los problemas 2 y 3 (en el 1 las tablas van en el propio PDF).
 - **`LEEME.txt`:** qué hay en cada carpeta y los enlaces a los repositorios.
@@ -39,11 +39,11 @@ Cada repositorio se comparte con los 7 integrantes, contiene el enunciado en `do
 | 07/12 | Paso 1 terminado: los tres repositorios creados y compartidos, con el programa en `develop` |
 | 10/12 | Paso 2 terminado: los tres PDF enlazados en la wiki de su repositorio |
 | 14/12 | Paso 3 terminado: tests en `hotfix`, cobertura ≥ 80 % e informe en la wiki de cada repositorio |
-| 15/12 | El coordinador sube al Campus Virtual (Moodle) la memoria única (`ISO2-2026-Grupo3B2.02-Testing.pdf`, 51 págs.) y envía el correo final a prácticas |
+| 15/12 | El coordinador sube al Campus Virtual (Moodle) la memoria única (`ISO2-2026-Grupo3B2.02-Testing.pdf`, 52 págs.) y envía el correo final a prácticas |
 
 ## Contenido de esta carpeta
 
-- `ISO2-2026-Grupo3B2.02-Testing.pdf`: la memoria única (51 páginas), que se sube a Moodle ([#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)).
+- `ISO2-2026-Grupo3B2.02-Testing.pdf`: la memoria única (52 páginas), que se sube a Moodle ([#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)).
 - `ISO2-2026-Grupo3B2.02-Testing.zip`: archivo de respaldo con la memoria, las tres resoluciones y el material de apoyo del Paso 2.
 - `ISO2-2026-Grupo3B2.02-Testing-P1.pdf`, `ISO2-2026-Grupo3B2.02-Testing-P2.pdf` y `ISO2-2026-Grupo3B2.02-Testing-P3.pdf`: copias de las resoluciones del Paso 2 en `docs/` de cada repositorio.
   - Las del P2 y el P3 se revisaron el 11/12.
