@@ -79,7 +79,11 @@ class NotificacionControllerTest {
         NotificacionDTO esperado = crearDto("cita-1", TipoNotificacion.RECORDATORIO_CITA);
         when(service.marcarComoLeida(12L)).thenReturn(esperado);
 
-        assertEquals(esperado, controller.marcarComoLeida(12L));
+        NotificacionDTO recibida = crearDto("cita-1", TipoNotificacion.RECORDATORIO_CITA);
+        recibida.setNotificacionId(12L);
+        when(service.consultarNotificaciones("paciente-1")).thenReturn(List.of(recibida));
+
+        assertEquals(esperado, controller.marcarComoLeida("paciente-1", 12L));
         verify(service).marcarComoLeida(12L);
     }
 
