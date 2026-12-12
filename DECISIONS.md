@@ -584,3 +584,30 @@
 - **Consecuencias:**
   - `develop` queda configurada como rama por defecto desde el `12/12/2026`, habilitando el autocierre de issues con `Closes #N` en futuras PRs hacia `develop` y cumpliendo literalmente la configuración de Git Flow de la asignatura.
   - El equipo no ejecutará borrados de ramas remotas ni locales de entregas pasadas durante el cierre de `v1.0.0` (`#72`).
+
+---
+
+### D-059 · Orden cronológico determinista de firmas de consentimiento en M3 (`ConsentimientoRepositoryInMemory`)
+- **Fecha:** 12/12/2026 · **Fase:** Transición (It. N.4) · **Responsable:** Jorge Prado Novillo (`@jorgeeprado`) · **Módulo afectado:** `modulo-realizacion-informes-dicom` (`CU-22` / `RN-04`)
+- **Contexto:** Durante las pruebas funcionales extremo a extremo del Portal Web (`http://127.0.0.1:8080`), tras firmar un consentimiento válido (`eGFR = 88,5`) para `PAC-2` y firmar posteriormente otro contraindicado (`eGFR = 20,0`), `validarConsentimientoPrevio` devolvía `true` de forma intermitente. La causa raíz residía en `ConsentimientoRepositoryInMemory`, que almacenaba las entidades en un `ConcurrentHashMap`: al generar IDs aleatorios `CONS-<UUID>` y recorrer `storage.values().stream().reduce((a, b) -> b)`, la iteración seguía el orden arbitrario de los *buckets* hash en lugar del orden cronológico de firma.
+- **Decisión:**
+  - Sustituir el almacén interno por `LinkedHashMap` con acceso sincronizado (`synchronized (storage)`), reinsertando al final en `guardar(...)` (`storage.remove` + `storage.put`) para garantizar invariablemente que `buscarPorPacienteYPrueba(...)` recupere la **última firma registrada**.
+  - Añadir pruebas deterministas de inserciones sucesivas con IDs desordenados alfabéticamente y verificación secuencial en `ConsentimientoRepositoryInMemoryTest` (`testUltimaFirmaPrevaleceSobreAnteriores`) y `ConsentimientoServiceTest` (`testUltimaFirmaPrevaleceEnValidacionSecuencial`).
+  - Mantener este cambio en rama independiente (`fix/m3-orden-consentimientos`) respecto a la evolución de interfaz web para revisar e integrar primero el *hotfix* de dominio/persistencia de M3.
+- **Consecuencias:** Cualquier nueva declaración contraindicada (`eGFR < 30`, alergia al yodo o marcapasos) invalida de inmediato y de forma determinista el permiso previo del paciente (`valido: false`) y una firma válida posterior vuelve a habilitarlo.
+
+---
+
+### D-060 · Rediseño clínico HIS/RIS del Portal Web, guardarraíl `X-Portal-Rol` y alcance de confirmación de citas (`CU-01`)
+- **Fecha:** 12/12/2026 · **Fase:** Transición (It. N.4) · **Responsable:** Jorge Prado Novillo (`@jorgeeprado`) · **Rama:** `feat/portal-web-ui` · **Capas afectadas:** `frontend` + `docs/manual/manual-usuario-sescam.md` (sin alterar contratos de `modulo-common-interfaces`)
+- **Contexto:** Una auditoría clínica y funcional sobre `http://127.0.0.1:8080` detectó estética de plantilla genérica (hero superior, degradados, sombras difusas, toasts bloqueantes y códigos académicos) y brechas de seguridad clínica en interfaz: ausencia de restricción de perfil en rutas web sensibles, formularios que conservaban otro paciente al seleccionar el censo externo (`CIP-CENSO-7788`), visor DICOM que mostraba un estudio cerebral ajeno sin distinguir si el paciente tenía estudios reales, prescripción sin indicación clínica y desajuste visual del KPI de solicitudes en el arranque limpio.
+- **Decisión:**
+  - **Interfaz clínica HIS/RIS (`index.html`, `portal.css`, `portal.js` y activos en `/assets/img/`):** barra superior corporativa y banda fija del paciente activo en una línea (`#F2F3F5`/`#FFFFFF`/`#003A5D`/`#00558C`/`#B00020`), menú lateral único por pestañas filtradas por rol, modales HTML propios no bloqueantes (`#confirm-modal`), toasts no intrusivos en esquina inferior derecha y cajón `<details>` para demostración E2E/REST.
+  - **Seguridad clínica en cliente y fachada web (`SescamWebPortalServer`):**
+    1. Nuevos endpoints `/api/pacientes`, `/api/consentimientos` (incluyendo `"valido"` en `POST` y `GET`), `/api/citas/confirmar` y `/api/incidencias`, más servicio estricto de activos estáticos mediante lista blanca `ASSETS_PERMITIDOS`.
+    2. Guardarraíl **`exigirRolWeb` / `X-Portal-Rol`** (`403`) en `POST /api/prescripciones`, `POST /api/citas/asignar`, `POST /api/informes/firmar`, `GET /api/auditoria` y `GET /api/cuadro-mando`. **Se documenta expresamente** que `X-Portal-Rol` es una restricción de perfil simulado en la interfaz web y **no sustituye autenticación SSO real con tokens** (las llamadas sin cabecera siguen operativas por retrocompatibilidad con `SescamEndToEndIntegrationTest` y herramientas CLI).
+    3. En perfil `PACIENTE`, el selector global de paciente queda forzado y bloqueado en `PAC-1`; al seleccionar el censo externo (`CIP-CENSO-7788`), todos los formularios clínicos y el visor DICOM quedan deshabilitados en modo solo consulta.
+    4. `POST /api/prescripciones` exige `indicacion` o `justificacion` no vacías (`400`); en firma de informe (`firmarInforme`), las pruebas que requieren consentimiento (`TAC-CRANEO`) bloquean la firma ante consentimiento contraindicado y exigen confirmación modal explícita si está pendiente; el visor muestra `SERIE DE EJEMPLO (DEMO)` cuando el paciente no tiene estudios en historial.
+    5. **`CU-01` (`confirmarCita` en Módulo 1):** se documenta que `confirmarCita` valida la titularidad (`RN-02`) sin persistir cambio de estado en el repositorio de citas; la interfaz mantiene el estado visual de confirmación durante la sesión del navegador y vuelve a `PROGRAMADA` al recargar.
+- **Consecuencias:** La estación clínica local (`http://127.0.0.1:8080`) supera todas las validaciones funcionales y visuales sin modificar los contratos compartidos ni romper la independencia entre módulos (`RNF-09`).
+

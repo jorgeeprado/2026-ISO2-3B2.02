@@ -1,14 +1,14 @@
 # Diagnóstico Integral y Plan de Acción — Proyecto SESCAM (ISO2 - UCLM)
 
-> **Última actualización:** 11 de diciembre de 2026 (cierre nocturno, sección 0 vigente) · **Auditoría inicial:** 29 de noviembre de 2026 (secciones 1–8, registro histórico)  
-> **Release `v1.0.0` prevista:** 13 de diciembre de 2026 · **Entrega final:** 15 de diciembre de 2026 (quedan **4 días**)  
+> **Última actualización:** 12 de diciembre de 2026 (cierre vespertino, sección 0 vigente) · **Auditoría inicial:** 29 de noviembre de 2026 (secciones 1–8, registro histórico)  
+> **Release `v1.0.0` prevista:** 13 de diciembre de 2026 · **Entrega final:** 15 de diciembre de 2026 (quedan **3 días**)  
 > **Repositorio remoto auditado:** `https://github.com/jorgeeprado/2026-ISO2-3B2.02`  
-> **Rama base de integración (`origin/develop`):** `03e004e` (merge de la PR #126, 11/12/2026) · **`origin/main`:** `a2a7d24` (`v0.4.0` y el hotfix de README de la PR #113)  
+> **Rama base de integración (`origin/develop`, rama por defecto `D-058`):** `23cf57e` (merge de la PR #128, 12/12/2026) · **`origin/main`:** `a2a7d24` (`v0.4.0` y el hotfix de README de la PR #113)  
 > **Coordinación SCMP:** Jorge Prado Novillo (`@jorgeeprado`)
 
 ---
 
-## 0. Actualización de estado — 11/12/2026 (vigente)
+## 0. Actualización de estado — 12/12/2026 (vigente)
 
 Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conservan sin cambios como registro de trazabilidad: describen el punto de partida, no el estado actual. Esta sección recoge qué se ha resuelto desde entonces y qué falta para la release `v1.0.0` y la entrega final.
 
@@ -28,20 +28,20 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | 10 | `CU-20` parcial (`IHceClient` sin uso) | ✅ | PR #74: `IntegracionSistemasService` y `HceClientAdapter` consumen `IHceClient`. |
 | 11 | Integración E2E sin cablear | ✅ | PR #84 (`D-051`, 04/12): módulo `integracion-e2e`, `SescamWebPortalServer`, `SescamDemoApplication` y `SescamEndToEndIntegrationTest`. |
 | 12 | 0 labels, 0 milestones e issues sin plantilla | ✅ | 32 labels, 5 milestones (`v0.1.0` a `v0.4.0` cerrados y `v1.0.0` abierto) y tablero Projects v2 público *SESCAM · Tablero Kanban PUD (3B2.02)*. Tras fusionar la PR #126 en `develop` (`#70` y `#104` completadas), quedan pendientes las 6 issues finales (`#71`, `#72`, `#76`–`#79`). |
-| 13 | 0 artefactos `.vpp`, PlantUML, horas o manual | 🟡 | `SESCAM.vpp` con `115` diagramas y la especificación de los 24 CU ya consolidado en `develop` (`PR #126`, `D-055`, `D-056`), manual de usuario en `docs/manual/` (`PR #105`) y las `6 / 6` capturas en `docs/imagenes/`. Iniciada la tabla de horas reales en `PLAN.md` (`Pedro: 7–8 h`, `Pablo: 8 h` en `#71`; faltan los 5 restantes). |
-| 14 | Wiki con 5 páginas vacías y actas incompletas | 🟡 | 23 páginas completas y actas nº 1–17. La página `Autoevaluación-y-experiencia.md` ya cuenta con los 5 bloques exigidos el 08/12 (diario del proyecto, autoevaluación grupal con traza `RF-22 → CU-22 → release v0.4.0`, bloque individual, evaluación de la asignatura y consejos); faltan las notas individuales de los 7 integrantes y completar los textos de Inés, Carlos y ampliación de Marcos (#71). |
+| 13 | 0 artefactos `.vpp`, PlantUML, horas o manual | 🟡 | `SESCAM.vpp` con `115` diagramas y la especificación de los 24 CU ya consolidado en `develop` (`PR #126`, `D-055`, `D-056`), manual de usuario actualizado en `docs/manual/` (`PR #105` + `feat/portal-web-ui`), hojas `docs/imputaciones-horas-3B2.02.xlsx`/`.csv` (`PR #128`) y las `6 / 6` capturas en `docs/imagenes/`. Imputadas horas reales en `#71` de Jorge (`85 h`), Pedro (`21 h`), Javier (`36 h`) y Pablo (`8 h`); faltan Marcos, Carlos e Inés. |
+| 14 | Wiki con 5 páginas vacías y actas incompletas | 🟡 | 23 páginas completas y actas nº 1–17. En `Autoevaluación-y-experiencia.md`, Jorge (`10/10`), Pedro (`7/10`, apoya `8,75`) y Javier (`9/10`, propone `9,25`) ya están completos; falta nota individual de Pablo (`8 h`) y textos/horas/notas de Inés, Carlos y Marcos (`#71`). |
 
 ### 0.2. Cifras actuales
 
 - **Casos de uso:** `24` de `24` completados, con especificación textual en la wiki y en `SESCAM.vpp` (`D-056`).
-- **Build:** `12` artefactos Maven (con `integracion-e2e`). CI en verde en `develop` (merge de la PR #126): **647 tests, 0 fallos**, umbrales JaCoCo cumplidos (frente a 410 tests el 29/11 y 605 el 05/12).
+- **Build:** `12` artefactos Maven (con `integracion-e2e`). CI en verde en `develop` (`23cf57e`, PR #128): **647 tests, 0 fallos**, elevándose a **650 tests** con las mejoras `D-059` (`fix/m3-orden-consentimientos`, +2 en M3) y `D-060` (`feat/portal-web-ui`, +1 en `frontend`), con umbrales JaCoCo cumplidos en los 8 módulos con lógica.
 
 | Módulo | Tests | Módulo | Tests |
 | :--- | ---: | :--- | ---: |
 | `modulo-common-interfaces` | 3 | `modulo-usuarios-seguridad` (M5) | 126 |
 | `modulo-citas-agendas` (M1) | 156 | `modulo-catalogo-configuracion` (M6) | 39 |
 | `modulo-prescripcion-seguimiento` (M2) | 62 | `modulo-analitica-estadisticas` (M7) | 30 |
-| `modulo-realizacion-informes-dicom` (M3) | 73 | `frontend` | 15 |
+| `modulo-realizacion-informes-dicom` (M3) | 75 | `frontend` | 16 |
 | `modulo-notificaciones-calidad` (M4) | 139 | `integracion-e2e` | 4 |
 
 - **Modelado:** `115` diagramas en `SESCAM.vpp`: el maestro de casos de uso, 4 por cada caso de uso (96), 11 de diseño y 7 máquinas de estados. Las 6 issues de diagramas por módulo (#98–#103) están cerradas.
@@ -60,9 +60,10 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 
 | Prioridad | Tarea | Issue | Responsable | Fecha objetivo |
 | :---: | :--- | :---: | :--- | :---: |
-| 🔴 | **Entrega 2 — Testing.** Los tres pasos de los tres problemas están terminados y los tests ya están en `develop` (PR #3 del P1, PR #5 del P2 y PR #5 del P3, 11/12); cada paso tiene su acta (nº 9 a nº 17). Los tres repos ya tienen en `main` el código, los tests, el enunciado y el PDF, sin `target/` (PR #4 del P1, PR #8 del P2 y PR #6 del P3, 11/12), y la issue #2 del P1 está cerrada. La memoria única (`52` págs., ampliada con descripción en texto del código, supuestos abiertos y diseño de pruebas de los 3 problemas) y el PDF del P2 quedan actualizados en `docs/entregas/entrega-2/` con el modelo de IA del Equipo 3 (`Claude Opus y Sonnet`, `#78`) y la aclaración de Pablo Sánchez (`#77`), y actualizadas `P2.wiki/Home.md` y `P3.wiki/Informe-de-pruebas.md`. Pendiente: que Carmen acepte la invitación ya enviada al P2, subir la memoria única en PDF a Moodle el 15/12 y enviar el correo final a prácticas. | #76–#79 | Parejas 1 y 2, Equipo 3 y Jorge | 14/12 · 15/12 |
-| ✅ | PR #126 fusionada en `develop` (`03e004e`): `SESCAM.vpp` versionado, especificación de 24 CU, actas nº 9–17 y documentación del 11/12 integradas; `#104` y `#70` cerradas. | #104 / #70 | Jorge | 11/12 |
-| 🟡 | Horas reales en `#71` (ya imputadas: Pedro `7–8 h` y Pablo `8 h`; faltan Jorge, Carlos, Inés, Marcos y Javier), nota individual en la wiki de todos y completar textos de Inés, Carlos y Marcos en *Autoevaluación y experiencia*. | #71 | Todo el equipo | 12/12 |
+| 🔴 | **Entrega 2 — Testing.** Los tres pasos de los tres problemas están terminados y los tests ya están en `develop` (PR #3 del P1, PR #5 del P2 y PR #5 del P3, 11/12); cada paso tiene su acta (nº 9 a nº 17). Los tres repos ya tienen en `main` el código, los tests, el enunciado y el PDF, sin `target/` (PR #4 del P1, PR #8 del P2 y PR #6 del P3, 11/12), y la issue #2 del P1 está cerrada. La memoria única (`52` págs.) y el PDF del P2 quedan actualizados en `docs/entregas/entrega-2/`. Pendiente únicamente para el `15/12`: que `@CarmenOrmeno` acepte la invitación ya enviada al P2 (en P1 y P3 ya consta como colaboradora), marcar las 2 casillas finales de lectura de enunciado/main en `#78`, subir la memoria única en PDF a Moodle el 15/12, enviar el correo final a prácticas y cerrar `#76–#79`. | #76–#79 | Parejas 1 y 2, Equipo 3 y Jorge | 14/12 · 15/12 |
+| ✅ | PR #126 y PR #128 fusionadas en `develop` (`23cf57e`): `SESCAM.vpp` versionado, especificación de 24 CU, actas nº 9–17, `AGENTS.md`, `D-058`, Excel de imputaciones y memoria única (`52` págs.); `#104` y `#70` cerradas. | #104 / #70 | Jorge | 12/12 |
+| 🟡 | Rediseño clínico HIS/RIS del Portal Web (`feat/portal-web-ui`, `D-060`) y corrección del orden cronológico de consentimientos en M3 (`fix/m3-orden-consentimientos`, `D-059`) verificados en `127.0.0.1:8080` y con `650` tests locales; pendientes de aprobación por pares e integración en `develop`. | #68 / #71 | Jorge (+ revisor par) | 12/12 |
+| 🟡 | Horas reales en `#71` y autoevaluaciones: completos Jorge (`85 h`, `10/10`), Pedro (`21 h`, `7/10`) y Javier (`36 h`, `9/10`); falta nota individual de Pablo (`8 h`) y horas/notas/textos de Inés, Carlos y Marcos. | #71 | Pablo, Inés, Carlos, Marcos | 12/12 |
 | 🟡 | Release: rama `release/v1.0.0`, `pom.xml` a `1.0.0`, PR aprobada a `main`, tag y GitHub Release `v1.0.0`; registrar `v0.5.0` consolidada en `v1.0.0` (`D-045`); cerrar el milestone y conservar ramas históricas (`D-058`). | #72 | Jorge | 13/12 |
 | ✅ | Ajuste final SCMP (12/12, PR #128): creado `AGENTS.md` en raíz, generada hoja exportable `docs/imputaciones-horas-3B2.02.xlsx`/`.csv`, fijada `develop` como rama por defecto (`D-058`), imputadas horas/nota (`10/10`) y herramientas IA de Jorge en `#71` y completada la tabla ISO/IEC 25010 y evidencias en la Wiki. | #71 / #72 | Jorge | 12/12 |
 | ⚪ | Captura final del tablero Kanban cuando queden cerradas `#71` y `#72` (la de Visual Paradigm y Portal Web ya están en `docs/imagenes/`). | #71 / #72 | Jorge | 13/12 |
