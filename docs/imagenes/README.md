@@ -11,7 +11,7 @@ Galería de evidencias visuales del repositorio (separada de los módulos Maven 
 | [`tablero-kanban-github.png`](tablero-kanban-github.png) | Vista del Tablero Kanban PUD de GitHub Projects (`Backlog`, `In Review`, `Done`) | ✅ Subida |
 | [`jacoco-cobertura-resumen.png`](jacoco-cobertura-resumen.png) | Informe HTML de cobertura **JaCoCo** del Módulo 3 (`92 %` instrucciones, `81 %` ramas) | ✅ Subida |
 | [`visual-paradigm-teamwork.png`](visual-paradigm-teamwork.png) | Proyecto [`SESCAM.vpp`](../diagramas/SESCAM.vpp) abierto en Visual Paradigm 18.1 (Teamwork, rev. 23): vista *Diagrams* con los 25 diagramas de casos de uso y los 59 de clases, de un total de `115` | ✅ Subida (11/12) |
-| [`portal-web-sescam.png`](portal-web-sescam.png) | Portal Web de `SescamDemoApplication` (`http://127.0.0.1:8080`) con el perfil `MEDICO`: catálogo, prescripción `URGENTE`, informe crítico firmado y alerta a `MED-1`. Más capturas por perfil en el [manual de usuario](../manual/manual-usuario-sescam.md) | ✅ Subida |
+| [`portal-web-sescam.png`](portal-web-sescam.png) | Estación clínica HIS/RIS de `SescamDemoApplication` (`http://127.0.0.1:8080`, `12/12/2026`) en perfil `MEDICO`: visor DICOM TAC craneal, banner de alerta crítica `CU-24` e informe firmado SHA-256. Más capturas por perfil en el [manual de usuario](../manual/manual-usuario-sescam.md) | ✅ Renovada (`12/12`) |
 
 ### Vista rápida
 
@@ -30,5 +30,5 @@ Galería de evidencias visuales del repositorio (separada de los módulos Maven 
 #### Visual Paradigm 18.1 · `SESCAM.vpp` (115 diagramas)
 ![Proyecto SESCAM.vpp abierto en Visual Paradigm](visual-paradigm-teamwork.png)
 
-#### Portal Web SESCAM (`SescamDemoApplication`, perfil `MEDICO`)
-![Portal Web SESCAM con informe crítico firmado y alerta al médico](portal-web-sescam.png)
+#### Portal Web HIS/RIS SESCAM (`SescamDemoApplication`, perfil `MEDICO`, 12/12/2026)
+![Portal Web clínico HIS/RIS SESCAM con informe crítico firmado y alerta al médico](portal-web-sescam.png)

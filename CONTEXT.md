@@ -6,7 +6,7 @@
 > **Coordinación SCMP y Gobierno de PRs:** Jorge Prado Novillo (`@jorgeeprado`) — ver `DECISIONS.md` (`D-036`)  
 > **Prompt Maestro SDD Persistente:** Obligatorio en cada intervención de IA — ver `DECISIONS.md` (`D-037`)  
 > **Metodología:** Proceso Unificado de Desarrollo (PUD) — 1 RF : 1 CU : 1 Iteración  
-> **Estado a 11/12/2026:** los 24 casos de uso están implementados e integrados en `develop`; su especificación textual está en la wiki ([Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso)) y en `docs/diagramas/SESCAM.vpp`  
+> **Estado a 12/12/2026:** los 24 casos de uso están implementados e integrados en `develop` (`df5d98c`); su especificación textual está en la wiki ([Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso)) y en `docs/diagramas/SESCAM.vpp` (`115` diagramas)  
 
 ---
 

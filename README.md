@@ -10,14 +10,14 @@
 Proyecto de curso de **Ingeniería del Software II (Curso 2026/27)**  
 Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, Ciudad Real)** · **Grupo 3B2.02**
 
-> **Accesos rápidos:** [📚 Wiki del Proyecto](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) · [📝 Especificación de los 24 CU (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso) · [📦 Entregas y Evidencias (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) · [📐 Diagramas UML (`docs/diagramas/`)](docs/diagramas/README.md) · [📁 Entregas PDF (`docs/entregas/`)](docs/entregas/README.md) · [🖼️ Galería (`docs/imagenes/`)](docs/imagenes/README.md) · [📋 Tablero Kanban](https://github.com/users/jorgeeprado/projects/1/views/1) · [🧪 Parte Testing — Entrega 2 (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing)
+> **Accesos rápidos:** [📚 Wiki del Proyecto](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki) · [🚀 Entregables Clave (Excel, VPP y PDFs)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregables-Clave-Excel-VPP-PDFs) · [📝 Especificación de los 24 CU (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso) · [📦 Entregas y Evidencias (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) · [📐 Diagramas UML (`docs/diagramas/`)](docs/diagramas/README.md) · [📁 Entregas PDF (`docs/entregas/`)](docs/entregas/README.md) · [🖼️ Galería (`docs/imagenes/`)](docs/imagenes/README.md) · [📋 Tablero Kanban](https://github.com/users/jorgeeprado/projects/1/views/1) · [🧪 Parte Testing — Entrega 2 (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing)
 
 ---
 
 ## 📊 Estado del proyecto (12/12/2026)
 
 - **Casos de uso:** los `24` están implementados, probados e integrados en `develop`. Su especificación (actores, precondiciones, flujo principal, flujos alternativos y postcondiciones) está en la wiki, en [Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso), y en la descripción de cada caso de uso de `SESCAM.vpp`.
-- **Build y pruebas:** `12` artefactos Maven. La CI (*Build con Maven*) está en verde en `develop` (`1b205d8`, tras fusionar la `PR #129` [`D-059`] y la `PR #130` [`D-060`], con **`650` tests y `0` fallos**), y el check de JaCoCo (≥ 80 %) se cumple en los 7 módulos backend y en `frontend`.
+- **Build y pruebas:** `12` artefactos Maven. La CI (*Build con Maven*) está en verde en `develop` (`df5d98c`, tras fusionar `PR #129` [`D-059`], `PR #130` [`D-060`] y `PR #131`, con **`650` tests y `0` fallos**), y el check de JaCoCo (≥ 80 %) se cumple en los 7 módulos backend y en `frontend`.
 
   | Módulo | Tests | Módulo | Tests |
   | :--- | ---: | :--- | ---: |
@@ -31,7 +31,7 @@ Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, 
 - **Modelado:** `115` diagramas en `SESCAM.vpp` (Visual Paradigm 18.1, Teamwork): el maestro de casos de uso, 4 diagramas por cada caso de uso (casos de uso, análisis BCE, diseño MVC y secuencia), 11 de diseño y 7 máquinas de estados. Todos los `.png` de [`docs/diagramas/`](docs/diagramas/README.md) son exportaciones de VP.
 - **Versiones:** `main` en [`v0.4.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v0.4.0) y `develop` (rama por defecto, `D-058`) en `0.5.0-SNAPSHOT`. La release `v1.0.0` está prevista para el 13/12 ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)) y la entrega final es el 15/12.
 - **Entrega 2 (Testing):** memoria única en PDF (`52` páginas, lista para subir a Moodle), ZIP completo y PDF de cada problema ya actualizados en [`docs/entregas/entrega-2/`](docs/entregas/entrega-2/README.md) y en [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing).
-- **Pendiente para el cierre (`12/12–15/12`):** completar en `#71` y Wiki la nota individual de Pablo (`8 h`) y el cierre de Marcos y Carlos (Jorge `85 h`/`10`, Pedro `21 h`/`7`, Javier `36 h`/`9` e Inés `25 h`/`8` ya completos), release `v1.0.0` ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)), aceptación de la invitación en P2, subida a Moodle y correo a la profesora ([#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76)–[#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)). El detalle está en [`DIAGNOSTICO_SESCAM.md`](DIAGNOSTICO_SESCAM.md) §0.
+- **Pendiente para el cierre (`12/12–15/12`):** completar en `#71` la nota individual de Pablo (`8 h`) y ejecutar el volcado final consolidado a `PLAN.md` y al Excel (Jorge `85 h`/`10`, Pedro `21 h`/`7`, Javier `36 h`/`9`, Inés `25 h`/`8`, Marcos `23 h`/`9` y Carlos `30,5 h`/`7` ya completos en `#71` y Wiki), release `v1.0.0` ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)), aceptación de la invitación en P2, subida a Moodle y correo a la profesora ([#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76)–[#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)). El detalle está en [`DIAGNOSTICO_SESCAM.md`](DIAGNOSTICO_SESCAM.md) §0.
 
 ---
 
@@ -133,11 +133,12 @@ El proyecto maestro [`SESCAM.vpp`](docs/diagramas/SESCAM.vpp) (Visual Paradigm 1
 
 | Carpeta | Propósito | Índice / Guía |
 | :--- | :--- | :--- |
+| **`docs/imputaciones-horas-3B2.02.xlsx`** | Hoja Excel oficial de horarios (`Inicio`, `Fin Previsto`, `Fin Real`), versiones e imputaciones (`#71`) + [`.csv`](docs/imputaciones-horas-3B2.02.csv) | [Entregables Clave (Wiki)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregables-Clave-Excel-VPP-PDFs) |
 | **`docs/entregas/entrega-1/`** | Entrega oficial `ET.01`: [`ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf`](docs/entregas/entrega-1/ISOFT2-26-27-ET.01-2026-ISO2-3B2.02.pdf) | [docs/entregas/entrega-1/README.md](docs/entregas/entrega-1/README.md) |
-| **`docs/entregas/entrega-2/`** | Memoria única PDF (`52` págs.), ZIP completo y PDFs de los 3 problemas para la **Entrega 2 — Testing** (`15/12/2026`) | [docs/entregas/entrega-2/README.md](docs/entregas/entrega-2/README.md) |
-| **`docs/manual/`** | Manual de usuario del Portal Web por perfil, con capturas reales | [docs/manual/manual-usuario-sescam.md](docs/manual/manual-usuario-sescam.md) |
-| **`docs/imagenes/`** | Evidencias visuales subidas (`CI`, `JaCoCo`, `Ruleset`, `Kanban`, `Portal Web`) | [docs/imagenes/README.md](docs/imagenes/README.md) |
-| **`docs/diagramas/`** | Inventario completo de modelado UML (`.vpp` / `.puml` / `.png`) | [docs/diagramas/README.md](docs/diagramas/README.md) |
+| **`docs/entregas/entrega-2/`** | Memoria única PDF ([`Testing.pdf`](docs/entregas/entrega-2/ISO2-2026-Grupo3B2.02-Testing.pdf), `52` págs. Moodle), [`.zip`](docs/entregas/entrega-2/ISO2-2026-Grupo3B2.02-Testing.zip) y PDFs [`P1`](docs/entregas/entrega-2/ISO2-2026-Grupo3B2.02-Testing-P1.pdf) · [`P2`](docs/entregas/entrega-2/ISO2-2026-Grupo3B2.02-Testing-P2.pdf) · [`P3`](docs/entregas/entrega-2/ISO2-2026-Grupo3B2.02-Testing-P3.pdf) | [docs/entregas/entrega-2/README.md](docs/entregas/entrega-2/README.md) |
+| **`docs/manual/`** | Manual de usuario del Portal Web HIS/RIS por perfil, con `6` capturas renovadas el `12/12/2026` | [docs/manual/manual-usuario-sescam.md](docs/manual/manual-usuario-sescam.md) |
+| **`docs/imagenes/`** | Evidencias visuales subidas (`CI`, `JaCoCo`, `Ruleset`, `Kanban`, `Visual Paradigm`, `Portal Web` actualizado el `12/12`) | [docs/imagenes/README.md](docs/imagenes/README.md) |
+| **`docs/diagramas/`** | Proyecto completo [`SESCAM.vpp`](docs/diagramas/SESCAM.vpp) (`13,59 MB`, `115` diagramas) + fuentes `.puml` y `.png` | [docs/diagramas/README.md](docs/diagramas/README.md) |
 
 <details>
 <summary><strong>🖼️ Ver capturas de CI, Cobertura JaCoCo, Ruleset, Tablero Kanban y Portal Web (clic para desplegar)</strong></summary>
@@ -150,7 +151,7 @@ El proyecto maestro [`SESCAM.vpp`](docs/diagramas/SESCAM.vpp) (Visual Paradigm 1
 
 ![Tablero Kanban GitHub Projects](docs/imagenes/tablero-kanban-github.png)
 
-![Portal Web SESCAM con informe crítico firmado y alerta al médico](docs/imagenes/portal-web-sescam.png)
+![Portal Web clínico HIS/RIS SESCAM con visor DICOM, informe crítico firmado y alerta al médico](docs/imagenes/portal-web-sescam.png)
 
 </details>
 
