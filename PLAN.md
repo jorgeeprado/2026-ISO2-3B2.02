@@ -55,7 +55,7 @@
 
 - **Hoja de cálculo oficial:** [`docs/imputaciones-horas-3B2.02.xlsx`](docs/imputaciones-horas-3B2.02.xlsx) (y respaldo [`docs/imputaciones-horas-3B2.02.csv`](docs/imputaciones-horas-3B2.02.csv)), con dos pestañas: desglose completo de **Iteraciones `It. 0`–`It. N.5` (`30` filas)** (`Inicio`, `Fin Previsto`, `Fin Real`, `Versión Módulo` planificada vs real en `pom.xml`, `Est. Sin IA`, `Est. Con IA`, `Horas Reales`) y resumen de los **`7` integrantes** (`#71`).
 - **Nota sobre versionado real en `pom.xml` (`D-045`, `D-061`):** Conforme a la desviación `D-045`, los submódulos en `develop` mantuvieron `0.1.0-SNAPSHOT` hasta `v0.4.0` y `0.5.0-SNAPSHOT` tras `PR #83`, consolidándose ahora conjuntamente en **`1.0.0`** (los **`12` `pom.xml`** sin `-SNAPSHOT`) dentro de la rama `release/v1.0.0` (`#72`, `D-061`), registrando en la tabla anterior y en el Excel la versión planificada por hito (`v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v1.0.0`) frente a `0.5.0-SNAPSHOT` → `1.0.0` real.
-- **Política de ramas (`D-058`):** **`develop`** es la rama por defecto desde el `12/12/2026` y **ninguna rama histórica se borra** al cerrar las iteraciones ni al liberar `v1.0.0`.
+- **Política de ramas (`D-058`, `D-062`):** **`main`** es la rama por defecto desde que se publicó `v1.0.0` (`12/12/2026`, `D-062`; durante el desarrollo lo fue `develop`, `D-058`), el trabajo sigue integrándose en `develop` por PR y **ninguna rama histórica se borra** al cerrar las iteraciones ni al liberar `v1.0.0`.
 
 ---
 

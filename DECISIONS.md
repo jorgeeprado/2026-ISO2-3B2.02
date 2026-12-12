@@ -584,6 +584,7 @@
 - **Consecuencias:**
   - `develop` queda configurada como rama por defecto desde el `12/12/2026`, habilitando el autocierre de issues con `Closes #N` en futuras PRs hacia `develop` y cumpliendo literalmente la configuración de Git Flow de la asignatura.
   - El equipo no ejecutará borrados de ramas remotas ni locales de entregas pasadas durante el cierre de `v1.0.0` (`#72`).
+  - *Actualización (12/12/2026):* tras publicar `v1.0.0`, la rama por defecto vuelve a ser `main` (`D-062`); lo demás de esta decisión sigue vigente.
 
 ---
 
@@ -621,3 +622,15 @@
 - **Consecuencias:** El reactor completo de `12` artefactos compila y supera `mvn -B clean verify` con versión `1.0.0` (`650` tests en verde y `8 / 8` checks de JaCoCo) antes de pasar a `main`.
 
 
+
+---
+
+### D-062 · `main` vuelve a ser la rama por defecto tras liberar `v1.0.0` (`#72`)
+- **Fecha:** 12/12/2026 · **Fase:** Transición (It. N.5) · **Responsable:** Jorge Prado Novillo (coordinación SCMP, `D-036`) · **Issues:** `#72`
+- **Contexto:** `D-058` puso `develop` como rama por defecto para que `Closes #N` cerrase las issues al fusionar en `develop` durante el desarrollo. Con la [PR #133](https://github.com/jorgeeprado/2026-ISO2-3B2.02/pull/133) fusionada y la [release `v1.0.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v1.0.0) publicada sobre `main` (`32bbb38`), el desarrollo está cerrado. Lo que se entrega y se corrige el `15/12/2026` es la versión estable de `main`, y es lo que debe verse al abrir el repositorio, igual que en los tres repositorios de la Parte Testing.
+- **Decisión:**
+  - **`main` pasa a ser la rama por defecto** del repositorio en GitHub (`gh repo edit --default-branch main`, 12/12/2026). Sustituye a ese punto de `D-058`; el resto de `D-058` (no borrar ramas, `AGENTS.md` y hoja de horas) sigue vigente.
+  - **El flujo Git no cambia:** las ramas de trabajo siguen partiendo de `develop` y volviendo a `develop` por PR, y `main` solo recibe ramas `release/vX.Y.Z` o `hotfix/...`. El Ruleset `Proteger main y develop` (check `build` y `1` aprobación distinta del autor) no se toca.
+- **Consecuencias:**
+  - `Closes #N` solo cierra issues automáticamente en PR hacia `main`. En las PR hacia `develop` (como la retrofusión de la [PR #134](https://github.com/jorgeeprado/2026-ISO2-3B2.02/pull/134)) la issue se cierra a mano al fusionar.
+  - Al abrir el repositorio se ven el `README.md` y el código de `v1.0.0`, y las nuevas PR proponen `main` como base: en el trabajo diario hay que elegir `develop` como base.

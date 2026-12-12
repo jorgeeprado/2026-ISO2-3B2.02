@@ -3,7 +3,7 @@
 > **Última actualización:** 12 de diciembre de 2026 (cierre vespertino, sección 0 vigente) · **Auditoría inicial:** 29 de noviembre de 2026 (secciones 1–8, registro histórico)  
 > **Release `v1.0.0` prevista:** 13 de diciembre de 2026 · **Entrega final:** 15 de diciembre de 2026 (quedan **3 días**)  
 > **Repositorio remoto auditado:** `https://github.com/jorgeeprado/2026-ISO2-3B2.02`  
-> **Rama base de integración (`origin/develop`, rama por defecto `D-058`):** `7ff00af` (merges de `PR #128`–`#132`, cierre `#71`, `12/12/2026`) · **`origin/main`:** `a2a7d24` (`v0.4.0` y PR `#113`, ancestro directo sin conflictos) · **Rama de corte:** `release/v1.0.0` (`12` `pom.xml` en `1.0.0`, `D-061`)  
+> **`origin/main` (rama por defecto desde el 12/12, `D-062`):** `32bbb38`, release [`v1.0.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v1.0.0) (PR #133, `12` `pom.xml` en `1.0.0`, `D-061`) · **Rama de integración (`origin/develop`):** `7ff00af` (merges de `PR #128`–`#132`, cierre `#71`), que recibe `v1.0.0` con la retrofusión de la PR #134  
 > **Coordinación SCMP:** Jorge Prado Novillo (`@jorgeeprado`)
 
 ---
