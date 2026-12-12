@@ -4,18 +4,23 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import es.uclm.esi.iso2.sescam.common.dto.AuditoriaAccesoDTO;
 import es.uclm.esi.iso2.sescam.common.dto.CitaDTO;
+import es.uclm.esi.iso2.sescam.common.dto.ConsentimientoDTO;
 import es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO;
+import es.uclm.esi.iso2.sescam.common.dto.IncidenciaDTO;
 import es.uclm.esi.iso2.sescam.common.dto.InformeRadiologicoDTO;
 import es.uclm.esi.iso2.sescam.common.dto.NotificacionDTO;
+import es.uclm.esi.iso2.sescam.common.dto.PacienteDTO;
 import es.uclm.esi.iso2.sescam.common.dto.PruebaCatalogoDTO;
 import es.uclm.esi.iso2.sescam.common.dto.SolicitudPruebaDTO;
 import es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO;
 import es.uclm.esi.iso2.sescam.common.enums.Prioridad;
 import es.uclm.esi.iso2.sescam.common.enums.RolUsuario;
+import es.uclm.esi.iso2.sescam.common.enums.TipoIncidencia;
 import es.uclm.esi.iso2.sescam.common.enums.TipoRecurso;
 import es.uclm.esi.iso2.sescam.frontend.client.SescamBackendGateway;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
@@ -30,8 +35,29 @@ import java.util.concurrent.Executors;
 /**
  * Servidor Web embebido (Java 17 JDK HttpServer, sin dependencias externas) para la capa Cliente (RNF-11).
  * Expone el Portal Web HTML5 y endpoints JSON delegando 100% en {@link SescamBackendGateway}.
+ * <p>
+ * Nota de diseño y alcance de la demo web:
+ * <ul>
+ *   <li>La cabecera {@code X-Portal-Rol} actúa como restricción de interfaz / perfil activo en la fachada web,
+ *       no como autenticación SSO completa con tokens; las llamadas sin cabecera mantienen compatibilidad con
+ *       los tests de integración y utilidades de línea de comandos.</li>
+ *   <li>{@code POST /api/citas/confirmar} delega en Módulo 1 ({@code confirmarCita}, validación de titularidad
+ *       RN-02), que no persiste cambio de estado en el repositorio de citas; tras recargar la página la cita
+ *       vuelve a mostrarse como {@code PROGRAMADA}.</li>
+ * </ul>
  */
 public class SescamWebPortalServer implements AutoCloseable {
+
+    private static final Map<String, AssetSpec> ASSETS_PERMITIDOS = Map.of(
+            "/assets/portal.css", new AssetSpec("/portal/portal.css", "text/css; charset=UTF-8"),
+            "/assets/portal.js", new AssetSpec("/portal/portal.js", "application/javascript; charset=UTF-8"),
+            "/assets/img/hero-radiologia.jpg", new AssetSpec("/portal/img/hero-radiologia.jpg", "image/jpeg"),
+            "/assets/img/dicom-tac-craneo.jpg", new AssetSpec("/portal/img/dicom-tac-craneo.jpg", "image/jpeg"),
+            "/assets/img/dicom-rx-torax.jpg", new AssetSpec("/portal/img/dicom-rx-torax.jpg", "image/jpeg")
+    );
+
+    private record AssetSpec(String resourcePath, String contentType) {
+    }
 
     private final SescamBackendGateway gateway;
     private final SescamClientView clientView;
@@ -75,7 +101,16 @@ public class SescamWebPortalServer implements AutoCloseable {
                 enviarJson(ex, 404, "{\"error\":\"Ruta no encontrada\"}");
                 return;
             }
-            enviarHtml(ex, 200, construirHtmlPortal());
+            servirRecursoClasspath(ex, "/portal/index.html", "text/html; charset=UTF-8");
+        });
+
+        server.createContext("/assets/", ex -> {
+            AssetSpec spec = ASSETS_PERMITIDOS.get(ex.getRequestURI().getPath());
+            if (spec == null) {
+                enviarJson(ex, 404, "{\"error\":\"Recurso estatico no encontrado\"}");
+                return;
+            }
+            servirRecursoClasspath(ex, spec.resourcePath(), spec.contentType());
         });
 
         server.createContext("/api/health", ex ->
@@ -88,6 +123,17 @@ public class SescamWebPortalServer implements AutoCloseable {
             enviarJson(ex, 200, jsonObj(Map.of("rol", rol.name(), "opciones", menu)));
         }));
 
+        server.createContext("/api/pacientes", ex -> ejecutarSeguro(ex, () -> {
+            Map<String, String> q = parseQuery(ex.getRequestURI().getRawQuery());
+            String id = q.getOrDefault("id", "PAC-1");
+            PacienteDTO pac = gateway.consultarPaciente(id);
+            if (pac == null) {
+                enviarJson(ex, 404, "{\"error\":\"Paciente no encontrado\"}");
+                return;
+            }
+            enviarJson(ex, 200, jsonObj(pacienteAMap(pac)));
+        }));
+
         server.createContext("/api/catalogo", ex -> ejecutarSeguro(ex, () -> {
             List<Map<String, Object>> lista = gateway.obtenerCatalogoActivo().stream()
                     .map(SescamWebPortalServer::pruebaAMap)
@@ -95,16 +141,49 @@ public class SescamWebPortalServer implements AutoCloseable {
             enviarJson(ex, 200, jsonArr(lista));
         }));
 
+        server.createContext("/api/consentimientos", ex -> ejecutarSeguro(ex, () -> {
+            if ("POST".equalsIgnoreCase(ex.getRequestMethod())) {
+                Map<String, String> form = parseFormBody(ex);
+                ConsentimientoDTO c = new ConsentimientoDTO();
+                c.setPacienteId(req(form, "pacienteId", "PAC-1"));
+                c.setTipoPruebaId(req(form, "tipoPruebaId", "TAC-CRANEO"));
+                c.setChecklistSeguridadCompletado(Boolean.parseBoolean(form.getOrDefault("checklist", "true")));
+                c.setAlergiaContrasteYodado(Boolean.parseBoolean(form.getOrDefault("alergia", "false")));
+                c.setPortaMarcapasosOImplanteMetalico(Boolean.parseBoolean(form.getOrDefault("marcapasos", "false")));
+                c.setValorFiltradoGlomerular(Double.parseDouble(form.getOrDefault("filtrado", "85.0")));
+                ConsentimientoDTO firmado = gateway.firmarConsentimiento(c);
+                boolean valido = gateway.validarConsentimientoPrevio(
+                        firmado.getPacienteId(), firmado.getTipoPruebaId());
+                Map<String, Object> body = new LinkedHashMap<>(consentimientoAMap(firmado));
+                body.put("valido", valido);
+                enviarJson(ex, 201, jsonObj(body));
+                return;
+            }
+            Map<String, String> q = parseQuery(ex.getRequestURI().getRawQuery());
+            String pacId = q.getOrDefault("pacienteId", "PAC-1");
+            String tipoId = q.getOrDefault("tipoPruebaId", "TAC-CRANEO");
+            boolean valido = gateway.validarConsentimientoPrevio(pacId, tipoId);
+            enviarJson(ex, 200, jsonObj(Map.of(
+                    "pacienteId", pacId,
+                    "tipoPruebaId", tipoId,
+                    "valido", valido)));
+        }));
+
         server.createContext("/api/prescripciones", ex -> ejecutarSeguro(ex, () -> {
             if ("POST".equalsIgnoreCase(ex.getRequestMethod())) {
+                exigirRolWeb(ex, RolUsuario.MEDICO, RolUsuario.ADMIN_SISTEMA);
                 Map<String, String> form = parseFormBody(ex);
                 SolicitudPruebaDTO sol = new SolicitudPruebaDTO();
                 sol.setPacienteId(req(form, "pacienteId", "PAC-1"));
                 sol.setMedicoPrescriptorId(req(form, "medicoId", "MED-1"));
                 sol.setTipoPruebaId(req(form, "tipoPruebaId", "TAC-CRANEO"));
                 sol.setPrioridad(Prioridad.valueOf(req(form, "prioridad", "PREFERENTE").toUpperCase()));
-                sol.setIndicacionClinica(req(form, "indicacion", "Sospecha clinica"));
-                sol.setJustificacionDiagnostica(req(form, "justificacion", "Valoracion radiologica"));
+                String indicacion = req(form, "indicacion", req(form, "justificacion", ""));
+                if (indicacion.isBlank()) {
+                    throw new IllegalArgumentException("La indicacion clinica es obligatoria para prescribir");
+                }
+                sol.setIndicacionClinica(indicacion);
+                sol.setJustificacionDiagnostica(req(form, "justificacion", indicacion));
                 SolicitudPruebaDTO creada = gateway.prescribirPrueba(sol);
                 EntradaListaEsperaDTO entrada = gateway.inscribirListaEspera(creada);
                 enviarJson(ex, 201, jsonObj(Map.of(
@@ -153,6 +232,7 @@ public class SescamWebPortalServer implements AutoCloseable {
                 enviarJson(ex, 405, "{\"error\":\"Metodo no permitido\"}");
                 return;
             }
+            exigirRolWeb(ex, RolUsuario.ADMINISTRATIVO_ADMISION, RolUsuario.ADMIN_SISTEMA);
             Map<String, String> form = parseFormBody(ex);
             CitaDTO cita = gateway.asignarCitaAdministrativa(
                     req(form, "solicitudId", ""),
@@ -161,11 +241,24 @@ public class SescamWebPortalServer implements AutoCloseable {
             enviarJson(ex, 201, jsonObj(citaAMap(cita)));
         }));
 
+        // Módulo 1 confirma titularidad (RN-02) sin mutar estado persistido de CitaDTO (se mantiene en sesión del navegador)
+        server.createContext("/api/citas/confirmar", ex -> ejecutarSeguro(ex, () -> {
+            if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+                enviarJson(ex, 405, "{\"error\":\"Metodo no permitido\"}");
+                return;
+            }
+            Map<String, String> form = parseFormBody(ex);
+            String citaId = req(form, "citaId", "");
+            boolean confirmada = gateway.confirmarCita(citaId);
+            enviarJson(ex, 200, jsonObj(Map.of("citaId", citaId, "confirmada", confirmada)));
+        }));
+
         server.createContext("/api/informes/firmar", ex -> ejecutarSeguro(ex, () -> {
             if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
                 enviarJson(ex, 405, "{\"error\":\"Metodo no permitido\"}");
                 return;
             }
+            exigirRolWeb(ex, RolUsuario.MEDICO);
             Map<String, String> form = parseFormBody(ex);
             InformeRadiologicoDTO borrador = new InformeRadiologicoDTO();
             borrador.setCitaId(form.getOrDefault("citaId", "CITA-DEMO"));
@@ -194,7 +287,32 @@ public class SescamWebPortalServer implements AutoCloseable {
             enviarJson(ex, 200, jsonArr(lista.stream().map(SescamWebPortalServer::notifAMap).toList()));
         }));
 
+        server.createContext("/api/incidencias", ex -> ejecutarSeguro(ex, () -> {
+            if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+                enviarJson(ex, 405, "{\"error\":\"Metodo no permitido\"}");
+                return;
+            }
+            Map<String, String> form = parseFormBody(ex);
+            String tipoRaw = form.get("tipo");
+            TipoIncidencia tipo = (tipoRaw != null && !tipoRaw.isBlank())
+                    ? TipoIncidencia.valueOf(tipoRaw.trim().toUpperCase())
+                    : null;
+            String puntRaw = form.get("puntuacion");
+            Integer puntuacion = (puntRaw != null && !puntRaw.isBlank()) ? Integer.valueOf(puntRaw.trim()) : null;
+            IncidenciaDTO dto = new IncidenciaDTO(
+                    null,
+                    req(form, "pacienteId", "PAC-1"),
+                    req(form, "citaId", "CITA-DEMO-1"),
+                    tipo,
+                    req(form, "descripcion", "Valoracion desde Portal Web"),
+                    puntuacion,
+                    null);
+            IncidenciaDTO guardada = gateway.reportarIncidenciaOEncuesta(dto);
+            enviarJson(ex, 201, jsonObj(incidenciaAMap(guardada)));
+        }));
+
         server.createContext("/api/auditoria", ex -> ejecutarSeguro(ex, () -> {
+            exigirRolWeb(ex, RolUsuario.ADMIN_SISTEMA, RolUsuario.MEDICO);
             Map<String, String> q = parseQuery(ex.getRequestURI().getRawQuery());
             String pac = q.get("pacienteId");
             List<AuditoriaAccesoDTO> trazas = gateway.consultarAuditorias(null, null,
@@ -203,6 +321,7 @@ public class SescamWebPortalServer implements AutoCloseable {
         }));
 
         server.createContext("/api/cuadro-mando", ex -> ejecutarSeguro(ex, () -> {
+            exigirRolWeb(ex, RolUsuario.ADMIN_SISTEMA, RolUsuario.MEDICO, RolUsuario.ADMINISTRATIVO_ADMISION);
             Map<String, String> q = parseQuery(ex.getRequestURI().getRawQuery());
             enviarJson(ex, 200, jsonObj(gateway.obtenerCuadroMando(q.getOrDefault("usuarioId", "ADMIN-1"))));
         }));
@@ -225,6 +344,17 @@ public class SescamWebPortalServer implements AutoCloseable {
         }
     }
 
+    private static Map<String, Object> pacienteAMap(PacienteDTO p) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", p.getId());
+        m.put("cip", p.getCip());
+        m.put("nombre", p.getNombre());
+        m.put("apellidos", p.getApellidos());
+        m.put("fechaNacimiento", String.valueOf(p.getFechaNacimiento()));
+        m.put("activo", p.isActivo());
+        return m;
+    }
+
     private static Map<String, Object> pruebaAMap(PruebaCatalogoDTO p) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", p.getId());
@@ -233,6 +363,23 @@ public class SescamWebPortalServer implements AutoCloseable {
         m.put("modalidad", String.valueOf(p.getModalidad()));
         m.put("duracionMinutos", p.getDuracionEstimadaMinutos());
         m.put("requiereContraste", p.isRequiereContraste());
+        m.put("requiereConsentimiento", p.isRequiereConsentimientoInformado());
+        m.put("preparacion", p.getInstruccionesPreparacion());
+        m.put("admiteSeguimiento", p.isAdmiteSeguimientoPeriodico());
+        return m;
+    }
+
+    private static Map<String, Object> consentimientoAMap(ConsentimientoDTO c) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", c.getId());
+        m.put("pacienteId", c.getPacienteId());
+        m.put("tipoPruebaId", c.getTipoPruebaId());
+        m.put("firmado", c.isFirmado());
+        m.put("checklist", c.isChecklistSeguridadCompletado());
+        m.put("alergia", c.isAlergiaContrasteYodado());
+        m.put("marcapasos", c.isPortaMarcapasosOImplanteMetalico());
+        m.put("filtradoGlomerular", c.getValorFiltradoGlomerular());
+        m.put("fechaFirma", String.valueOf(c.getFechaFirma()));
         return m;
     }
 
@@ -244,6 +391,8 @@ public class SescamWebPortalServer implements AutoCloseable {
         m.put("tipoPruebaId", s.getTipoPruebaId());
         m.put("prioridad", String.valueOf(s.getPrioridad()));
         m.put("estado", String.valueOf(s.getEstado()));
+        m.put("indicacion", s.getIndicacionClinica());
+        m.put("justificacion", s.getJustificacionDiagnostica());
         return m;
     }
 
@@ -271,6 +420,9 @@ public class SescamWebPortalServer implements AutoCloseable {
         m.put("id", c.getId());
         m.put("solicitudId", c.getSolicitudId());
         m.put("pacienteId", c.getPacienteId());
+        m.put("tipoPruebaId", c.getTipoPruebaId());
+        m.put("salaId", c.getSalaId());
+        m.put("duracionMinutos", c.getDuracionMinutos());
         m.put("fechaHora", String.valueOf(c.getFechaHora()));
         m.put("estado", String.valueOf(c.getEstado()));
         return m;
@@ -280,10 +432,14 @@ public class SescamWebPortalServer implements AutoCloseable {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", i.getId());
         m.put("pacienteId", i.getPacienteId());
+        m.put("radiologoId", i.getMedicoRadiologoId());
         m.put("studyInstanceUID", i.getStudyInstanceUID());
         m.put("hallazgos", i.getHallazgos());
+        m.put("conclusion", i.getConclusionDiagnostica());
         m.put("hallazgoCritico", i.isHallazgoCritico());
         m.put("estado", String.valueOf(i.getEstado()));
+        m.put("fechaFirma", String.valueOf(i.getFechaFirma()));
+        m.put("firmaHash", i.getFirmaDigitalHash());
         return m;
     }
 
@@ -294,6 +450,19 @@ public class SescamWebPortalServer implements AutoCloseable {
         m.put("tipo", String.valueOf(n.getTipo()));
         m.put("titulo", n.getTitulo());
         m.put("mensaje", n.getMensaje());
+        m.put("referencia", n.getReferenciaEntidadId());
+        m.put("leida", n.isLeida());
+        return m;
+    }
+
+    private static Map<String, Object> incidenciaAMap(IncidenciaDTO inc) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", inc.getId());
+        m.put("pacienteId", inc.getPacienteId());
+        m.put("citaId", inc.getCitaId());
+        m.put("tipo", String.valueOf(inc.getTipo()));
+        m.put("descripcion", inc.getDescripcion());
+        m.put("puntuacion", inc.getPuntuacionSatisfaccion());
         return m;
     }
 
@@ -334,8 +503,32 @@ public class SescamWebPortalServer implements AutoCloseable {
         return parseQuery(body);
     }
 
-    private static void enviarHtml(HttpExchange ex, int status, String html) throws IOException {
-        enviarRespuesta(ex, status, "text/html; charset=UTF-8", html.getBytes(StandardCharsets.UTF_8));
+    /**
+     * Aplica restricción de perfil simulado en la interfaz web mediante {@code X-Portal-Rol}.
+     * No sustituye una autenticación SSO ni bloquea llamadas sin cabecera (p. ej. modo CLI o tests E2E heredados).
+     */
+    private static void exigirRolWeb(HttpExchange ex, RolUsuario... permitidos) {
+        String rawRol = ex.getRequestHeaders().getFirst("X-Portal-Rol");
+        if (rawRol == null || rawRol.isBlank()) {
+            return;
+        }
+        RolUsuario actual = RolUsuario.valueOf(rawRol.trim().toUpperCase());
+        for (RolUsuario p : permitidos) {
+            if (p == actual) {
+                return;
+            }
+        }
+        throw new SecurityException("Perfil [" + actual.name() + "] no autorizado para esta operación");
+    }
+
+    private static void servirRecursoClasspath(HttpExchange ex, String resourcePath, String contentType) throws IOException {
+        try (InputStream in = SescamWebPortalServer.class.getResourceAsStream(resourcePath)) {
+            if (in == null) {
+                enviarJson(ex, 404, "{\"error\":\"Recurso no disponible\"}");
+                return;
+            }
+            enviarRespuesta(ex, 200, contentType, in.readAllBytes());
+        }
     }
 
     private static void enviarJson(HttpExchange ex, int status, String json) throws IOException {
@@ -344,6 +537,7 @@ public class SescamWebPortalServer implements AutoCloseable {
 
     private static void enviarRespuesta(HttpExchange ex, int status, String contentType, byte[] bytes) throws IOException {
         ex.getResponseHeaders().set("Content-Type", contentType);
+        ex.getResponseHeaders().set("Cache-Control", "no-cache");
         ex.sendResponseHeaders(status, bytes.length);
         try (OutputStream os = ex.getResponseBody()) {
             os.write(bytes);
@@ -382,96 +576,5 @@ public class SescamWebPortalServer implements AutoCloseable {
     private static String escapeJson(String s) {
         return s.replace("\\", "\\\\").replace("\"", "\\\"")
                 .replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
-    }
-
-    private static String construirHtmlPortal() {
-        return """
-                <!DOCTYPE html>
-                <html lang="es">
-                <head>
-                  <meta charset="UTF-8">
-                  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                  <title>SESCAM · Portal Radiodiagnóstico e Imagen Médica</title>
-                  <style>
-                    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7fb; color: #1f2937; }
-                    header { background: #0b4f6c; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-                    main { max-width: 1120px; margin: 24px auto; padding: 0 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-                    section { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-                    h2 { margin-top: 0; font-size: 1.05rem; color: #0b4f6c; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
-                    button, select, input { padding: 8px 10px; border-radius: 6px; border: 1px solid #cbd5e1; margin: 4px 0; }
-                    button { background: #0b4f6c; color: #fff; border: none; cursor: pointer; font-weight: 600; }
-                    button:hover { background: #093d54; }
-                    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow-x: auto; max-height: 220px; font-size: 0.8rem; }
-                  </style>
-                </head>
-                <body>
-                  <header>
-                    <div><strong>SESCAM · Radiodiagnóstico e Imagen Médica</strong><br><small>Grupo 3B2.02 · Arquitectura Cliente-Servidor (RNF-11)</small></div>
-                    <div>
-                      <label for="rol">Perfil:</label>
-                      <select id="rol" onchange="cargarMenu()">
-                        <option value="PACIENTE">PACIENTE</option>
-                        <option value="MEDICO">MEDICO</option>
-                        <option value="ADMINISTRATIVO_ADMISION">ADMINISTRATIVO_ADMISION</option>
-                        <option value="ADMIN_SISTEMA">ADMIN_SISTEMA</option>
-                      </select>
-                    </div>
-                  </header>
-                  <main>
-                    <section>
-                      <h2>Menú Activo y Catálogo (CU-17 / CU-18)</h2>
-                      <div id="menu"></div>
-                      <button onclick="cargar('/api/catalogo','out-catalogo')">Ver Catálogo de Pruebas</button>
-                      <pre id="out-catalogo">Pulsa para consultar el catálogo...</pre>
-                    </section>
-                    <section>
-                      <h2>Prescribir Prueba y Lista de Espera (CU-06 / CU-15)</h2>
-                      <input id="pacId" value="PAC-1" placeholder="ID Paciente">
-                      <select id="prio"><option>URGENTE</option><option>PREFERENTE</option><option>ORDINARIO</option></select>
-                      <button onclick="prescribir()">Prescribir TAC Cráneo</button>
-                      <button onclick="cargar('/api/lista-espera?tipoPruebaId=TAC-CRANEO','out-espera')">Ver Lista Espera</button>
-                      <pre id="out-espera">Sin operaciones...</pre>
-                    </section>
-                    <section>
-                      <h2>Agendas, Citas e Informes DICOM (CU-14 / CU-09 / CU-24)</h2>
-                      <button onclick="cargar('/api/agendas?tipo=SALA&recursoId=SALA-TAC-1','out-clinica')">Turnos SALA-TAC-1</button>
-                      <button onclick="firmarCritico()">Firmar Informe Crítico (CU-09 + CU-24)</button>
-                      <button onclick="cargar('/api/historial?pacienteId=PAC-1','out-clinica')">Historial PAC-1 (CU-03)</button>
-                      <pre id="out-clinica">Sin consultas...</pre>
-                    </section>
-                    <section>
-                      <h2>Alertas, Auditoría RN-07 y Cuadro de Mando (CU-19 / CU-21)</h2>
-                      <button onclick="cargar('/api/notificaciones?usuarioId=MED-1','out-gob')">Alertas MED-1</button>
-                      <button onclick="cargar('/api/auditoria','out-gob')">Log Auditoría (RN-07)</button>
-                      <button onclick="cargar('/api/cuadro-mando','out-gob')">Cuadro de Mando (CU-21)</button>
-                      <pre id="out-gob">Listo para auditar...</pre>
-                    </section>
-                  </main>
-                  <script>
-                    async function cargar(url, target) {
-                      const r = await fetch(url); const t = await r.text();
-                      document.getElementById(target).textContent = JSON.stringify(JSON.parse(t), null, 2);
-                    }
-                    async function cargarMenu() {
-                      const rol = document.getElementById('rol').value;
-                      const r = await fetch('/api/menu?rol=' + encodeURIComponent(rol));
-                      const data = await r.json();
-                      document.getElementById('menu').innerHTML = '<ul>' + data.opciones.map(o => '<li>' + o + '</li>').join('') + '</ul>';
-                    }
-                    async function prescribir() {
-                      const body = new URLSearchParams({ pacienteId: document.getElementById('pacId').value, medicoId: 'MED-1', tipoPruebaId: 'TAC-CRANEO', prioridad: document.getElementById('prio').value });
-                      const r = await fetch('/api/prescripciones', { method: 'POST', body });
-                      document.getElementById('out-espera').textContent = JSON.stringify(await r.json(), null, 2);
-                    }
-                    async function firmarCritico() {
-                      const body = new URLSearchParams({ pacienteId: 'PAC-1', medicoPrescriptorId: 'MED-1', radiologoId: 'RAD-1', studyInstanceUID: '1.2.840.10008.DEMO.1', hallazgos: 'Hemorragia subdural aguda', critico: 'true' });
-                      const r = await fetch('/api/informes/firmar', { method: 'POST', body });
-                      document.getElementById('out-clinica').textContent = JSON.stringify(await r.json(), null, 2);
-                    }
-                    cargarMenu();
-                  </script>
-                </body>
-                </html>
-                """;
     }
 }

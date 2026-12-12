@@ -2,9 +2,12 @@ package es.uclm.esi.iso2.sescam.frontend.ui;
 
 import es.uclm.esi.iso2.sescam.common.dto.AuditoriaAccesoDTO;
 import es.uclm.esi.iso2.sescam.common.dto.CitaDTO;
+import es.uclm.esi.iso2.sescam.common.dto.ConsentimientoDTO;
 import es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO;
+import es.uclm.esi.iso2.sescam.common.dto.IncidenciaDTO;
 import es.uclm.esi.iso2.sescam.common.dto.InformeRadiologicoDTO;
 import es.uclm.esi.iso2.sescam.common.dto.NotificacionDTO;
+import es.uclm.esi.iso2.sescam.common.dto.PacienteDTO;
 import es.uclm.esi.iso2.sescam.common.dto.PruebaCatalogoDTO;
 import es.uclm.esi.iso2.sescam.common.dto.SolicitudPruebaDTO;
 import es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO;
@@ -15,6 +18,7 @@ import es.uclm.esi.iso2.sescam.common.enums.EstadoSolicitud;
 import es.uclm.esi.iso2.sescam.common.enums.EstadoTurno;
 import es.uclm.esi.iso2.sescam.common.enums.ModalidadPrueba;
 import es.uclm.esi.iso2.sescam.common.enums.Prioridad;
+import es.uclm.esi.iso2.sescam.common.enums.TipoIncidencia;
 import es.uclm.esi.iso2.sescam.common.enums.TipoNotificacion;
 import es.uclm.esi.iso2.sescam.common.enums.TipoRecurso;
 import es.uclm.esi.iso2.sescam.common.interfaces.CitacionAdministrativaService;
@@ -127,9 +131,112 @@ class SescamWebPortalServerTest {
         assertTrue(health.body().contains("\"status\":\"UP\""));
 
         assertEquals(404, get("/ruta-inexistente").statusCode());
+        assertEquals(404, get("/assets/no-existe.png").statusCode());
         assertEquals(405, get("/api/citas/asignar").statusCode());
+        assertEquals(405, get("/api/citas/confirmar").statusCode());
         assertEquals(405, get("/api/informes/firmar").statusCode());
+        assertEquals(405, get("/api/incidencias").statusCode());
         assertEquals(400, get("/api/menu?rol=ROL_INVALIDO").statusCode());
+
+        HttpResponse<String> css = get("/assets/portal.css");
+        assertEquals(200, css.statusCode());
+        assertTrue(css.body().contains("--header"));
+        assertTrue(css.body().contains("--primary"));
+        assertTrue(css.headers().firstValue("Content-Type").orElse("").contains("text/css"));
+
+        HttpResponse<String> js = get("/assets/portal.js");
+        assertEquals(200, js.statusCode());
+        assertTrue(js.body().contains("apiFetch"));
+
+        for (String img : List.of("/assets/img/hero-radiologia.jpg", "/assets/img/dicom-tac-craneo.jpg", "/assets/img/dicom-rx-torax.jpg")) {
+            HttpResponse<byte[]> imgRes = http.send(
+                    HttpRequest.newBuilder(URI.create(baseUrl + img)).GET().build(),
+                    HttpResponse.BodyHandlers.ofByteArray());
+            assertEquals(200, imgRes.statusCode(), "Debe servir imagen " + img);
+            assertTrue(imgRes.body().length > 1024);
+        }
+    }
+
+    @Test
+    @DisplayName("Debe exponer pacientes, consentimientos RN-04, confirmación de citas e incidencias CU-04")
+    void testPacientesConsentimientosConfirmacionEIncidencias() throws Exception {
+        PacienteDTO pac = new PacienteDTO("PAC-1", "CIP-CLM-0001", "11223344A", "Lucía", "Gómez",
+                LocalDate.of(1990, 1, 1), "+34600000000", "lucia@sescam.es", true);
+        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(pac);
+        when(usuariosService.obtenerPaciente("NO-EXISTE")).thenReturn(null);
+
+        HttpResponse<String> pacOk = get("/api/pacientes?id=PAC-1");
+        assertEquals(200, pacOk.statusCode());
+        assertTrue(pacOk.body().contains("CIP-CLM-0001"));
+        assertEquals(404, get("/api/pacientes?id=NO-EXISTE").statusCode());
+
+        ConsentimientoDTO cons = new ConsentimientoDTO("CONS-1", "PAC-1", "TAC-CRANEO",
+                LocalDateTime.now(), true, true, false, false, 88.0, "HASH-1");
+        when(informesService.firmarConsentimientoInformado(any())).thenReturn(cons);
+        when(informesService.validarConsentimientoPrevio("PAC-1", "TAC-CRANEO")).thenReturn(true);
+
+        HttpResponse<String> postCons = postForm("/api/consentimientos",
+                "pacienteId=PAC-1&tipoPruebaId=TAC-CRANEO&filtrado=88.0&checklist=true");
+        assertEquals(201, postCons.statusCode());
+        assertTrue(postCons.body().contains("CONS-1"));
+        assertTrue(postCons.body().contains("\"valido\":true"));
+        HttpResponse<String> getCons = get("/api/consentimientos?pacienteId=PAC-1&tipoPruebaId=TAC-CRANEO");
+        assertEquals(200, getCons.statusCode());
+        assertTrue(getCons.body().contains("\"valido\":true"));
+
+        ConsentimientoDTO consRiesgo = new ConsentimientoDTO("CONS-2", "PAC-2", "TAC-CRANEO",
+                LocalDateTime.now(), true, true, false, false, 20.0, "HASH-2");
+        when(informesService.firmarConsentimientoInformado(any())).thenReturn(consRiesgo);
+        when(informesService.validarConsentimientoPrevio("PAC-2", "TAC-CRANEO")).thenReturn(false);
+        HttpResponse<String> postConsRiesgo = postForm("/api/consentimientos",
+                "pacienteId=PAC-2&tipoPruebaId=TAC-CRANEO&filtrado=20.0&checklist=true");
+        assertEquals(201, postConsRiesgo.statusCode());
+        assertTrue(postConsRiesgo.body().contains("\"valido\":false"));
+
+        // Prescripción sin indicación clínica ni justificación debe rechazarse con 400
+        HttpResponse<String> prescSinIndicacion = postForm("/api/prescripciones",
+                "pacienteId=PAC-1&medicoId=MED-1&tipoPruebaId=TAC-CRANEO&prioridad=URGENTE");
+        assertEquals(400, prescSinIndicacion.statusCode());
+        assertTrue(prescSinIndicacion.body().contains("indicacion clinica"));
+
+        when(citasAgendasService.confirmarCita("CITA-1")).thenReturn(true);
+        HttpResponse<String> conf = postForm("/api/citas/confirmar", "citaId=CITA-1");
+        assertEquals(200, conf.statusCode());
+        assertTrue(conf.body().contains("\"confirmada\":true"));
+
+        IncidenciaDTO inc = new IncidenciaDTO("INC-1", "PAC-1", "CITA-1",
+                TipoIncidencia.RECLAMACION_PACIENTE, "Muy buena atención", 5, LocalDateTime.now());
+        when(notificacionesService.registrarIncidenciaOEncuesta(any())).thenReturn(inc);
+        HttpResponse<String> postInc = postForm("/api/incidencias",
+                "pacienteId=PAC-1&citaId=CITA-1&tipo=RECLAMACION_PACIENTE&puntuacion=5&descripcion=Excelente");
+        assertEquals(201, postInc.statusCode());
+        assertTrue(postInc.body().contains("INC-1"));
+
+        // Control RBAC por cabecera X-Portal-Rol en endpoints sensibles
+        HttpResponse<String> pacPresc = http.send(
+                HttpRequest.newBuilder(URI.create(baseUrl + "/api/prescripciones"))
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .header("X-Portal-Rol", "PACIENTE")
+                        .POST(HttpRequest.BodyPublishers.ofString("pacienteId=PAC-1&prioridad=URGENTE"))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(403, pacPresc.statusCode());
+
+        HttpResponse<String> pacAudit = http.send(
+                HttpRequest.newBuilder(URI.create(baseUrl + "/api/auditoria"))
+                        .header("X-Portal-Rol", "PACIENTE")
+                        .GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(403, pacAudit.statusCode());
+
+        HttpResponse<String> medAsignar = http.send(
+                HttpRequest.newBuilder(URI.create(baseUrl + "/api/citas/asignar"))
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .header("X-Portal-Rol", "MEDICO")
+                        .POST(HttpRequest.BodyPublishers.ofString("solicitudId=SOL-1&turnoId=T-1"))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(403, medAsignar.statusCode());
     }
 
     @Test
