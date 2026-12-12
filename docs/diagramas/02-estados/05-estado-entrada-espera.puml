@@ -1,0 +1,24 @@
+@startuml
+' Fase PUD: Construcción | Versión: v0.5.0 | Autor: @jorgeeprado
+' Fuente real: modulo-common-interfaces/.../EstadoEntradaEspera.java, ListaEsperaServiceImpl.java
+
+title Máquina de Estados — EstadoEntradaEspera (Módulo 1 · Lista de Espera RN-01)
+
+hide empty description
+skinparam state {
+  BackgroundColor #FFF2CC
+  BorderColor #9A7D0A
+  ArrowColor #9A7D0A
+}
+
+[*] --> EN_ESPERA : inscribirEnListaEspera(solicitud)\n[solicitud.estado == PENDIENTE_CITACION]
+
+EN_ESPERA --> EN_ESPERA : actualizarPrioridad(idSolicitud, nuevaPrioridad, motivo)\n[ordenación RN-01: URGENTE > PREFERENTE > ORDINARIO + FIFO]
+EN_ESPERA --> CITADA : marcarCitada(idSolicitud, idCita)\n[invariante DTO: idCita != blank]
+CITADA --> EN_ESPERA : reincorporar(idSolicitud, motivo)\n[cancelación en CU-13 o compensación D-024]
+
+EN_ESPERA --> RETIRADA : retirar(idSolicitud, motivo)\n[exclusión administrativa/clínica]
+
+CITADA --> [*]
+RETIRADA --> [*]
+@enduml

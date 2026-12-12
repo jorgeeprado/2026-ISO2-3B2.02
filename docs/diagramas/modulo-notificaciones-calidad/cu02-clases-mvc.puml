@@ -1,0 +1,84 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 14 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title CU-02 - Clases de diseño MVC (It. 14, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+package "modulo-common-interfaces" {
+  interface INotificacionesCalidadService {
+    +enviarRecordatorioCita(citaId, pacienteId) : NotificacionDTO
+    +notificarInformeDisponible(pacienteId, informeId) : NotificacionDTO
+    +consultarNotificaciones(usuarioId) : List<NotificacionDTO>
+    +consultarNotificacionesPorUsuario(filtro) : List<NotificacionDTO>
+    +marcarComoLeida(notificacionId) : NotificacionDTO
+  }
+  class NotificacionDTO
+  class FiltroNotificacionDTO
+  enum TipoNotificacion
+}
+
+package "presentacion" {
+  class NotificacionController {
+    +consultarNotificacionesPaginadas(usuarioId, leida, fechaDesde, fechaHasta, pagina, tamano) : List<NotificacionDTO>
+    +marcarComoLeida(notificacionId) : NotificacionDTO
+  }
+  class NotificacionExceptionHandler
+}
+
+package "dominio" {
+  class NotificacionesCalidadService {
+    +enviarRecordatorioCita(citaId, pacienteId) : NotificacionDTO
+    +notificarInformeDisponible(pacienteId, informeId) : NotificacionDTO
+    +consultarNotificaciones(usuarioId) : List<NotificacionDTO>
+    +consultarNotificacionesPorUsuario(filtro) : List<NotificacionDTO>
+    +marcarComoLeida(notificacionId) : NotificacionDTO
+    -emitir(destinatarioId, tipo, titulo, mensaje, referenciaId) : NotificacionDTO
+  }
+  interface ICanalNotificacion {
+    +enviar(notificacion) : void
+  }
+  class Notificacion
+  enum EstadoEnvio {
+    PENDIENTE
+    ENVIADA
+    PARCIAL
+    FALLIDA
+  }
+  class NotificacionDeliveryException
+  class NotificacionDispatchException
+  class NotificacionNoEncontradaException
+}
+
+package "persistencia" {
+  interface INotificacionRepository {
+    +guardar(notificacion) : Notificacion
+    +buscarPorDestinatario(destinatarioId) : List<Notificacion>
+    +buscar(filtro) : List<Notificacion>
+    +marcarComoLeida(notificacionId) : Notificacion
+    +limpiar() : void
+  }
+  class NotificacionRepositoryInMemory
+  class NotificacionRepositoryJpa
+  interface NotificacionJpaRepository
+  class NotificacionEntity
+}
+
+NotificacionesCalidadService ..|> INotificacionesCalidadService
+NotificacionRepositoryInMemory ..|> INotificacionRepository
+NotificacionRepositoryJpa ..|> INotificacionRepository
+
+NotificacionController --> INotificacionesCalidadService
+NotificacionExceptionHandler ..> NotificacionController
+NotificacionesCalidadService --> INotificacionRepository
+NotificacionesCalidadService --> "0..*" ICanalNotificacion
+NotificacionesCalidadService ..> NotificacionDispatchException
+ICanalNotificacion ..> NotificacionDeliveryException
+
+Notificacion *-- NotificacionDTO
+Notificacion --> EstadoEnvio
+NotificacionDTO --> TipoNotificacion
+INotificacionesCalidadService ..> FiltroNotificacionDTO
+INotificacionRepository ..> Notificacion
+NotificacionRepositoryInMemory ..> NotificacionNoEncontradaException
+NotificacionRepositoryJpa ..> NotificacionNoEncontradaException
+NotificacionRepositoryJpa --> NotificacionJpaRepository
+NotificacionJpaRepository ..> NotificacionEntity
+NotificacionEntity ..> Notificacion
+@enduml

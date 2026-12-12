@@ -1,0 +1,37 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 17 | Versión: v0.4.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-23 - Secuencia: Reasignación de un hueco liberado tras una cancelación
+autonumber
+skinparam shadowing false
+
+actor "Administrativo" as Adm
+participant "ReasignacionHuecosController" as Ctrl #D6EAF8
+participant "ReasignacionHuecosServiceImpl" as Svc #D5E8D4
+participant "DisponibilidadAgendaService" as Ag #FFF2CC
+participant "CandidatosListaEsperaService" as LE #FFF2CC
+participant "CitacionAdministrativaService" as Cit #FFF2CC
+
+Adm -> Ctrl : reasignarHuecoLiberado(idTurno, idSolicitudCancelada)
+Ctrl -> Svc : reasignarHuecoLiberado(idTurno, idSolicitudCancelada)
+Svc -> Ag : obtenerTurno(idTurno)
+Ag --> Svc : TurnoAgendaDTO
+alt turno inexistente o no LIBRE
+  Svc --> Ctrl : IllegalArgumentException / IllegalStateException
+else turno LIBRE
+  alt fuera de la ventana de 48 h
+    Svc --> Ctrl : Optional.empty()
+  else dentro de la ventana
+    Svc -> LE : proponerCandidatos(idTurno, SIN_LIMITE)
+    LE --> Svc : List<EntradaListaEsperaDTO>
+    Svc -> Svc : primer candidato != idSolicitudCancelada
+    alt no hay candidato
+      Svc --> Ctrl : Optional.empty()
+    else hay candidato
+      Svc -> Cit : asignarCita(idSolicitud, idTurno, "CU-23: reasignación urgente ...")
+      Cit --> Svc : CitaDTO
+      Svc --> Ctrl : Optional.of(CitaDTO)
+    end
+  end
+end
+Ctrl --> Adm : cita reasignada (o vacío)
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+' Fase PUD: Elaboración / Construcción | Versión: v0.5.0 | Autor: @jorgeeprado
+' Fuente real: modulo-common-interfaces/.../EstadoTurno.java, AgendaServiceImpl.java
+
+title Máquina de Estados — EstadoTurno (Módulo 1 · Agendas y Turnos)
+
+hide empty description
+skinparam state {
+  BackgroundColor #FCE4D6
+  BorderColor #A04000
+  ArrowColor #A04000
+}
+
+[*] --> LIBRE : definirFranja()\n[sin bloqueo previo de día]
+[*] --> BLOQUEADO : definirFranja()\n[día con bloqueo previo registrado]
+
+LIBRE --> OCUPADO : ocuparTurno(idTurno, idCita)\n[turno.estado == LIBRE && idCita != blank]
+OCUPADO --> LIBRE : liberarTurno(idTurno)\n[turno.estado == OCUPADO]\n(cancelación o reprogramación CU-13)
+
+LIBRE --> BLOQUEADO : bloquearTurno(idTurno, motivo) /\nbloquearDia(tipoRecurso, idRecurso, fecha, motivo)\n[motivo obligatorio D-014]
+BLOQUEADO --> LIBRE : desbloquearTurno(idTurno, motivo)\n[turno.estado == BLOQUEADO]
+
+note bottom of OCUPADO
+  Invariantes verificados en TurnoAgendaDTO y AgendaServiceImpl:
+  - Un turno OCUPADO exige idCita no nulo ni vacío.
+  - No se puede eliminar ni sobrescribir una franja con turnos OCUPADO.
+end note
+@enduml

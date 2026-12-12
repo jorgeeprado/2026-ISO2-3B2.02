@@ -1,0 +1,455 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 05. Diseño - Módulo 1 Citas y Agendas
+
+package "es.uclm.esi.iso2.sescam.citas.presentacion" {
+  class AgendaController {
+    -gestionAgendaService : GestionAgendaService
+    -disponibilidadAgendaService : DisponibilidadAgendaService
+    +AgendaController(GestionAgendaService, DisponibilidadAgendaService)
+    +altaFranja(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO, TipoRecurso) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +modificarFranja(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +eliminarFranja(String) : boolean
+    +listarFranjas(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +consultarAgenda(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +consultarHuecosLibres(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +bloquearTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +desbloquearTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +bloquearFranja(String, String) : java.util.List
+  }
+  class CitacionController {
+    -citacionAdministrativaService : CitacionAdministrativaService
+    -consultaCitasService : ConsultaCitasService
+    +CitacionController(CitacionAdministrativaService, ConsultaCitasService)
+    +asignarCita(String, String, String) : CitaDTO
+    +reprogramarCita(String, String, String) : CitaDTO
+    +cancelarCita(String, String) : CitaDTO
+    +obtenerCita(String) : CitaDTO
+    +listarCitasPorSolicitud(String) : java.util.List
+  }
+  class ConsultaSolicitudesAgendasController {
+    -consultaService : ConsultaSolicitudesAgendasService
+    +ConsultaSolicitudesAgendasController(ConsultaSolicitudesAgendasService)
+    +consultarSolicitudesPorMedico(String) : java.util.List
+    +consultarAgendasDisponibles(TipoRecurso, String, java.time.LocalDate) : java.util.List
+  }
+  class ListaEsperaController {
+    -gestionListaEsperaService : GestionListaEsperaService
+    -candidatosListaEsperaService : CandidatosListaEsperaService
+    -disponibilidadAgendaService : DisponibilidadAgendaService
+    +ListaEsperaController(GestionListaEsperaService, CandidatosListaEsperaService, DisponibilidadAgendaService)
+    +inscribir(SolicitudPruebaDTO) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +cambiarPrioridad(String, Prioridad, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +retirar(String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +consultarLista(String) : java.util.List
+    +consultarPosicion(String) : int
+    +obtenerEntrada(String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +consultarHuecosLibres(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +proponerCandidatos(String, int) : java.util.List
+  }
+  class ReasignacionHuecosController {
+    -reasignacionService : ReasignacionHuecosService
+    +ReasignacionHuecosController(ReasignacionHuecosService)
+    +reasignarHuecoLiberado(String, String) : java.util.Optional
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface AgendaService {
+    +crearAgenda(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +obtenerAgendaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +listarAgendasPorMedico(String) : java.util.List
+    +listarAgendasPorFecha(java.time.LocalDate) : java.util.List
+    +eliminarAgenda(String) : boolean
+  }
+  interface GestionAgendaService {
+    +crearFranja(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO, TipoRecurso) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +modificarFranja(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +listarFranjas(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +consultarAgenda(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +bloquearTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +desbloquearTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +bloquearFranja(String, String) : java.util.List
+  }
+  interface DisponibilidadAgendaService {
+    +consultarHuecosLibres(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +obtenerTurno(String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +ocuparTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +liberarTurno(String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+  }
+  interface CitacionAdministrativaService {
+    +asignarCita(String, String, String) : CitaDTO
+    +reprogramarCita(String, String, String) : CitaDTO
+    +cancelarCita(String, String) : CitaDTO
+  }
+  interface ConsultaCitasService {
+    +obtenerCita(String) : CitaDTO
+    +listarCitasPorSolicitud(String) : java.util.List
+  }
+  interface CitaService {
+    +programarCita(CitaDTO) : CitaDTO
+    +modificarCita(CitaDTO) : CitaDTO
+    +cancelarCita(String, String) : boolean
+    +obtenerCitaPorId(String) : CitaDTO
+    +listarCitasPorPaciente(String) : java.util.List
+  }
+  interface ConsultaSolicitudesAgendasService {
+    +consultarSolicitudesPorMedico(String) : java.util.List
+    +consultarAgendasDisponibles(TipoRecurso, String, java.time.LocalDate) : java.util.List
+  }
+  interface GestionListaEsperaService {
+    +inscribir(SolicitudPruebaDTO) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +cambiarPrioridad(String, Prioridad, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +retirar(String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +consultarLista(String) : java.util.List
+    +consultarPosicion(String) : int
+    +obtenerEntrada(String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+  }
+  interface CandidatosListaEsperaService {
+    +proponerCandidatos(String, int) : java.util.List
+    +marcarCitada(String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +reincorporar(String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+  }
+  interface ReasignacionHuecosService {
+    +reasignarHuecoLiberado(String, String) : java.util.Optional
+  }
+  interface ICitasAgendasService {
+    +consultarCita(String) : CitaDTO
+    +listarCitasPorPaciente(String) : java.util.List
+    +confirmarCita(String) : boolean
+    +solicitarCambioCita(String, String) : CitaDTO
+    +solicitarCancelacionCita(String, String) : boolean
+    +asignarCitaDefinitiva(String, java.time.LocalDateTime, String, String) : CitaDTO
+    +reprogramarCita(String, java.time.LocalDateTime, String) : CitaDTO
+    +cancelarCitaDefinitiva(String, String) : boolean
+    +reasignarHuecosLiberados(String, java.time.LocalDateTime) : java.util.List
+  }
+  interface IPrescripcionService {
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+  }
+  interface IUsuariosSeguridadService {
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +verificarPermiso(String, String) : boolean
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.citas.dominio" {
+  class AgendaServiceImpl {
+    ~{static} TIPO_RECURSO_POR_DEFECTO : TipoRecurso
+    -{static} FORMATO_ID_TURNO : java.time.format.DateTimeFormatter
+    -{static} POR_HORA_FRANJA : java.util.Comparator
+    -{static} POR_HORA_TURNO : java.util.Comparator
+    -franjaRepository : IFranjaRepository
+    -turnoRepository : ITurnoRepository
+    +AgendaServiceImpl()
+    +AgendaServiceImpl(IFranjaRepository, ITurnoRepository)
+    +crearAgenda(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +obtenerAgendaPorId(String) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +listarAgendasPorMedico(String) : java.util.List
+    +listarAgendasPorFecha(java.time.LocalDate) : java.util.List
+    +eliminarAgenda(String) : boolean
+    +crearFranja(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO, TipoRecurso) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +modificarFranja(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO
+    +listarFranjas(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +consultarAgenda(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +bloquearTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +desbloquearTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +bloquearFranja(String, String) : java.util.List
+    +consultarHuecosLibres(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +obtenerTurno(String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +ocuparTurno(String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +liberarTurno(String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    ~{static} generarTurnos(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO, TipoRecurso, java.util.Map) : java.util.List
+    ~{static} idTurno(String, java.time.LocalTime) : String
+    ~{static} seSolapan(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO, es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : boolean
+    -comprobarSinSolapes(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO, TipoRecurso) : void
+    -{static} tieneTurnosOcupados(java.util.List) : boolean
+    -turnoExistente(String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    -{static} conEstado(es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO, EstadoTurno, String, String) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    -{static} aFranjasOrdenadas(java.util.List) : java.util.List
+    -{static} ordenar(java.util.List) : java.util.List
+    -{static} validarFranja(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : void
+    -{static} validarRecursoYFecha(TipoRecurso, String, java.time.LocalDate) : void
+    -{static} validarTipo(TipoRecurso) : void
+    -{static} validarFecha(java.time.LocalDate) : void
+    -{static} validarTexto(String, String) : void
+  }
+  class AutogestionCitasServiceImpl {
+    -{static} ESTADOS_ACTIVOS : EstadoCita
+    -usuariosSeguridadService : IUsuariosSeguridadService
+    -consultaCitasService : ConsultaCitasService
+    -solicitudCambioRepository : ISolicitudCambioRepository
+    -reloj : java.time.Clock
+    -generadorIdSolicitud : java.util.function.Supplier
+    +AutogestionCitasServiceImpl(IUsuariosSeguridadService, ConsultaCitasService)
+    +AutogestionCitasServiceImpl(IUsuariosSeguridadService, ConsultaCitasService, ISolicitudCambioRepository, java.time.Clock, java.util.function.Supplier)
+    ~{static} generadorSecuencial() : java.util.function.Supplier
+    +consultarCita(String) : CitaDTO
+    +listarCitasPorPaciente(String) : java.util.List
+    +confirmarCita(String) : boolean
+    +solicitarCambioCita(String, String) : CitaDTO
+    +solicitarCancelacionCita(String, String) : boolean
+    +asignarCitaDefinitiva(String, java.time.LocalDateTime, String, String) : CitaDTO
+    +reprogramarCita(String, java.time.LocalDateTime, String) : CitaDTO
+    +cancelarCitaDefinitiva(String, String) : boolean
+    +reasignarHuecosLiberados(String, java.time.LocalDateTime) : java.util.List
+    +listarSolicitudesPendientes(String) : java.util.List
+    -obtenerCitaExistente(String) : CitaDTO
+    -exigirCitaActiva(CitaDTO) : void
+    -exigirCitaFutura(CitaDTO) : void
+    -verificarPacienteExiste(String) : void
+    -nuevoIdSolicitud() : String
+    -{static} validarTexto(String, String) : void
+  }
+  class CitacionServiceImpl {
+    ~{static} SIN_LIMITE : int
+    -{static} ESTADOS_ACTIVOS : EstadoCita
+    -citaRepository : ICitaRepository
+    -disponibilidadAgendaService : DisponibilidadAgendaService
+    -agendaService : AgendaService
+    -candidatosListaEsperaService : CandidatosListaEsperaService
+    -reloj : java.time.Clock
+    -generadorIdCita : java.util.function.Supplier
+    +CitacionServiceImpl(DisponibilidadAgendaService, AgendaService, CandidatosListaEsperaService)
+    +CitacionServiceImpl(ICitaRepository, DisponibilidadAgendaService, AgendaService, CandidatosListaEsperaService, java.time.Clock, java.util.function.Supplier)
+    ~{static} generadorSecuencial() : java.util.function.Supplier
+    +asignarCita(String, String, String) : CitaDTO
+    +reprogramarCita(String, String, String) : CitaDTO
+    +cancelarCita(String, String) : CitaDTO
+    +obtenerCita(String) : CitaDTO
+    +listarCitasPorSolicitud(String) : java.util.List
+    -buscarActiva(String) : es.uclm.esi.iso2.sescam.citas.persistencia.CitaRegistro
+    -nuevoIdCita() : String
+    -exigirTurnoFuturo(es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO) : void
+    -exigirCompatible(es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO, String) : void
+    -{static} aplicarTurno(CitaDTO, es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO) : void
+    -{static} posicionDe(java.util.List, String) : int
+    -{static} compensar(RuntimeException, Runnable...) : void
+    -{static} motivoCompensacion(String) : String
+    -{static} validarTexto(String, String) : void
+  }
+  class CitaServiceImpl {
+    -citasPorId : java.util.Map
+    +programarCita(CitaDTO) : CitaDTO
+    +modificarCita(CitaDTO) : CitaDTO
+    +cancelarCita(String, String) : boolean
+    +obtenerCitaPorId(String) : CitaDTO
+    +listarCitasPorPaciente(String) : java.util.List
+    -validarCita(CitaDTO) : void
+    -validarTextoObligatorio(String, String) : void
+    -copiarCita(CitaDTO) : CitaDTO
+  }
+  class ConsultaSolicitudesAgendasServiceImpl {
+    -prescripcionService : IPrescripcionService
+    -disponibilidadAgendaService : DisponibilidadAgendaService
+    +ConsultaSolicitudesAgendasServiceImpl(IPrescripcionService, DisponibilidadAgendaService)
+    +consultarSolicitudesPorMedico(String) : java.util.List
+    +consultarAgendasDisponibles(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    -{static} copiarSolicitud(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    -{static} validarTexto(String, String) : void
+  }
+  class ListaEsperaServiceImpl {
+    -{static} ORDEN_RN01 : OrdenListaEspera
+    -listaEsperaRepository : IListaEsperaRepository
+    -disponibilidadAgendaService : DisponibilidadAgendaService
+    -agendaService : AgendaService
+    -reloj : java.time.Clock
+    +ListaEsperaServiceImpl(DisponibilidadAgendaService, AgendaService)
+    +ListaEsperaServiceImpl(IListaEsperaRepository, DisponibilidadAgendaService, AgendaService, java.time.Clock)
+    +inscribir(SolicitudPruebaDTO) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +cambiarPrioridad(String, Prioridad, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +retirar(String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +consultarLista(String) : java.util.List
+    +consultarPosicion(String) : int
+    +obtenerEntrada(String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +proponerCandidatos(String, int) : java.util.List
+    +marcarCitada(String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +reincorporar(String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    -buscarExistente(String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    -{static} exigirEstado(es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO, EstadoEntradaEspera) : void
+    -{static} ordenarEnEspera(java.util.List, int) : java.util.List
+    -{static} copiar(es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO, Prioridad, EstadoEntradaEspera, String, String) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    -{static} validarTexto(String, String) : void
+  }
+  class OrdenListaEspera {
+    -{static} ORDEN : java.util.Comparator
+    +compare(es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO, es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO) : int
+    ~{static} rango(Prioridad) : int
+  }
+  class ReasignacionHuecosServiceImpl {
+    ~{static} SIN_LIMITE : int
+    -disponibilidadAgendaService : DisponibilidadAgendaService
+    -candidatosListaEsperaService : CandidatosListaEsperaService
+    -citacionAdministrativaService : CitacionAdministrativaService
+    -reloj : java.time.Clock
+    +ReasignacionHuecosServiceImpl(DisponibilidadAgendaService, CandidatosListaEsperaService, CitacionAdministrativaService, java.time.Clock)
+    +reasignarHuecoLiberado(String, String) : java.util.Optional
+    -estaEnVentanaDeReasignacion(es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO) : boolean
+    -{static} validarTexto(String, String) : void
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.citas.persistencia" {
+  class CitaRegistro <<record>> {
+    -cita : CitaDTO
+    -idTurno : String
+    -motivoAsignacion : String
+    -motivoReprogramacion : String
+    +cita() : CitaDTO
+    +idCita() : String
+    +idSolicitud() : String
+    +{static} copiar(CitaDTO) : CitaDTO
+  }
+  class CitaRepositoryInMemory {
+    -almacenamiento : java.util.Map
+    +guardar(CitaRegistro) : CitaRegistro
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorSolicitud(String) : java.util.List
+  }
+  class FranjaRegistro <<record>> {
+    -franja : AgendaMedicaDTO
+    -tipoRecurso : TipoRecurso
+    +idAgenda() : String
+    +idRecurso() : String
+  }
+  class FranjaRepositoryInMemory {
+    -almacenamiento : java.util.Map
+    +guardar(FranjaRegistro) : FranjaRegistro
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorRecursoYFecha(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +buscarPorRecurso(TipoRecurso, String) : java.util.List
+    +buscarPorFecha(java.time.LocalDate) : java.util.List
+    +eliminar(String) : boolean
+    -filtrar(java.util.function.Predicate) : java.util.List
+  }
+  interface ICitaRepository {
+    +guardar(CitaRegistro) : CitaRegistro
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorSolicitud(String) : java.util.List
+  }
+  interface IFranjaRepository {
+    +guardar(FranjaRegistro) : FranjaRegistro
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorRecursoYFecha(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +buscarPorRecurso(TipoRecurso, String) : java.util.List
+    +buscarPorFecha(java.time.LocalDate) : java.util.List
+    +eliminar(String) : boolean
+  }
+  interface IListaEsperaRepository {
+    +guardar(es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +buscarPorSolicitud(String) : java.util.Optional
+    +buscarPorTipoPrueba(String) : java.util.List
+    +buscarPorEstado(EstadoEntradaEspera) : java.util.List
+  }
+  interface ISolicitudCambioRepository {
+    +guardar(SolicitudCambioRegistro) : SolicitudCambioRegistro
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorPaciente(String) : java.util.List
+    +buscarPorCita(String) : java.util.List
+  }
+  interface ITurnoRepository {
+    +guardar(es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +guardarTodos(java.util.List) : void
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorAgenda(String) : java.util.List
+    +buscarPorRecursoYFecha(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +eliminarPorAgenda(String) : void
+  }
+  class ListaEsperaRepositoryInMemory {
+    -almacenamiento : java.util.Map
+    +guardar(es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO) : es.uclm.esi.iso2.sescam.common.dto.EntradaListaEsperaDTO
+    +buscarPorSolicitud(String) : java.util.Optional
+    +buscarPorTipoPrueba(String) : java.util.List
+    +buscarPorEstado(EstadoEntradaEspera) : java.util.List
+    -filtrar(java.util.function.Predicate) : java.util.List
+  }
+  class SolicitudCambioRegistro <<record>> {
+    -idSolicitudCambio : String
+    -idCita : String
+    -pacienteId : String
+    -tipo : TipoSolicitudCambio
+    -motivo : String
+    -estado : EstadoSolicitudCambio
+    -fechaSolicitud : LocalDateTime
+    +SolicitudCambioRegistro(String, String, String, TipoSolicitudCambio, String, EstadoSolicitudCambio, LocalDateTime)
+  }
+  class SolicitudCambioRepositoryInMemory {
+    -almacenamiento : java.util.Map
+    +guardar(SolicitudCambioRegistro) : SolicitudCambioRegistro
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorPaciente(String) : java.util.List
+    +buscarPorCita(String) : java.util.List
+  }
+  class TurnoRepositoryInMemory {
+    -almacenamiento : java.util.Map
+    +guardar(es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO) : es.uclm.esi.iso2.sescam.common.dto.TurnoAgendaDTO
+    +guardarTodos(java.util.List) : void
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorAgenda(String) : java.util.List
+    +buscarPorRecursoYFecha(TipoRecurso, String, java.time.LocalDate) : java.util.List
+    +eliminarPorAgenda(String) : void
+    -filtrar(java.util.function.Predicate) : java.util.List
+  }
+}
+
+AgendaServiceImpl ..|> GestionAgendaService
+AgendaServiceImpl ..|> DisponibilidadAgendaService
+AutogestionCitasServiceImpl ..|> ICitasAgendasService
+CitacionServiceImpl ..|> CitacionAdministrativaService
+CitacionServiceImpl ..|> ConsultaCitasService
+CitaServiceImpl ..|> CitaService
+ConsultaSolicitudesAgendasServiceImpl ..|> ConsultaSolicitudesAgendasService
+ListaEsperaServiceImpl ..|> GestionListaEsperaService
+ListaEsperaServiceImpl ..|> CandidatosListaEsperaService
+ReasignacionHuecosServiceImpl ..|> ReasignacionHuecosService
+CitaRepositoryInMemory ..|> ICitaRepository
+FranjaRepositoryInMemory ..|> IFranjaRepository
+ListaEsperaRepositoryInMemory ..|> IListaEsperaRepository
+SolicitudCambioRepositoryInMemory ..|> ISolicitudCambioRepository
+TurnoRepositoryInMemory ..|> ITurnoRepository
+GestionAgendaService --|> AgendaService
+AgendaServiceImpl --> IFranjaRepository : franjaRepository
+AgendaServiceImpl --> ITurnoRepository : turnoRepository
+AutogestionCitasServiceImpl --> IUsuariosSeguridadService : usuariosSeguridadService
+AutogestionCitasServiceImpl --> ConsultaCitasService : consultaCitasService
+AutogestionCitasServiceImpl --> ISolicitudCambioRepository : solicitudCambioRepository
+CitacionServiceImpl --> ICitaRepository : citaRepository
+CitacionServiceImpl --> DisponibilidadAgendaService : disponibilidadAgendaService
+CitacionServiceImpl --> AgendaService : agendaService
+CitacionServiceImpl --> CandidatosListaEsperaService : candidatosListaEsperaService
+ConsultaSolicitudesAgendasServiceImpl --> IPrescripcionService : prescripcionService
+ConsultaSolicitudesAgendasServiceImpl --> DisponibilidadAgendaService : disponibilidadAgendaService
+ListaEsperaServiceImpl --> OrdenListaEspera : ORDEN_RN01
+ListaEsperaServiceImpl --> IListaEsperaRepository : listaEsperaRepository
+ListaEsperaServiceImpl --> DisponibilidadAgendaService : disponibilidadAgendaService
+ListaEsperaServiceImpl --> AgendaService : agendaService
+ReasignacionHuecosServiceImpl --> DisponibilidadAgendaService : disponibilidadAgendaService
+ReasignacionHuecosServiceImpl --> CandidatosListaEsperaService : candidatosListaEsperaService
+ReasignacionHuecosServiceImpl --> CitacionAdministrativaService : citacionAdministrativaService
+AgendaController --> GestionAgendaService : gestionAgendaService
+AgendaController --> DisponibilidadAgendaService : disponibilidadAgendaService
+CitacionController --> CitacionAdministrativaService : citacionAdministrativaService
+CitacionController --> ConsultaCitasService : consultaCitasService
+ConsultaSolicitudesAgendasController --> ConsultaSolicitudesAgendasService : consultaService
+ListaEsperaController --> GestionListaEsperaService : gestionListaEsperaService
+ListaEsperaController --> CandidatosListaEsperaService : candidatosListaEsperaService
+ListaEsperaController --> DisponibilidadAgendaService : disponibilidadAgendaService
+ReasignacionHuecosController --> ReasignacionHuecosService : reasignacionService
+@enduml

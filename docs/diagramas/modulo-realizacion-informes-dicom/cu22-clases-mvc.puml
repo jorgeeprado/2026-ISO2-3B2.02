@@ -1,0 +1,56 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 11 | Versión: v0.5.0 | Autor: @jorgeeprado
+skinparam packageStyle rectangle
+
+package "Presentación" {
+  class ConsentimientoController {
+    - realizacionInformesService: IRealizacionInformesService
+    + procesarFirmaConsentimiento(consentimiento: ConsentimientoDTO): ConsentimientoDTO
+    + verificarConsentimientoPrevio(pacienteId: String, tipoPruebaId: String): boolean
+  }
+}
+
+package "Dominio" {
+  class RealizacionInformesService {
+    - consentimientoService: ConsentimientoService
+    + firmarConsentimientoInformado(consentimiento: ConsentimientoDTO): ConsentimientoDTO
+    + validarConsentimientoPrevio(pacienteId: String, tipoPruebaId: String): boolean
+  }
+  class ConsentimientoService {
+    + {static} UMBRAL_MINIMO_FILTRADO_GLOMERULAR: double = 30.0
+    - consentimientoRepository: IConsentimientoRepository
+    - auditoriaService: IAuditoriaService
+    + firmarConsentimiento(consentimiento: ConsentimientoDTO): ConsentimientoDTO
+    + validarConsentimientoPrevio(pacienteId: String, tipoPruebaId: String): boolean
+    + consultarConsentimiento(pacienteId: String, tipoPruebaId: String): Optional<ConsentimientoDTO>
+    - generarFirmaDigitalHash(c: ConsentimientoDTO): String
+    - auditar(pacienteId: String, accion: String, recurso: String)
+  }
+}
+
+package "Persistencia" {
+  interface IConsentimientoRepository {
+    + guardar(consentimiento: ConsentimientoDTO): ConsentimientoDTO
+    + buscarPorId(id: String): Optional<ConsentimientoDTO>
+    + buscarPorPacienteYPrueba(pacienteId: String, tipoPruebaId: String): Optional<ConsentimientoDTO>
+    + listarPorPaciente(pacienteId: String): List<ConsentimientoDTO>
+    + existeConsentimientoValido(pacienteId: String, tipoPruebaId: String): boolean
+    + limpiar()
+  }
+  class ConsentimientoRepositoryInMemory
+}
+
+package "Contratos compartidos (modulo-common-interfaces)" {
+  interface IRealizacionInformesService
+  interface IAuditoriaService
+  class ConsentimientoDTO
+}
+
+ConsentimientoController --> IRealizacionInformesService
+IRealizacionInformesService <|.. RealizacionInformesService
+RealizacionInformesService --> ConsentimientoService
+ConsentimientoService --> IConsentimientoRepository
+ConsentimientoService --> IAuditoriaService
+ConsentimientoRepositoryInMemory ..|> IConsentimientoRepository
+ConsentimientoService ..> ConsentimientoDTO : valida / firma SHA-256
+@enduml

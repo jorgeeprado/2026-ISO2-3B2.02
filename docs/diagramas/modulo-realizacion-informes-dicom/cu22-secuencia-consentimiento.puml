@@ -1,0 +1,48 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 11 | Versión: v0.5.0 | Autor: @jorgeeprado
+autonumber
+
+actor "Paciente / Médico (RN-05)" as Actor
+participant "ConsentimientoController" as Ctrl
+participant "RealizacionInformesService" as Facade
+participant "ConsentimientoService" as Svc
+participant "IConsentimientoRepository" as Repo
+participant "IAuditoriaService" as Aud
+
+== Flujo 1: Firma digital y checklist de seguridad (CU-22) ==
+Actor -> Ctrl : procesarFirmaConsentimiento(consentimiento)
+activate Ctrl
+Ctrl -> Facade : firmarConsentimientoInformado(consentimiento)
+activate Facade
+Facade -> Svc : firmarConsentimiento(consentimiento)
+activate Svc
+
+alt !checklistSeguridadCompletado || pacienteId/tipoPruebaId vacíos
+  Svc --> Ctrl : <<exception>> IllegalArgumentException / IllegalStateException
+else checklist válido
+  Svc -> Svc : generar ID "CONS-*", fechaFirma, firmado=true, SHA-256
+  Svc -> Repo : guardar(consentimiento)
+  activate Repo
+  Repo --> Svc : ConsentimientoDTO guardado
+  deactivate Repo
+  Svc -> Aud : registrarAccesoClinico(pacienteId, pacienteId, "FIRMA", "CONSENTIMIENTO_INFORMADO:"+id, "MODULO-3-CONSENTIMIENTO")
+  activate Aud
+  Aud --> Svc : ok (RN-07)
+  deactivate Aud
+  Svc --> Facade : ConsentimientoDTO guardado
+end
+deactivate Svc
+Facade --> Ctrl : ConsentimientoDTO
+deactivate Facade
+Ctrl --> Actor : Consentimiento firmado y persistido
+deactivate Ctrl
+
+== Flujo 2: Validación previa con bloqueo clínico RN-04 ==
+Ctrl -> Facade : validarConsentimientoPrevio(pacienteId, tipoPruebaId)
+Facade -> Svc : validarConsentimientoPrevio(pacienteId, tipoPruebaId)
+Svc -> Repo : buscarPorPacienteYPrueba(pacienteId, tipoPruebaId)
+Repo --> Svc : Optional<ConsentimientoDTO>
+Svc -> Svc : comprueba firmado && checklist && hash && !alergiaYodo\n&& !marcapasos && TFG >= 30.0
+Svc -> Aud : registrarAccesoClinico(pacienteId, pacienteId, "VALIDACION_SEGURIDAD", ... :APTO/:BLOQUEADO, origen)
+Svc --> Ctrl : apto (boolean)
+@enduml

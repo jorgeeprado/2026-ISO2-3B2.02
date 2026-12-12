@@ -1,0 +1,57 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 14 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title CU-02 - Emitir y consultar notificaciones (It. 14, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+autonumber
+
+participant "InformeClinicoServiceImpl\n(Módulo 3)" as Informes
+actor "Paciente" as Paciente
+participant "NotificacionController" as Controller
+participant "NotificacionesCalidadService" as Service
+participant "INotificacionRepository" as Repositorio
+participant "ICanalNotificacion" as Canal
+
+== Emisión del aviso de informe disponible ==
+Informes -> Service : notificarInformeDisponible(pacienteId, informeId)
+Service -> Service : validar identificadores
+break no hay canales configurados
+  Service --> Informes : IllegalStateException
+end
+Service -> Repositorio : guardar(notificación PENDIENTE)
+Repositorio --> Service : Notificacion con notificacionId
+loop cada canal
+  Service -> Canal : enviar(copia del DTO)
+  note right : si falla se continúa\ncon el siguiente (D-043)
+end
+Service -> Repositorio : guardar(ENVIADA, PARCIAL o FALLIDA)
+alt todos los canales correctos
+  Service --> Informes : NotificacionDTO
+else algún canal falló
+  Service --> Informes : NotificacionDispatchException
+end
+
+== Consulta ==
+Paciente -> Controller : GET /api/notificaciones?usuarioId=\n(leida, fechaDesde, fechaHasta, pagina, tamano)
+break pagina o tamano fuera de rango (400)
+  Controller --> Paciente : {"error": mensaje}
+end
+Controller -> Service : consultarNotificacionesPorUsuario(filtro)
+Service -> Repositorio : buscar(filtro)
+Repositorio --> Service : List<Notificacion>
+Service --> Controller : List<NotificacionDTO>
+Controller -> Controller : recortar la página, si se pidió
+Controller --> Paciente : 200 OK
+
+== Marcar como leída ==
+Paciente -> Controller : PUT /api/notificaciones/{notificacionId}/leida
+Controller -> Service : marcarComoLeida(notificacionId)
+Service -> Repositorio : marcarComoLeida(notificacionId)
+alt existe
+  Repositorio --> Service : Notificacion
+  Service --> Controller : NotificacionDTO
+  Controller --> Paciente : 200 OK
+else no existe (404)
+  Repositorio --> Service : NotificacionNoEncontradaException
+  Service --> Controller : excepción
+  Controller --> Paciente : {"error": mensaje}
+end
+@enduml

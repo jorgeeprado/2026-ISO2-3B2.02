@@ -1,0 +1,34 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 2 | Versión: v0.2.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-18 - Casos de Uso: Gestionar roles y permisos de usuarios (RBAC)
+left to right direction
+skinparam shadowing false
+
+actor "Admin Sistema" as AdminSistema #D6EAF8
+actor "SSO Corporativo" as SSO <<Sistema Externo>> #FFF2CC
+
+rectangle "Módulo 5: Usuarios, Seguridad y Auditoría (CU-18)" #D5E8D4 {
+  usecase "CU-18: Gestionar roles y permisos\nde usuarios (RBAC)" as CU18 #D6EAF8
+  usecase "Registrar y modificar\ncuentas de usuario" as GestionCuentas #D6EAF8
+  usecase "Asignar rol y cambiar\nestado de usuario" as AsignarRol #D6EAF8
+  usecase "Verificar permiso RBAC\ncon herencia MEDICO->PACIENTE (RN-05)" as VerificarPermiso #D6EAF8
+  usecase "Autenticar usuario mediante\nSSO corporativo (RNF-04)" as AutenticarSSO #D6EAF8
+}
+
+usecase "CU-19: Auditar actividades\ny accesos a datos clínicos (RN-07)" as CU19 #FFF2CC
+
+AdminSistema -- CU18
+CU18 <.. GestionCuentas : <<extend>>
+CU18 <.. AsignarRol : <<extend>>
+CU18 <.. VerificarPermiso : <<extend>>
+CU18 <.. AutenticarSSO : <<extend>>
+
+AutenticarSSO --> SSO : validarTokenFederado(tokenSso)
+CU18 ..> CU19 : <<include>> (RN-07)
+
+note right of CU18
+  RN-05: El rol MEDICO hereda todos los permisos
+  de PACIENTE en tienePermisoRol() y obtenerPermisosDeUsuario().
+  ADMIN_SISTEMA dispone de acceso total en la matriz RBAC.
+end note
+@enduml

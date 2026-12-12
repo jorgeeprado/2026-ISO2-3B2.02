@@ -1,0 +1,483 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 09. Diseño - Módulo 5 Usuarios, Seguridad y Auditoría
+
+package "es.uclm.esi.iso2.sescam.usuarios.presentacion" {
+  class AuditoriaController {
+    -auditoriaService : IAuditoriaService
+    +AuditoriaController(IAuditoriaService)
+    +registrarAccesoClinico(String, String, String, String, String) : void
+    +consultarAuditorias(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+    +exportarAuditoriasCsv(java.time.LocalDateTime, java.time.LocalDateTime, String) : String
+    +consultarAuditoriasPorUsuario(String) : java.util.List
+    +consultarAuditoriasPorAccion(String) : java.util.List
+    +intentarModificarRegistro(AuditoriaAccesoDTO) : boolean
+    +intentarEliminarRegistro(String) : boolean
+  }
+  class IntegracionSistemasController {
+    -usuariosSeguridadService : IUsuariosSeguridadService
+    +IntegracionSistemasController(IUsuariosSeguridadService)
+    +configurarSistemaExterno(UsuarioDTO, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +consultarConfiguracionSistema(UsuarioDTO, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemas(UsuarioDTO) : java.util.List
+    +comprobarSaludSistema(UsuarioDTO, String) : EstadoIntegracionDTO
+    +comprobarSaludTodosSistemas(UsuarioDTO) : java.util.List
+    +ejecutarSincronizacionManualAdmision(UsuarioDTO, String) : PacienteDTO
+    +autenticarConSsoCorporativo(String, String) : UsuarioDTO
+    +verificarPermisoUsuario(String, String) : boolean
+    -validarAdministradorSistema(UsuarioDTO) : String
+  }
+  class PacienteController {
+    -usuariosSeguridadService : IUsuariosSeguridadService
+    +PacienteController(IUsuariosSeguridadService)
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +esPacienteActivo(String) : boolean
+  }
+  class UsuariosSeguridadController {
+    -usuariosSeguridadService : IUsuariosSeguridadService
+    +UsuariosSeguridadController(IUsuariosSeguridadService)
+    +registrarUsuario(UsuarioDTO) : UsuarioDTO
+    +modificarUsuario(UsuarioDTO) : UsuarioDTO
+    +asignarRol(String, RolUsuario) : UsuarioDTO
+    +cambiarEstadoUsuario(String, boolean) : boolean
+    +verificarAcceso(String, String) : boolean
+    +autenticarSso(String, String) : UsuarioDTO
+    +consultarUsuario(String) : java.util.Optional
+    +obtenerPermisosUsuario(String) : java.util.Set
+    +listarUsuariosPorRol(RolUsuario) : java.util.List
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface IUsuariosSeguridadService {
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +verificarPermiso(String, String) : boolean
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+  }
+  interface IAuditoriaService {
+    +registrarAccesoClinico(String, String, String, String, String) : void
+    +consultarAuditorias(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.ports" {
+  interface ISsoClient {
+    +validarTokenFederado(String) : UsuarioDTO
+  }
+  interface IHceClient {
+    +publicarInformeEnHce(InformeRadiologicoDTO) : boolean
+    +consultarAntecedentesAlergiasHce(String) : String
+  }
+  interface IPacsClient {
+    +validarEstudioDicom(String) : boolean
+    +recuperarSerieDicom(String) : byte[]
+  }
+  interface ISisAdmisionClient {
+    +sincronizarCensoPaciente(String) : PacienteDTO
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.usuarios.dominio" {
+  class UsuariosSeguridadService {
+    +{static} PERMISOS_PACIENTE : java.util.Set
+    +{static} PERMISOS_MEDICO_ESPECIFICOS : java.util.Set
+    +{static} PERMISOS_ADMINISTRATIVO_ADMISION : java.util.Set
+    +{static} PERMISOS_ADMIN_SISTEMA : java.util.Set
+    -usuarioRepository : IUsuarioRepository
+    -ssoClient : ISsoClient
+    -auditoriaService : IAuditoriaService
+    -pacienteService : PacienteService
+    -integracionSistemasService : IntegracionSistemasService
+    +UsuariosSeguridadService(IPacienteRepository)
+    +UsuariosSeguridadService(IPacienteRepository, ISisAdmisionClient)
+    +UsuariosSeguridadService(IPacienteRepository, ISisAdmisionClient, IAuditoriaService)
+    +UsuariosSeguridadService(IUsuarioRepository)
+    +UsuariosSeguridadService(IUsuarioRepository, ISsoClient)
+    +UsuariosSeguridadService(IUsuarioRepository, ISsoClient, IAuditoriaService)
+    +UsuariosSeguridadService(IUsuarioRepository, IPacienteRepository, ISsoClient, ISisAdmisionClient, IAuditoriaService)
+    +UsuariosSeguridadService(IUsuarioRepository, IConfiguracionIntegracionRepository, ISsoClient, ISisAdmisionClient, IPacsClient, IHceClient, IAuditoriaService)
+    +UsuariosSeguridadService(IUsuarioRepository, IPacienteRepository, IConfiguracionIntegracionRepository, ISsoClient, ISisAdmisionClient, IPacsClient, IHceClient, IAuditoriaService)
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +listarPacientes(boolean) : java.util.List
+    +registrarUsuario(UsuarioDTO) : UsuarioDTO
+    +modificarUsuario(UsuarioDTO) : UsuarioDTO
+    +asignarRol(String, RolUsuario) : UsuarioDTO
+    +cambiarEstadoUsuario(String, boolean) : boolean
+    +obtenerUsuarioPorId(String) : java.util.Optional
+    +obtenerUsuarioPorUsername(String) : java.util.Optional
+    +listarUsuarios() : java.util.List
+    +listarUsuariosPorRol(RolUsuario) : java.util.List
+    +obtenerPermisosDeUsuario(String) : java.util.Set
+    +verificarPermiso(String, String) : boolean
+    +{static} tienePermisoRol(RolUsuario, String) : boolean
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+    -exigirIntegracionService() : IntegracionSistemasService
+    -esExcepcionTimeout(Throwable) : boolean
+    -buscarUsuarioPorIdOUsername(String) : java.util.Optional
+    -validarDatosUsuario(UsuarioDTO) : void
+    -registrarAuditoriaSegura(String, String, String) : void
+  }
+  class PacienteService {
+    -pacienteRepository : IPacienteRepository
+    -sisAdmisionClient : ISisAdmisionClient
+    -auditoriaService : IAuditoriaService
+    +PacienteService(IPacienteRepository)
+    +PacienteService(IPacienteRepository, ISisAdmisionClient)
+    +PacienteService(IPacienteRepository, ISisAdmisionClient, IAuditoriaService)
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +listarPacientes(boolean) : java.util.List
+    -validarDatosAlta(PacienteDTO) : void
+    -generarCipSescam(String) : String
+    -registrarAuditoriaSegura(String, String, String) : void
+  }
+  class AuditoriaService {
+    -{static} DEFAULT_IP : String
+    -{static} DEFAULT_PACIENTE : String
+    -{static} ISO_FORMATTER : java.time.format.DateTimeFormatter
+    -auditoriaRepository : IAuditoriaRepository
+    +AuditoriaService(IAuditoriaRepository)
+    +registrarAccesoClinico(String, String, String, String, String) : void
+    +consultarAuditorias(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+    +registrarAcceso(AuditoriaAccesoDTO) : AuditoriaAccesoDTO
+    +consultarAuditoriasPorUsuario(String) : java.util.List
+    +consultarAuditoriasPorAccion(String) : java.util.List
+    +consultarAuditoriaPorId(String) : java.util.Optional
+    +contarAuditorias() : long
+    +exportarAuditoriasCsv(java.time.LocalDateTime, java.time.LocalDateTime, String) : String
+    +intentarModificarRegistro(AuditoriaAccesoDTO) : void
+    +intentarEliminarRegistro(String) : void
+    -validarParametrosObligatorios(String, String, String) : void
+    -resolverRolUsuario(String) : String
+    -sanitizarCsv(String) : String
+  }
+  class IntegracionSistemasService {
+    +{static} TIMEOUT_SSO_OBJETIVO_MS : long
+    +{static} DEFAULT_TIMEOUT_EXTERNO_MS : int
+    +{static} SISTEMA_SSO : String
+    +{static} SISTEMA_ADMISION : String
+    +{static} SISTEMA_PACS : String
+    +{static} SISTEMA_HCE : String
+    -{static} HEALTH_CHECK_SSO_TOKEN : String
+    -{static} HEALTH_CHECK_CIP : String
+    -{static} HEALTH_CHECK_DICOM_UID : String
+    -{static} MASCARA_CREDENCIAL : String
+    -{static} IP_LOCAL : String
+    -{static} SISTEMAS_SOPORTADOS : java.util.List
+    -{static} ALIAS_SISTEMAS : java.util.Map
+    -configuracionRepository : IConfiguracionIntegracionRepository
+    -usuarioRepository : IUsuarioRepository
+    -pacienteRepository : IPacienteRepository
+    -sisAdmisionClient : ISisAdmisionClient
+    -ssoClient : ISsoClient
+    -auditoriaService : IAuditoriaService
+    -pacsClient : IPacsClient
+    -hceClient : IHceClient
+    +IntegracionSistemasService(IConfiguracionIntegracionRepository, IUsuarioRepository, ISisAdmisionClient, ISsoClient, IAuditoriaService)
+    +IntegracionSistemasService(IConfiguracionIntegracionRepository, IUsuarioRepository, ISisAdmisionClient, ISsoClient, IAuditoriaService, IPacsClient, IHceClient)
+    +IntegracionSistemasService(IConfiguracionIntegracionRepository, IUsuarioRepository, IPacienteRepository, ISisAdmisionClient, ISsoClient, IAuditoriaService, IPacsClient, IHceClient)
+    +autenticarUsuarioSso(String, String) : UsuarioDTO
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+    +buscarPacienteSincronizado(String) : java.util.Optional
+    -ejecutarHealthCheckSistema(String, String) : EstadoIntegracionDTO
+    -seleccionarSonda(String) : java.util.function.Supplier
+    -manejarFalloComunicacion(String, String, String, String, String, String, long, RuntimeException) : IntegracionExternaException
+    -exigirPermiso(String, String, String) : void
+    -buscarUsuarioPorIdOUsername(String) : java.util.Optional
+    -registrarAuditoria(String, String, String, String, String) : void
+    -registrarEstadoConectividad(String, boolean, String, long, boolean, String) : EstadoIntegracionDTO
+    -normalizarSistemaRequerido(String) : String
+    -validarEndpointUrl(String) : void
+    -calcularLimiteSla(String, ConfiguracionSistemaExternoDTO) : long
+    -calcularLatenciaMs(long) : long
+    -esTimeout(Throwable) : boolean
+    -copiarConfiguracion(ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    -enmascararCredencial(ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+  }
+  class AccesoDenegadoIntegracionException {
+    -{static} serialVersionUID : long
+    +AccesoDenegadoIntegracionException(String)
+  }
+  class AuditoriaInvalidaException {
+    -{static} serialVersionUID : long
+    +AuditoriaInvalidaException(String)
+    +AuditoriaInvalidaException(String, Throwable)
+  }
+  class AuditoriaNoEncontradaException {
+    -{static} serialVersionUID : long
+    +AuditoriaNoEncontradaException(String)
+  }
+  class AutenticacionException {
+    -{static} serialVersionUID : long
+    +AutenticacionException(String)
+  }
+  class IntegracionExternaException {
+    -{static} serialVersionUID : long
+    +IntegracionExternaException(String)
+    +IntegracionExternaException(String, Throwable)
+  }
+  class OperacionAuditoriaNoPermitidaException {
+    -{static} serialVersionUID : long
+    +OperacionAuditoriaNoPermitidaException(String)
+    +OperacionAuditoriaNoPermitidaException(String, Throwable)
+  }
+  class PacienteInvalidoException {
+    -{static} serialVersionUID : long
+    +PacienteInvalidoException(String)
+  }
+  class PacienteNoEncontradoException {
+    -{static} serialVersionUID : long
+    +PacienteNoEncontradoException(String)
+  }
+  class PacienteYaExisteException {
+    -{static} serialVersionUID : long
+    +PacienteYaExisteException(String)
+  }
+  class SistemaExternoNoDisponibleException {
+    -{static} serialVersionUID : long
+    +SistemaExternoNoDisponibleException(String)
+    +SistemaExternoNoDisponibleException(String, Throwable)
+  }
+  class TimeoutIntegracionException {
+    -{static} serialVersionUID : long
+    +TimeoutIntegracionException(String)
+    +TimeoutIntegracionException(String, Throwable)
+  }
+  class UsuarioInvalidoException {
+    -{static} serialVersionUID : long
+    +UsuarioInvalidoException(String)
+  }
+  class UsuarioNoEncontradoException {
+    -{static} serialVersionUID : long
+    +UsuarioNoEncontradoException(String)
+  }
+  class UsuarioYaExisteException {
+    -{static} serialVersionUID : long
+    +UsuarioYaExisteException(String)
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.usuarios.persistencia" {
+  class AbstractSistemaExternoAdapter {
+    -sistemaClave : String
+    -configuracionRepository : IConfiguracionIntegracionRepository
+    -simularIndisponible : boolean
+    -simularTimeout : boolean
+    -latenciaSimuladaMs : long
+    #AbstractSistemaExternoAdapter(String, IConfiguracionIntegracionRepository)
+    #verificarConectividadSimulada() : void
+    +isSimularIndisponible() : boolean
+    +isSimularTimeout() : boolean
+  }
+  class AuditoriaRepositoryInMemory {
+    -registros : AuditoriaAccesoDTO
+    -indicePorId : java.util.Map
+    +guardar(AuditoriaAccesoDTO) : AuditoriaAccesoDTO
+    +buscarPorId(String) : java.util.Optional
+    +buscar(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+    +buscarPorUsuario(String) : java.util.List
+    +buscarPorAccion(String) : java.util.List
+    +listarTodos() : java.util.List
+    +contar() : long
+    +actualizar(AuditoriaAccesoDTO) : void
+    +eliminar(String) : void
+    +vaciar() : void
+    -clonar(AuditoriaAccesoDTO) : AuditoriaAccesoDTO
+  }
+  class ConfiguracionIntegracionRepositoryInMemory {
+    -configuraciones : java.util.Map
+    -estados : java.util.Map
+    -pacientesSincronizados : java.util.Map
+    +ConfiguracionIntegracionRepositoryInMemory()
+    +cargarConfiguracionesIniciales() : void
+    +guardarConfiguracion(ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +buscarConfiguracionPorSistema(String) : java.util.Optional
+    +listarConfiguraciones() : java.util.List
+    +guardarEstadoIntegracion(EstadoIntegracionDTO) : EstadoIntegracionDTO
+    +buscarUltimoEstadoPorSistema(String) : java.util.Optional
+    +listarUltimosEstados() : java.util.List
+    +guardarPacienteSincronizado(PacienteDTO) : PacienteDTO
+    +buscarPacienteSincronizado(String) : java.util.Optional
+    +limpiar() : void
+    -normalizarClaveSistema(String) : String
+    -copiarConfiguracion(ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    -copiarEstado(EstadoIntegracionDTO) : EstadoIntegracionDTO
+    -copiarPaciente(PacienteDTO) : PacienteDTO
+  }
+  class HceClientAdapter {
+    +{static} HEALTH_CHECK_CIP : String
+    -antecedentesPorCip : java.util.Map
+    +HceClientAdapter()
+    +HceClientAdapter(IConfiguracionIntegracionRepository)
+    +registrarAntecedentes(String, String) : void
+    +publicarInformeEnHce(InformeRadiologicoDTO) : boolean
+    +consultarAntecedentesAlergiasHce(String) : String
+  }
+  interface IAuditoriaRepository {
+    +guardar(AuditoriaAccesoDTO) : AuditoriaAccesoDTO
+    +buscarPorId(String) : java.util.Optional
+    +buscar(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+    +buscarPorUsuario(String) : java.util.List
+    +buscarPorAccion(String) : java.util.List
+    +listarTodos() : java.util.List
+    +contar() : long
+    +actualizar(AuditoriaAccesoDTO) : void
+    +eliminar(String) : void
+    +vaciar() : void
+  }
+  interface IConfiguracionIntegracionRepository {
+    +guardarConfiguracion(ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +buscarConfiguracionPorSistema(String) : java.util.Optional
+    +listarConfiguraciones() : java.util.List
+    +guardarEstadoIntegracion(EstadoIntegracionDTO) : EstadoIntegracionDTO
+    +buscarUltimoEstadoPorSistema(String) : java.util.Optional
+    +listarUltimosEstados() : java.util.List
+    +guardarPacienteSincronizado(PacienteDTO) : PacienteDTO
+    +buscarPacienteSincronizado(String) : java.util.Optional
+    +limpiar() : void
+  }
+  interface IPacienteRepository {
+    +guardar(PacienteDTO) : PacienteDTO
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorCip(String) : java.util.Optional
+    +buscarPorDni(String) : java.util.Optional
+    +buscarPorIdOCip(String) : java.util.Optional
+    +listarTodos() : java.util.List
+    +listarActivos() : java.util.List
+    +existePorCip(String) : boolean
+    +existePorDni(String) : boolean
+    +limpiar() : void
+  }
+  interface IUsuarioRepository {
+    +guardar(UsuarioDTO) : UsuarioDTO
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorUsername(String) : java.util.Optional
+    +listarTodos() : java.util.List
+    +listarPorRol(RolUsuario) : java.util.List
+    +existePorUsername(String) : boolean
+    +existePorId(String) : boolean
+    +limpiar() : void
+  }
+  class PacienteRepositoryInMemory {
+    -storage : java.util.Map
+    +guardar(PacienteDTO) : PacienteDTO
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorCip(String) : java.util.Optional
+    +buscarPorDni(String) : java.util.Optional
+    +buscarPorIdOCip(String) : java.util.Optional
+    +listarTodos() : java.util.List
+    +listarActivos() : java.util.List
+    +existePorCip(String) : boolean
+    +existePorDni(String) : boolean
+    +limpiar() : void
+  }
+  class PacsRisClientAdapter {
+    +{static} HEALTH_CHECK_UID : String
+    -estudiosRegistrados : java.util.Set
+    +PacsRisClientAdapter()
+    +PacsRisClientAdapter(IConfiguracionIntegracionRepository)
+    +registrarEstudioDicom(String) : void
+    +validarEstudioDicom(String) : boolean
+    +recuperarSerieDicom(String) : byte[]
+  }
+  class SisAdmisionClientAdapter {
+    +{static} HEALTH_CHECK_CIP : String
+    -censoMaestro : java.util.Map
+    +SisAdmisionClientAdapter()
+    +SisAdmisionClientAdapter(IConfiguracionIntegracionRepository)
+    -precargarCensoBase() : void
+    +registrarPacienteEnCenso(PacienteDTO) : void
+    +sincronizarCensoPaciente(String) : PacienteDTO
+  }
+  class SsoCorporativoClientAdapter {
+    +{static} HEALTH_CHECK_TOKEN : String
+    -directorioTokens : java.util.Map
+    +SsoCorporativoClientAdapter()
+    +SsoCorporativoClientAdapter(IConfiguracionIntegracionRepository)
+    -precargarTokensBase() : void
+    +registrarTokenValido(String, UsuarioDTO) : void
+    +validarTokenFederado(String) : UsuarioDTO
+  }
+  class UsuarioRepositoryInMemory {
+    -storage : java.util.Map
+    +guardar(UsuarioDTO) : UsuarioDTO
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorUsername(String) : java.util.Optional
+    +listarTodos() : java.util.List
+    +listarPorRol(RolUsuario) : java.util.List
+    +existePorUsername(String) : boolean
+    +existePorId(String) : boolean
+    +limpiar() : void
+  }
+}
+
+AuditoriaService ..|> IAuditoriaService
+UsuariosSeguridadService ..|> IUsuariosSeguridadService
+AuditoriaRepositoryInMemory ..|> IAuditoriaRepository
+ConfiguracionIntegracionRepositoryInMemory ..|> IConfiguracionIntegracionRepository
+HceClientAdapter ..|> IHceClient
+PacienteRepositoryInMemory ..|> IPacienteRepository
+PacsRisClientAdapter ..|> IPacsClient
+SisAdmisionClientAdapter ..|> ISisAdmisionClient
+SsoCorporativoClientAdapter ..|> ISsoClient
+UsuarioRepositoryInMemory ..|> IUsuarioRepository
+AccesoDenegadoIntegracionException --|> IntegracionExternaException
+SistemaExternoNoDisponibleException --|> IntegracionExternaException
+TimeoutIntegracionException --|> IntegracionExternaException
+HceClientAdapter --|> AbstractSistemaExternoAdapter
+PacsRisClientAdapter --|> AbstractSistemaExternoAdapter
+SisAdmisionClientAdapter --|> AbstractSistemaExternoAdapter
+SsoCorporativoClientAdapter --|> AbstractSistemaExternoAdapter
+AuditoriaService --> IAuditoriaRepository : auditoriaRepository
+IntegracionSistemasService --> IConfiguracionIntegracionRepository : configuracionRepository
+IntegracionSistemasService --> IUsuarioRepository : usuarioRepository
+IntegracionSistemasService --> IPacienteRepository : pacienteRepository
+IntegracionSistemasService --> ISisAdmisionClient : sisAdmisionClient
+IntegracionSistemasService --> ISsoClient : ssoClient
+IntegracionSistemasService --> IAuditoriaService : auditoriaService
+IntegracionSistemasService --> IPacsClient : pacsClient
+IntegracionSistemasService --> IHceClient : hceClient
+PacienteService --> IPacienteRepository : pacienteRepository
+PacienteService --> ISisAdmisionClient : sisAdmisionClient
+PacienteService --> IAuditoriaService : auditoriaService
+UsuariosSeguridadService --> IUsuarioRepository : usuarioRepository
+UsuariosSeguridadService --> ISsoClient : ssoClient
+UsuariosSeguridadService --> IAuditoriaService : auditoriaService
+UsuariosSeguridadService --> PacienteService : pacienteService
+UsuariosSeguridadService --> IntegracionSistemasService : integracionSistemasService
+AbstractSistemaExternoAdapter --> IConfiguracionIntegracionRepository : configuracionRepository
+AuditoriaController --> IAuditoriaService : auditoriaService
+IntegracionSistemasController --> IUsuariosSeguridadService : usuariosSeguridadService
+PacienteController --> IUsuariosSeguridadService : usuariosSeguridadService
+UsuariosSeguridadController --> IUsuariosSeguridadService : usuariosSeguridadService
+@enduml

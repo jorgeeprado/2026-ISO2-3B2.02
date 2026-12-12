@@ -1,0 +1,61 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 15 | Versión: v0.5.0 | Autor: @jorgeeprado
+skinparam packageStyle rectangle
+
+package "Presentación" {
+  class InformesDicomController {
+    - realizacionInformesService: IRealizacionInformesService
+    + crearBorradorInforme(informe: InformeRadiologicoDTO): InformeRadiologicoDTO
+    + consultarInforme(informeId: String): InformeRadiologicoDTO
+    + firmarInforme(informeId: String, medicoRadiologoId: String, firmaDigitalHash: String): InformeRadiologicoDTO
+    + cargarEstudioEnVisorDicom(studyInstanceUID: String, usuarioId: String, pacienteId: String): byte[]
+  }
+}
+
+package "Dominio" {
+  class RealizacionInformesService
+  class InformeClinicoServiceImpl {
+    - informeRepository: IInformeRadiologicoRepository
+    - pacsClient: IPacsClient
+    - hceClient: IHceClient
+    - auditoriaService: IAuditoriaService
+    - notificacionesService: INotificacionesCalidadService
+    - pendientesPublicacionHce: Queue<String>
+    + crearInforme(informe): InformeRadiologicoDTO
+    + consultarInforme(informeId): InformeRadiologicoDTO
+    + firmarInformeDigitalmente(informeId, medicoRadiologoId, firmaDigitalHash): InformeRadiologicoDTO
+    + cargarSerieDicomVisor(studyInstanceUID, usuarioId, pacienteId): byte[]
+    + reintentarPublicacionesHcePendientes(): int
+  }
+  class InformeNoEncontradoException
+  class EstudioDicomNoValidoException
+}
+
+package "Persistencia" {
+  interface IInformeRadiologicoRepository
+  class InformeRadiologicoRepositoryInMemory
+}
+
+package "Contratos compartidos (modulo-common-interfaces)" {
+  interface IRealizacionInformesService
+  interface IPacsClient
+  interface IHceClient
+  interface IAuditoriaService
+  interface INotificacionesCalidadService
+  class InformeRadiologicoDTO
+  enum EstadoInforme
+}
+
+InformesDicomController --> IRealizacionInformesService
+IRealizacionInformesService <|.. RealizacionInformesService
+RealizacionInformesService --> InformeClinicoServiceImpl
+InformeClinicoServiceImpl --> IInformeRadiologicoRepository
+InformeClinicoServiceImpl --> IPacsClient
+InformeClinicoServiceImpl --> IHceClient
+InformeClinicoServiceImpl --> IAuditoriaService
+InformeClinicoServiceImpl --> INotificacionesCalidadService
+InformeClinicoServiceImpl ..> InformeNoEncontradoException
+InformeClinicoServiceImpl ..> EstudioDicomNoValidoException
+InformeRadiologicoRepositoryInMemory ..|> IInformeRadiologicoRepository
+InformeRadiologicoDTO --> EstadoInforme
+@enduml

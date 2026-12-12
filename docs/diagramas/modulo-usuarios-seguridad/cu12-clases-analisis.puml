@@ -1,0 +1,39 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 3 | Versión: v0.2.0 | Módulo 5: modulo-usuarios-seguridad
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+title CU-12 - Clases de Análisis (BCE): Gestión de Pacientes
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Personal Administrativo" as AdminAdmision #D6EAF8
+actor "Sistema de Admisión\n(SisAdmision)" as SisAdmision <<Sistema Externo>> #FFF2CC
+
+class "ConsolaGestionPacientes" as UI <<boundary>> #D6EAF8
+class "PasarelaSisAdmision" as AdmPort <<boundary>> #FFF2CC
+class "PasarelaAuditoria" as AudPort <<boundary>> #FFF2CC
+class "GestorPacientes" as Ctrl <<control>> #D5E8D4
+class "Paciente" as Ent <<entity>> #D5E8D4 {
+  id : String
+  cip : String
+  dni : String
+  nombre : String
+  apellidos : String
+  fechaNacimiento : LocalDate
+  telefono : String
+  email : String
+  activo : boolean
+}
+
+AdminAdmision -- UI
+UI --> Ctrl : alta / modificación /\nbaja lógica / consulta
+Ctrl --> Ent : valida datos, genera CIP\ny aplica baja lógica (RN-08)
+Ctrl --> AdmPort : sincroniza censo si no\nexiste localmente
+AdmPort -- SisAdmision
+Ctrl --> AudPort : registra acceso clínico\nsíncrono (CU-19 / RN-07)
+
+note bottom of UI
+  Colores por capa:
+  Presentación (#D6EAF8) | Interfaces (#FFF2CC) | Dominio (#D5E8D4)
+end note
+@enduml

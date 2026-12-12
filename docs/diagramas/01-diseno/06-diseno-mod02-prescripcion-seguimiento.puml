@@ -1,0 +1,147 @@
+@startuml
+' Actualizado el 09/12/2026 por Inés Ballesteros (@Neesii): RBAC y auditoría en el Módulo 2 (D-054, #99)
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 06. Diseño - Módulo 2 Prescripción y Seguimiento
+
+package "es.uclm.esi.iso2.sescam.prescripcion.presentacion" {
+  class PrescripcionController {
+    -prescripcionService : IPrescripcionService
+    -prescripcionAutorizada : IPrescripcionAutorizadaService
+    +PrescripcionController(IPrescripcionService)
+    +PrescripcionController(IPrescripcionAutorizadaService)
+    +prescribirPrueba(String, SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(String, SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSeguimientoPaciente(String, String) : java.util.List
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface IPrescripcionService {
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+  }
+  interface IUsuariosSeguridadService {
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +verificarPermiso(String, String) : boolean
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+  }
+  interface IAuditoriaService {
+    +registrarAccesoClinico(String, String, String, String, String) : void
+    +consultarAuditorias(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.prescripcion.dominio" {
+  interface IPrescripcionAutorizadaService {
+    +prescribirPrueba(String, SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(String, SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSeguimientoPaciente(String, String) : java.util.List
+  }
+  class PacienteNoEncontradoException {
+    +PacienteNoEncontradoException(String)
+  }
+  class Prescripcion {
+    -id : String
+    -pacienteId : String
+    -medicoPrescriptorId : String
+    -tipoPruebaId : String
+    -prioridad : Prioridad
+    -indicacionClinica : String
+    -justificacionDiagnostica : String
+    -fechaSolicitud : java.time.LocalDateTime
+    -estado : EstadoSolicitud
+    -seguimientoPeriodico : boolean
+    -periodicidadMeses : Integer
+    +Prescripcion(String, String, String, String, Prioridad, String, String, java.time.LocalDateTime, EstadoSolicitud, boolean, Integer)
+    +{static} desdeDTO(SolicitudPruebaDTO) : Prescripcion
+    +aDTO() : SolicitudPruebaDTO
+    +isSeguimientoPeriodico() : boolean
+  }
+  class PrescripcionNoEncontradaException {
+    +PrescripcionNoEncontradaException(String)
+  }
+  class PrescripcionService {
+    -repositorio : IPrescripcionRepository
+    -usuariosService : IUsuariosSeguridadService
+    -auditoriaService : IAuditoriaService
+    +PrescripcionService(IPrescripcionRepository, IUsuariosSeguridadService)
+    +PrescripcionService(IPrescripcionRepository, IUsuariosSeguridadService, IAuditoriaService)
+    +prescribirPrueba(String, SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(String, SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSeguimientoPaciente(String, String) : java.util.List
+    +prescribirPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    +prescribirSeguimientoPeriodico(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    +consultarSolicitud(String) : SolicitudPruebaDTO
+    +listarSolicitudesPorPaciente(String) : java.util.List
+    +listarSolicitudesPorMedico(String) : java.util.List
+    +autogenerarSiguienteCicloSeguimiento(String) : SolicitudPruebaDTO
+    -existeCicloPosterior(Prescripcion, java.time.LocalDateTime) : boolean
+    -exigirAuditoria() : IAuditoriaService
+    -autorizar(IAuditoriaService, String, String, String) : void
+    -denegar(IAuditoriaService, String, String, String) : void
+    -exigirPrescriptor(String, SolicitudPruebaDTO) : void
+    -prepararPrueba(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    -prepararSeguimiento(SolicitudPruebaDTO, int) : SolicitudPruebaDTO
+    -persistir(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    -construirNuevaPrescripcion(SolicitudPruebaDTO, boolean, Integer) : SolicitudPruebaDTO
+    -validarSolicitud(SolicitudPruebaDTO) : void
+    -validarPaciente(String) : void
+    -estaActiva(Prescripcion) : boolean
+    -validarTextoObligatorio(String, String) : void
+    -estaInformado(String) : boolean
+  }
+  class SeguimientoNoValidoException {
+    +SeguimientoNoValidoException(String)
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.prescripcion.persistencia" {
+  interface IPrescripcionRepository {
+    +guardar(Prescripcion) : Prescripcion
+    +buscarPorId(String) : java.util.Optional
+    +listarPorPaciente(String) : java.util.List
+    +listarPorMedico(String) : java.util.List
+    +listarTodos() : java.util.List
+    +limpiar() : void
+  }
+  class PrescripcionRepositoryInMemory {
+    -storage : java.util.Map
+    +guardar(Prescripcion) : Prescripcion
+    +buscarPorId(String) : java.util.Optional
+    +listarPorPaciente(String) : java.util.List
+    +listarPorMedico(String) : java.util.List
+    +listarTodos() : java.util.List
+    +limpiar() : void
+  }
+}
+
+IPrescripcionAutorizadaService --|> IPrescripcionService
+PrescripcionService ..|> IPrescripcionAutorizadaService
+PrescripcionRepositoryInMemory ..|> IPrescripcionRepository
+PrescripcionService --> IPrescripcionRepository : repositorio
+PrescripcionService --> IUsuariosSeguridadService : usuariosService
+PrescripcionService --> IAuditoriaService : auditoriaService
+PrescripcionController --> IPrescripcionService : prescripcionService
+PrescripcionController --> IPrescripcionAutorizadaService : prescripcionAutorizada
+@enduml

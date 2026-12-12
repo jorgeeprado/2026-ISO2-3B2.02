@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.sescam.informes.dominio;
 
 import es.uclm.esi.iso2.sescam.common.dto.InformeRadiologicoDTO;
 import es.uclm.esi.iso2.sescam.common.dto.NotificacionDTO;
+import es.uclm.esi.iso2.sescam.common.dto.PacienteDTO;
 import es.uclm.esi.iso2.sescam.common.enums.EstadoInforme;
 import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
 import es.uclm.esi.iso2.sescam.common.interfaces.INotificacionesCalidadService;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -113,6 +115,18 @@ class InformeClinicoServiceImplTest {
         InformeRadiologicoDTO invalido = borradorValido(false);
         invalido.setStudyInstanceUID("UID-INEXISTENTE");
         assertThrows(EstudioDicomNoValidoException.class, () -> service.crearInforme(invalido));
+    }
+
+    @Test
+    @DisplayName("Un estudio DICOM no válido es un error de entrada (IllegalArgumentException) que el cliente traduce a 400")
+    void testEstudioDicomNoValidoEsErrorDeEntrada() {
+        when(pacsClientMock.validarEstudioDicom("UID-INEXISTENTE")).thenReturn(false);
+        InformeRadiologicoDTO invalido = borradorValido(false);
+        invalido.setStudyInstanceUID("UID-INEXISTENTE");
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> service.crearInforme(invalido));
+        assertInstanceOf(EstudioDicomNoValidoException.class, ex);
+        assertTrue(ex.getMessage().contains("UID-INEXISTENTE"));
     }
 
     @Test
@@ -228,6 +242,88 @@ class InformeClinicoServiceImplTest {
     }
 
     @Test
+    @DisplayName("RN-06 / D-053: la alerta critica sale antes que la publicacion en HCE y que el aviso al paciente")
+    void testAlertaCriticaSeEmiteAntesQueHceYAviso() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        when(hceClientMock.publicarInformeEnHce(any())).thenReturn(true);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(true));
+
+        service.firmarInformeDigitalmente(creado.getId(), "RAD-22", "SHA256-ORDEN");
+
+        InOrder orden = inOrder(notificacionesServiceMock, hceClientMock);
+        orden.verify(notificacionesServiceMock).emitirAlertaHallazgoCritico(
+                "MED-PRES-1", creado.getId(), "Lesion nodular en lobulo superior derecho");
+        orden.verify(hceClientMock).publicarInformeEnHce(any(InformeRadiologicoDTO.class));
+        orden.verify(notificacionesServiceMock).notificarInformeDisponible("PAC-10", creado.getId());
+    }
+
+    @Test
+    @DisplayName("RN-06 / D-053: si falla el aviso al paciente la alerta critica ya ha salido y el fallo se audita y se propaga")
+    void testFalloDelAvisoNoImpideLaAlertaCritica() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        when(hceClientMock.publicarInformeEnHce(any())).thenReturn(true);
+        RuntimeException falloAviso = new IllegalStateException("No hay canales de notificación configurados");
+        when(notificacionesServiceMock.notificarInformeDisponible(anyString(), anyString())).thenThrow(falloAviso);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(true));
+
+        RuntimeException error = assertThrows(RuntimeException.class,
+                () -> service.firmarInformeDigitalmente(creado.getId(), "RAD-22", "SHA256-AVISO"));
+
+        assertSame(falloAviso, error);
+        verify(notificacionesServiceMock).emitirAlertaHallazgoCritico(
+                "MED-PRES-1", creado.getId(), "Lesion nodular en lobulo superior derecho");
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "AVISO_CU02_FALLIDO", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
+        assertEquals(EstadoInforme.FIRMADO, repository.buscarPorId(creado.getId()).orElseThrow().getEstado());
+    }
+
+    @Test
+    @DisplayName("D-033 / D-053: si falla la alerta critica se publica en HCE y se avisa al paciente, y se propaga el fallo de la alerta")
+    void testFalloDeLaAlertaCriticaNoImpideHceNiAviso() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        when(hceClientMock.publicarInformeEnHce(any())).thenReturn(true);
+        RuntimeException falloAlerta = new RuntimeException("Canal de alerta caido");
+        when(notificacionesServiceMock.emitirAlertaHallazgoCritico(anyString(), anyString(), anyString()))
+                .thenThrow(falloAlerta);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(true));
+
+        RuntimeException error = assertThrows(RuntimeException.class,
+                () -> service.firmarInformeDigitalmente(creado.getId(), "RAD-22", "SHA256-ALERTA"));
+
+        assertSame(falloAlerta, error);
+        assertEquals(0, error.getSuppressed().length);
+        verify(hceClientMock).publicarInformeEnHce(any(InformeRadiologicoDTO.class));
+        verify(notificacionesServiceMock).notificarInformeDisponible("PAC-10", creado.getId());
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "ALERTA_CU24_FALLIDA", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
+        verify(auditoriaServiceMock, never()).registrarAccesoClinico(
+                anyString(), anyString(), eq("AVISO_CU02_FALLIDO"), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("D-033 / D-053: si fallan la alerta y el aviso se propaga el de la alerta con el del aviso como suprimido")
+    void testFallanAlertaYAvisoSePropagaElDeLaAlerta() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        when(hceClientMock.publicarInformeEnHce(any())).thenReturn(true);
+        RuntimeException falloAlerta = new RuntimeException("Alerta no entregada");
+        RuntimeException falloAviso = new RuntimeException("Aviso no entregado");
+        when(notificacionesServiceMock.emitirAlertaHallazgoCritico(anyString(), anyString(), anyString()))
+                .thenThrow(falloAlerta);
+        when(notificacionesServiceMock.notificarInformeDisponible(anyString(), anyString())).thenThrow(falloAviso);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(true));
+
+        RuntimeException error = assertThrows(RuntimeException.class,
+                () -> service.firmarInformeDigitalmente(creado.getId(), "RAD-22", "SHA256-AMBOS"));
+
+        assertSame(falloAlerta, error);
+        assertArrayEquals(new Throwable[]{falloAviso}, error.getSuppressed());
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "ALERTA_CU24_FALLIDA", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "RAD-22", "PAC-10", "AVISO_CU02_FALLIDO", "INFORME_DICOM:" + creado.getId(), "MODULO-3-INFORMES");
+    }
+
+    @Test
     @DisplayName("Visor DICOM: debe recuperar serie del PACS y auditar acceso; rechazar estudios invalidos o vacios")
     void testCargarSerieDicomVisor() {
         byte[] dicomBytes = new byte[]{1, 2, 3, 4};
@@ -305,25 +401,79 @@ class InformeClinicoServiceImplTest {
     }
 
     @Test
-    @DisplayName("CU-03 / RN-05: Debe validar permiso RBAC CONSULTAR_HISTORIAL si IUsuariosSeguridadService esta inyectado")
+    @DisplayName("CU-03 / RN-05 / RNF-05 / IHceClient: RBAC, aislamiento entre pacientes, desacople PAC-USU y consulta HCE resiliente")
     void testConsultarHistorialValidacionRBAC() {
         IUsuariosSeguridadService rbacMock = mock(IUsuariosSeguridadService.class);
         InformeClinicoServiceImpl conRbac = new InformeClinicoServiceImpl(
-                repository, pacsClientMock, auditoriaServiceMock, null, null, rbacMock, FIXED_CLOCK);
+                repository, pacsClientMock, auditoriaServiceMock, null, hceClientMock, rbacMock, FIXED_CLOCK);
 
         repository.guardar(new InformeRadiologicoDTO(
                 "INF-OK", "C1", "PAC-10", "M1", "R1", "UID-1",
                 LocalDateTime.of(2026, 11, 20, 9, 0), LocalDateTime.of(2026, 11, 20, 11, 0),
                 "Hallazgo", "Conclusion", false, EstadoInforme.FIRMADO, "H1"));
 
+        // Médico hereda CONSULTAR_HISTORIAL (RN-05) y además tiene CONSULTAR_HISTORIAL_CLINICO
         when(rbacMock.verificarPermiso("MED-1", "CONSULTAR_HISTORIAL")).thenReturn(true);
+        when(rbacMock.verificarPermiso("MED-1", "CONSULTAR_HISTORIAL_CLINICO")).thenReturn(true);
+        // Administrativo carece de CONSULTAR_HISTORIAL
         when(rbacMock.verificarPermiso("ADM-1", "CONSULTAR_HISTORIAL")).thenReturn(false);
+        // Otro paciente tiene CONSULTAR_HISTORIAL pero NO CONSULTAR_HISTORIAL_CLINICO
+        when(rbacMock.verificarPermiso("PAC-99", "CONSULTAR_HISTORIAL")).thenReturn(true);
+        when(rbacMock.verificarPermiso("PAC-99", "CONSULTAR_HISTORIAL_CLINICO")).thenReturn(false);
+
+        PacienteDTO pac10 = new PacienteDTO();
+        pac10.setId("PAC-10");
+        pac10.setCip("CIP-10");
+        when(rbacMock.obtenerPaciente("PAC-10")).thenReturn(pac10);
+        when(hceClientMock.consultarAntecedentesAlergiasHce("CIP-10")).thenReturn("Alergia a penicilina");
 
         List<InformeRadiologicoDTO> res = conRbac.consultarHistorialPruebas("PAC-10", "MED-1");
         assertEquals(1, res.size());
+        assertEquals("Alergia a penicilina", conRbac.consultarAntecedentesHcePaciente("PAC-10").orElse(null));
+        verify(hceClientMock).consultarAntecedentesAlergiasHce("CIP-10");
+        verify(auditoriaServiceMock).registrarAccesoClinico(
+                "MED-1", "PAC-10", "LECTURA_HCE", "HCE_ANTECEDENTES:CIP-10", "MODULO-3-INFORMES");
         verify(auditoriaServiceMock).registrarAccesoClinico(
                 "MED-1", "PAC-10", "LECTURA", "HISTORIA_CLINICA:PAC-10", "MODULO-3-INFORMES");
 
+        // Bloqueo RBAC administrativo
         assertThrows(SecurityException.class, () -> conRbac.consultarHistorialPruebas("PAC-10", "ADM-1"));
+        // Bloqueo RNF-05: un paciente no puede consultar historial ajeno
+        assertThrows(SecurityException.class, () -> conRbac.consultarHistorialPruebas("PAC-10", "PAC-99"));
+
+        // Desacople de identidad PAC-10 <-> USU-10 en llamada de 1 argumento + HCE resiliente ante caída
+        conRbac.registrarVinculoPacienteUsuario("PAC-10", "USU-10");
+        when(rbacMock.verificarPermiso("USU-10", "CONSULTAR_HISTORIAL")).thenReturn(true);
+        when(rbacMock.verificarPermiso("USU-10", "CONSULTAR_HISTORIAL_CLINICO")).thenReturn(false);
+        when(hceClientMock.consultarAntecedentesAlergiasHce("CIP-10")).thenThrow(new IllegalStateException("HCE caída"));
+
+        List<InformeRadiologicoDTO> propio = conRbac.consultarHistorialPruebas("PAC-10");
+        assertEquals(1, propio.size());
+        assertEquals("HCE_NO_DISPONIBLE", conRbac.consultarAntecedentesHcePaciente("PAC-10").orElse(null));
+    }
+
+    @Test
+    @DisplayName("CU-09 / RNF-07: Debe encolar informes si HCE falla o rechaza publicación y sincronizar al reintentar")
+    void testColaReintentosHceEnFirma() {
+        when(pacsClientMock.validarEstudioDicom(anyString())).thenReturn(true);
+        InformeRadiologicoDTO creado = service.crearInforme(borradorValido(false));
+
+        // 1. HCE lanza excepción al firmar: el informe queda firmado igualmente y entra en cola de reintentos
+        when(hceClientMock.publicarInformeEnHce(any())).thenThrow(new IllegalStateException("Timeout HCE"));
+        InformeRadiologicoDTO firmado = service.firmarInformeDigitalmente(creado.getId(), "RAD-1", "SHA-HCE");
+        assertEquals(EstadoInforme.FIRMADO, firmado.getEstado());
+        assertTrue(service.estaPendienteSincronizacionHce(firmado.getId()));
+        assertEquals(1, service.obtenerInformesPendientesHce().size());
+
+        // 2. Primer reintento devuelve false: sigue pendiente
+        doReturn(false).when(hceClientMock).publicarInformeEnHce(any());
+        assertEquals(0, service.reintentarPublicacionesHcePendientes());
+        assertTrue(service.estaPendienteSincronizacionHce(firmado.getId()));
+
+        // 3. Segundo reintento HCE recuperada devuelve true: sale de cola
+        doReturn(true).when(hceClientMock).publicarInformeEnHce(any());
+        assertEquals(1, service.reintentarPublicacionesHcePendientes());
+        assertFalse(service.estaPendienteSincronizacionHce(firmado.getId()));
+        assertTrue(service.obtenerInformesPendientesHce().isEmpty());
     }
 }

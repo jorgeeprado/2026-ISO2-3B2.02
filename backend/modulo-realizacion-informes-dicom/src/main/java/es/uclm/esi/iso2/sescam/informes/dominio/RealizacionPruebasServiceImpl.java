@@ -1,10 +1,12 @@
 package es.uclm.esi.iso2.sescam.informes.dominio;
 
 import es.uclm.esi.iso2.sescam.common.dto.RegistroRealizacionDTO;
+import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
 import es.uclm.esi.iso2.sescam.common.ports.IPacsClient;
 import es.uclm.esi.iso2.sescam.informes.persistencia.IRegistroRealizacionRepository;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -12,20 +14,32 @@ import java.util.UUID;
 /**
  * Servicio de dominio que implementa la lógica de negocio para documentar la realización técnica
  * y clínica de pruebas radiológicas (CU-10 / RF-10).
- * Integra la verificación de consentimiento obligatorio (RN-04) y la validación DICOM en RIS/PACS.
+ * Integra la verificación de consentimiento obligatorio (RN-04), la validación DICOM en RIS/PACS
+ * y la auditoría síncrona en IAuditoriaService (RN-07).
  */
 public class RealizacionPruebasServiceImpl {
+
+    private static final String ORIGEN_MODULO = "MODULO-3-REALIZACION";
 
     private final IRegistroRealizacionRepository registroRepository;
     private final ConsentimientoService consentimientoService;
     private final IPacsClient pacsClient;
+    private final IAuditoriaService auditoriaService;
 
     public RealizacionPruebasServiceImpl(IRegistroRealizacionRepository registroRepository,
                                          ConsentimientoService consentimientoService,
                                          IPacsClient pacsClient) {
+        this(registroRepository, consentimientoService, pacsClient, null);
+    }
+
+    public RealizacionPruebasServiceImpl(IRegistroRealizacionRepository registroRepository,
+                                         ConsentimientoService consentimientoService,
+                                         IPacsClient pacsClient,
+                                         IAuditoriaService auditoriaService) {
         this.registroRepository = Objects.requireNonNull(registroRepository, "El repositorio de registros no puede ser nulo");
         this.consentimientoService = Objects.requireNonNull(consentimientoService, "El servicio de consentimiento no puede ser nulo");
         this.pacsClient = Objects.requireNonNull(pacsClient, "El cliente PACS no puede ser nulo");
+        this.auditoriaService = auditoriaService;
     }
 
     /**
@@ -53,20 +67,22 @@ public class RealizacionPruebasServiceImpl {
                     + "] no existe o no es válido en el servidor central PACS");
         }
 
-        // 2. Regla de Negocio RN-04: Bloqueo por consentimiento y cuestionario de seguridad previo
-        boolean requiereConsentimiento = registro.isContrasteAdministrado() || esResonanciaMagnetica;
-        if (requiereConsentimiento) {
-            boolean consentimientoValido = false;
-            if (pacienteId != null && tipoPruebaId != null) {
-                consentimientoValido = consentimientoService.validarConsentimientoPrevio(pacienteId, tipoPruebaId);
-            } else {
-                consentimientoValido = registro.isConsentimientoPrevioValidado();
-            }
+        String pacEfectivo = !isBlank(pacienteId) ? pacienteId : registro.getPacienteId();
+        String tipoEfectivo = !isBlank(tipoPruebaId) ? tipoPruebaId : registro.getTipoPruebaId();
+        boolean esRM = esResonanciaMagnetica || registro.isResonanciaMagnetica() || esTipoPruebaRm(tipoEfectivo);
 
+        // 2. Regla de Negocio RN-04: Bloqueo por consentimiento y cuestionario de seguridad previo
+        boolean requiereConsentimiento = registro.isContrasteAdministrado() || esRM;
+        if (requiereConsentimiento) {
+            if (isBlank(pacEfectivo) || isBlank(tipoEfectivo)) {
+                throw new ConsentimientoRequeridoException("Bloqueo de seguridad asistencial (RN-04): "
+                        + "Es obligatorio indicar pacienteId y tipoPruebaId para validar el consentimiento informado.");
+            }
+            boolean consentimientoValido = consentimientoService.validarConsentimientoPrevio(pacEfectivo, tipoEfectivo);
             if (!consentimientoValido) {
                 throw new ConsentimientoRequeridoException("Bloqueo de seguridad asistencial (RN-04): "
                         + "No consta consentimiento informado firmado y checklist de seguridad apto para el paciente ["
-                        + pacienteId + "] y prueba [" + tipoPruebaId + "]. Imposible documentar prueba con contraste o RM.");
+                        + pacEfectivo + "] y prueba [" + tipoEfectivo + "]. Imposible documentar prueba con contraste o RM.");
             }
             registro.setConsentimientoPrevioValidado(true);
         }
@@ -78,24 +94,44 @@ public class RealizacionPruebasServiceImpl {
         if (registro.getFechaHoraEjecucion() == null) {
             registro.setFechaHoraEjecucion(LocalDateTime.now());
         }
+        if (!isBlank(pacEfectivo)) {
+            registro.setPacienteId(pacEfectivo);
+        }
+        if (!isBlank(tipoEfectivo)) {
+            registro.setTipoPruebaId(tipoEfectivo);
+        }
+        if (esRM) {
+            registro.setResonanciaMagnetica(true);
+        }
 
-        // 4. Mapeo a entidad de dominio y persistencia
+        // 4. Mapeo a entidad de dominio, persistencia y auditoría síncrona (RN-07)
         RegistroRealizacion entidad = RegistroRealizacion.desdeDTO(registro);
-        entidad.setPacienteId(pacienteId);
-        entidad.setTipoPruebaId(tipoPruebaId);
-
         RegistroRealizacion guardada = registroRepository.guardar(entidad);
+        if (auditoriaService != null) {
+            auditoriaService.registrarAccesoClinico(
+                    guardada.getMedicoRadiologoId(),
+                    guardada.getPacienteId(),
+                    "CREACION",
+                    "REALIZACION_PRUEBA:" + guardada.getId(),
+                    ORIGEN_MODULO
+            );
+        }
         return guardada.aDTO();
     }
 
     /**
      * Sobrecarga para registrar una realización delegada directamente desde el contrato general IRealizacionInformesService.
+     * Preserva la validación completa de RN-04 utilizando los metadatos del DTO sin degradar parámetros a nulos.
      *
      * @param registro DTO con los datos de realización.
      * @return El registro persistido.
      */
     public RegistroRealizacionDTO registrarRealizacionPrueba(RegistroRealizacionDTO registro) {
-        return registrarRealizacion(registro, null, null, false);
+        if (registro == null) {
+            throw new IllegalArgumentException("El registro de realizacion no puede ser nulo");
+        }
+        boolean esRM = registro.isResonanciaMagnetica() || esTipoPruebaRm(registro.getTipoPruebaId());
+        return registrarRealizacion(registro, registro.getPacienteId(), registro.getTipoPruebaId(), esRM);
     }
 
     /**
@@ -134,6 +170,18 @@ public class RealizacionPruebasServiceImpl {
         if (r.getDosisRadiacionMgy() < 0.0) {
             throw new IllegalArgumentException("La dosis de radiacion administrada no puede ser negativa");
         }
+    }
+
+    private static boolean esTipoPruebaRm(String tipoPruebaId) {
+        if (isBlank(tipoPruebaId)) {
+            return false;
+        }
+        String norm = tipoPruebaId.trim().toUpperCase(Locale.ROOT);
+        return norm.startsWith("RM") || norm.contains("-RM") || norm.contains("_RM");
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }
 

@@ -1,0 +1,57 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 15 | Versión: v0.5.0 | Autor: @jorgeeprado
+autonumber
+
+actor "Médico Radiólogo" as Medico
+participant "InformesDicomController" as Ctrl
+participant "InformeClinicoServiceImpl" as Svc
+participant "IPacsClient" as PACS
+participant "IInformeRadiologicoRepository" as Repo
+participant "IHceClient" as HCE
+participant "IAuditoriaService" as Aud
+participant "INotificacionesCalidadService" as Notif
+
+== 1. Creación de borrador y visor DICOM (RNF-02) ==
+Medico -> Ctrl : crearBorradorInforme(informe)
+Ctrl -> Svc : crearInforme(informe)
+Svc -> PACS : validarEstudioDicom(studyInstanceUID)
+PACS --> Svc : true
+Svc -> HCE : consultarAntecedentesAlergiasHce(claveHce)
+HCE --> Svc : antecedentes (tolerancia RNF-07)
+Svc -> Repo : guardar(informe [BORRADOR / PENDIENTE_FIRMA])
+Svc -> Aud : registrarAccesoClinico(radiologoId, pacienteId, "CREACION", "INFORME_CLINICO:"+id, origen)
+Svc --> Ctrl : borrador creado
+
+Medico -> Ctrl : cargarEstudioEnVisorDicom(studyInstanceUID, usuarioId, pacienteId)
+Ctrl -> Svc : cargarSerieDicomVisor(studyInstanceUID, usuarioId, pacienteId)
+Svc -> PACS : validarEstudioDicom(studyInstanceUID) + recuperarSerieDicom(studyInstanceUID)
+PACS --> Svc : byte[] serieDicom
+Svc -> Aud : registrarAccesoClinico(usuarioId, pacienteId, "LECTURA_DICOM", "ESTUDIO_DICOM:"+studyInstanceUID, origen)
+Svc --> Ctrl : byte[]
+
+== 2. Firma digital, HCE resiliente y extensión CU-24 (RN-06) ==
+Medico -> Ctrl : firmarInforme(informeId, medicoRadiologoId, firmaDigitalHash)
+Ctrl -> Svc : firmarInformeDigitalmente(informeId, medicoRadiologoId, firmaDigitalHash)
+Svc -> Repo : buscarPorId(informeId)
+Repo --> Svc : informe
+Svc -> Svc : fija EstadoInforme.FIRMADO, fechaFirma y hash SHA-256
+Svc -> Repo : guardar(informe)
+Svc -> Aud : registrarAccesoClinico(medicoRadiologoId, pacienteId, "FIRMA", "INFORME_CLINICO:"+id, origen)
+
+opt hallazgoCritico == true (CU-24 / RN-06)
+  Svc -> Notif : emitirAlertaHallazgoCritico(medicoPrescriptorId, informeId, detalle)
+  Notif --> Svc : alerta prioritaria emitida
+end
+
+Svc -> HCE : publicarInformeEnHce(firmado)
+alt HCE disponible
+  HCE --> Svc : true
+  Svc -> Aud : registrarAccesoClinico(..., "PUBLICACION_HCE", ...)
+else HCE no disponible / fallo (RNF-07)
+  Svc -> Svc : encolarPendienteHce(firmado)
+  Svc -> Aud : registrarAccesoClinico(..., "SYNC_PENDIENTE_HCE", ...)
+end
+
+Svc -> Notif : notificarInformeDisponible(pacienteId, informeId)
+Svc --> Ctrl : InformeRadiologicoDTO firmado
+@enduml

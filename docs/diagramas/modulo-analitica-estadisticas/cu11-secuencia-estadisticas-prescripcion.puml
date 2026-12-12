@@ -1,0 +1,35 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 22 | Versión: v0.4.0 | Autor: @javiglr
+actor "Médico" as Medico
+participant AnaliticaEstadisticasController as Controller
+participant AnaliticaEstadisticasServiceImpl as Service
+participant IEstadisticasRepositorio as Repositorio
+participant ICatalogoConfiguracionService as Catalogo
+
+Medico -> Controller : consultarEstadisticasPrescripcionMedico(medicoId)
+alt medicoId nulo o vacío
+  Controller --> Medico : IllegalArgumentException
+else medicoId válido
+  Controller -> Service : consultarEstadisticasPrescripcionMedico(medicoId)
+  Service -> Repositorio : buscarSolicitudesPorMedico(medicoId)
+  Repositorio --> Service : List<SolicitudPruebaDTO>
+  Service -> Service : filtrar en espera\n(PENDIENTE_CITACION o CITADA)
+  Service -> Service : calcularMediaEspera(enEspera, ahora)
+  Service -> Service : calcularEsperaPorPrioridad(enEspera, ahora)
+  Service -> Service : contarPorPrioridad(solicitudes)
+  loop por cada tipo de prueba distinto
+    Service -> Catalogo : obtenerTipoPrueba(tipoPruebaId)
+    Catalogo --> Service : PruebaCatalogoDTO (modalidad)
+    Service -> Repositorio : registrarModalidadTipoPrueba(tipoPruebaId, modalidad)
+  end
+  Service -> Service : adherencia = seguimientos COMPLETADA / seguimientos
+  Service --> Controller : Map de métricas
+  Controller --> Medico : estadísticas de prescripción
+end
+
+note over Service, Catalogo
+  Si el catálogo no devuelve el tipo o su modalidad,
+  o una solicitud en espera no tiene fecha o la tiene futura,
+  se lanza IllegalStateException.
+end note
+@enduml

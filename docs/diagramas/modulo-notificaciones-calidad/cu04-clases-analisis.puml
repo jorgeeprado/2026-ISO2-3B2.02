@@ -1,0 +1,30 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 20 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title CU-04 - Clases de análisis BCE (It. 20, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+allowmixing
+
+actor "PACIENTE / MEDICO" as Usuario
+
+class "FormularioIncidenciasEncuestas" as UI <<boundary>>
+class "PasarelaPermisos" as Permisos <<boundary>>
+class "PasarelaCitas" as Citas <<boundary>>
+class "PasarelaAuditoria" as Auditoria <<boundary>>
+class "GestorIncidencias" as Ctrl <<control>>
+class "Incidencia" as Inc <<entity>> {
+  id : String
+  pacienteId : String
+  citaId : String
+  tipo : TipoIncidencia
+  descripcion : String
+  puntuacionSatisfaccion : Integer
+  fechaRegistro : LocalDateTime
+  registradaPor : String
+}
+
+Usuario -- UI
+UI --> Ctrl : registrar / consultar
+Ctrl --> Inc : registra y consulta (una encuesta por cita)
+Ctrl --> Permisos : verifica permiso (CU-18)
+Ctrl --> Citas : verifica la cita
+Ctrl --> Auditoria : traza datos clínicos (CU-19, RN-07)
+@enduml

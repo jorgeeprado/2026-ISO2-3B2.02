@@ -1,0 +1,40 @@
+@startuml
+' Fase PUD: Construcción (revisado en Transición, It. N) | Iteración: 5 | Versión: v0.5.0 | Módulo 2: modulo-prescripcion-seguimiento | Autor: Inés Ballesteros (@Neesii) | Fecha: 09/12/2026 | Issue: #99 | ADR: D-054
+title CU-06 - Casos de Uso: Prescribir prueba diagnóstica puntual
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Médico" as Medico #D6EAF8
+actor "Paciente" as Paciente #D6EAF8
+actor "Administrativo de Admisión" as Admin #D6EAF8
+actor "Auditoría (Módulo 5)" as Auditoria <<Sistema>> #FFF2CC
+Medico --|> Paciente : RN-05
+
+rectangle "Módulo 2: Prescripción y Seguimiento" {
+  usecase "CU-06: Prescribir prueba\ndiagnóstica puntual" as UC06
+  usecase "Verificar permiso RBAC\nPRESCRIBIR_PRUEBA (RNF-05)" as RBAC
+  usecase "Registrar prescripción\n(RN-07 / RNF-06)" as AUD
+}
+
+Medico --> UC06
+UC06 ..> RBAC : <<include>>
+UC06 ..> AUD : <<include>>
+AUD --> Auditoria
+
+note right of UC06
+  Reglas aplicadas:
+  - Datos obligatorios: paciente, médico, tipo de prueba,
+    indicación, justificación y prioridad.
+  - El paciente debe existir y estar activo (RN-08).
+  - El médico solo prescribe en su propio nombre (no repudio).
+  - Estado inicial: PENDIENTE_CITACION.
+  - La solicitud queda disponible para Citas (CU-13 / CU-15).
+end note
+
+note bottom of Admin
+  Paciente, Administrativo y Admin. de sistema
+  carecen de PRESCRIBIR_PRUEBA: el intento se
+  deniega y se audita.
+end note
+@enduml

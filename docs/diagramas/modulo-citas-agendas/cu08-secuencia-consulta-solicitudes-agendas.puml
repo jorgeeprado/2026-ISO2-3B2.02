@@ -1,0 +1,34 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 10 | Versión: v0.3.0 | Módulo 1: modulo-citas-agendas | Autor: @pedrodlafuente
+title CU-08 - Secuencia: Consulta de solicitudes de un médico y huecos libres
+autonumber
+skinparam shadowing false
+
+actor "Médico" as Med
+participant "ConsultaSolicitudesAgendasController" as Ctrl #D6EAF8
+participant "ConsultaSolicitudesAgendasServiceImpl" as Svc #D5E8D4
+participant "IPrescripcionService" as Pres #FFF2CC
+participant "DisponibilidadAgendaService" as Disp #FFF2CC
+
+== 1. Solicitudes del médico ==
+Med -> Ctrl : consultarSolicitudesPorMedico(medicoId)
+Ctrl -> Svc : consultarSolicitudesPorMedico(medicoId)
+Svc -> Svc : validarTexto(medicoId)
+Svc -> Pres : listarSolicitudesPorMedico(medicoId)
+Pres --> Svc : List<SolicitudPruebaDTO>
+alt lista nula
+  Svc --> Ctrl : IllegalStateException
+else lista válida
+  Svc -> Svc : copiarSolicitud(s) por cada solicitud
+  Svc --> Ctrl : List<SolicitudPruebaDTO> (copias)
+end
+Ctrl --> Med : solicitudes y su estado
+
+== 2. Agendas disponibles ==
+Med -> Svc : consultarAgendasDisponibles(tipoRecurso, idRecurso, fecha)
+note right of Med : Operación del servicio;\nel controlador actual solo expone\nconsultarSolicitudesPorMedico.
+Svc -> Svc : validar tipoRecurso, idRecurso y fecha
+Svc -> Disp : consultarHuecosLibres(tipoRecurso, idRecurso, fecha)
+Disp --> Svc : List<TurnoAgendaDTO> LIBRES
+Svc --> Med : List.copyOf(huecos)
+@enduml

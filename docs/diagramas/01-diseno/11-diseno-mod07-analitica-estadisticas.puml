@@ -1,0 +1,132 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 11. Diseño - Módulo 7 Analítica y Estadísticas
+
+package "es.uclm.esi.iso2.sescam.analitica.presentacion" {
+  class AnaliticaEstadisticasController {
+    -service : IAnaliticaEstadisticasService
+    +AnaliticaEstadisticasController(IAnaliticaEstadisticasService)
+    +consultarEstadisticasPrescripcionMedico(String) : java.util.Map
+    +generarInformeOperativoAgendas(java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    +generarCuadroMandoGlobal(String) : java.util.Map
+    -{static} validarIdentificador(String, String) : void
+    -{static} validarIntervalo(java.time.LocalDate, java.time.LocalDate) : void
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface IAnaliticaEstadisticasService {
+    +consultarEstadisticasPrescripcionMedico(String) : java.util.Map
+    +generarInformeOperativoAgendas(java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    +generarCuadroMandoGlobal(String) : java.util.Map
+  }
+  interface ICatalogoConfiguracionService {
+    +obtenerTipoPrueba(String) : PruebaCatalogoDTO
+    +listarCatalogoActivo() : java.util.List
+    +guardarTipoPrueba(PruebaCatalogoDTO) : PruebaCatalogoDTO
+    +desactivarTipoPrueba(String) : boolean
+  }
+  interface IUsuariosSeguridadService {
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +verificarPermiso(String, String) : boolean
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.analitica.dominio" {
+  class AnaliticaEstadisticasServiceImpl {
+    -{static} SEGUNDOS_POR_DIA : double
+    -{static} PERMISO_EXPORTAR_ESTADISTICAS : String
+    -repositorio : IEstadisticasRepositorio
+    -catalogo : ICatalogoConfiguracionService
+    -usuariosSeguridadService : IUsuariosSeguridadService
+    -clock : java.time.Clock
+    +AnaliticaEstadisticasServiceImpl(IEstadisticasRepositorio, ICatalogoConfiguracionService, IUsuariosSeguridadService, java.time.Clock)
+    +consultarEstadisticasPrescripcionMedico(String) : java.util.Map
+    +generarInformeOperativoAgendas(java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    +generarCuadroMandoGlobal(String) : java.util.Map
+    -contarPorModalidad(String, java.util.List) : java.util.Map
+    -{static} calcularPorcentajes(java.util.Map, int) : java.util.Map
+    -{static} contarPorPrioridad(java.util.List) : java.util.Map
+    -{static} calcularEsperaPorPrioridad(java.util.List, java.time.LocalDateTime) : java.util.Map
+    -{static} calcularMediaEspera(java.util.List, java.time.LocalDateTime) : double
+    -{static} estaEnEspera(SolicitudPruebaDTO) : boolean
+    -{static} porcentaje(long, long) : double
+    -{static} calcularCapacidadAgenda(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : long
+    -{static} validarCitaOperativa(CitaDTO) : void
+    -{static} cuentaComoProgramada(CitaDTO) : boolean
+    -{static} ocupaHueco(CitaDTO) : boolean
+    -calcularDemoraSegundos(CitaDTO) : long
+    -{static} agregarEstadisticas(java.util.List, java.time.LocalDate, java.time.LocalDate) : EstadisticaOperativaDTO
+    -{static} validarIntervalo(java.time.LocalDate, java.time.LocalDate) : void
+    -{static} validarIdentificador(String, String) : void
+    -{static} validarColeccion(java.util.List, String) : void
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.analitica.persistencia" {
+  class EstadisticasRepositorioEnMemoria {
+    -solicitudesPorId : java.util.Map
+    -citasPorId : java.util.Map
+    -agendasPorId : java.util.Map
+    -modalidadPorTipoPrueba : java.util.Map
+    -estadisticasOperativas : EstadisticaOperativaDTO
+    +guardarSolicitud(SolicitudPruebaDTO) : void
+    +buscarSolicitudesPorMedico(String) : java.util.List
+    +buscarSolicitudesPorModalidad(ModalidadPrueba) : java.util.List
+    +buscarSolicitudesPorEstado(EstadoSolicitud) : java.util.List
+    +buscarTodasLasSolicitudes() : java.util.List
+    +buscarSolicitudPorId(String) : SolicitudPruebaDTO
+    +buscarSolicitudesEnPeriodo(java.time.LocalDate, java.time.LocalDate) : java.util.List
+    +registrarModalidadTipoPrueba(String, ModalidadPrueba) : void
+    +guardarCita(CitaDTO) : void
+    +buscarCitasEnPeriodo(java.time.LocalDate, java.time.LocalDate) : java.util.List
+    +guardarAgenda(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : void
+    +buscarAgendasEnPeriodo(java.time.LocalDate, java.time.LocalDate) : java.util.List
+    +guardarEstadisticaOperativa(EstadisticaOperativaDTO) : void
+    +buscarEstadisticasOperativas(java.time.LocalDate, java.time.LocalDate) : java.util.List
+    +buscarTodasLasEstadisticasOperativas() : java.util.List
+    -{static} validarIntervalo(java.time.LocalDate, java.time.LocalDate) : void
+    -{static} validarIdentificador(String, String) : void
+    -{static} estaEnPeriodo(java.time.LocalDate, java.time.LocalDate, java.time.LocalDate) : boolean
+    -{static} copiar(CitaDTO) : CitaDTO
+    -{static} copiar(SolicitudPruebaDTO) : SolicitudPruebaDTO
+    -{static} copiar(EstadisticaOperativaDTO) : EstadisticaOperativaDTO
+  }
+  interface IEstadisticasRepositorio {
+    +guardarSolicitud(SolicitudPruebaDTO) : void
+    +buscarSolicitudesPorMedico(String) : java.util.List
+    +buscarSolicitudesPorModalidad(ModalidadPrueba) : java.util.List
+    +buscarSolicitudesPorEstado(EstadoSolicitud) : java.util.List
+    +buscarTodasLasSolicitudes() : java.util.List
+    +buscarSolicitudPorId(String) : SolicitudPruebaDTO
+    +buscarSolicitudesEnPeriodo(java.time.LocalDate, java.time.LocalDate) : java.util.List
+    +registrarModalidadTipoPrueba(String, ModalidadPrueba) : void
+    +guardarCita(CitaDTO) : void
+    +buscarCitasEnPeriodo(java.time.LocalDate, java.time.LocalDate) : java.util.List
+    +guardarAgenda(es.uclm.esi.iso2.sescam.common.dto.AgendaMedicaDTO) : void
+    +buscarAgendasEnPeriodo(java.time.LocalDate, java.time.LocalDate) : java.util.List
+    +guardarEstadisticaOperativa(EstadisticaOperativaDTO) : void
+    +buscarEstadisticasOperativas(java.time.LocalDate, java.time.LocalDate) : java.util.List
+    +buscarTodasLasEstadisticasOperativas() : java.util.List
+  }
+}
+
+AnaliticaEstadisticasServiceImpl ..|> IAnaliticaEstadisticasService
+EstadisticasRepositorioEnMemoria ..|> IEstadisticasRepositorio
+AnaliticaEstadisticasServiceImpl --> IEstadisticasRepositorio : repositorio
+AnaliticaEstadisticasServiceImpl --> ICatalogoConfiguracionService : catalogo
+AnaliticaEstadisticasServiceImpl --> IUsuariosSeguridadService : usuariosSeguridadService
+AnaliticaEstadisticasController --> IAnaliticaEstadisticasService : service
+@enduml

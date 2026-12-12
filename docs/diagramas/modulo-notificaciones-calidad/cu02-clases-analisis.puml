@@ -1,0 +1,31 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 14 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title CU-02 - Clases de análisis BCE (It. 14, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+allowmixing
+
+actor "PACIENTE" as Paciente
+actor "Módulo 3\n(CU-09)" as Informes
+
+class "ConsolaNotificaciones" as UI <<boundary>>
+class "PasarelaCanalEnvio" as Canal <<boundary>>
+class "GestorNotificaciones" as Ctrl <<control>>
+class "Notificacion" as Notif <<entity>> {
+  notificacionId : Long
+  destinatarioId : String
+  tipo : TipoNotificacion
+  titulo : String
+  mensaje : String
+  fechaEmision : LocalDateTime
+  leida : boolean
+  referenciaEntidadId : String
+  estadoEnvio : EstadoEnvio
+  canalesEnviados : int
+  canalesFallidos : int
+}
+
+Paciente -- UI
+UI --> Ctrl : consultar (filtros y paginación) / marcar como leída
+Informes --> Ctrl : avisar informe disponible
+Ctrl --> Notif : registra, consulta y actualiza
+Ctrl --> Canal : envía por cada canal configurado
+@enduml

@@ -1,0 +1,65 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 21 | Versión: v1.0.0 | Módulo 5: modulo-usuarios-seguridad
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+title CU-20 - Clases de Análisis (BCE): Integración con Sistemas Externos
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Admin Sistema" as AdminSistema #D6EAF8
+actor "SSO Corporativo" as SSO <<Sistema Externo>> #FFF2CC
+actor "Sistema Admisión" as Admision <<Sistema Externo>> #FFF2CC
+actor "RIS/PACS" as PACS <<Sistema Externo>> #FFF2CC
+actor "Historia Clínica (HCE)" as HCE <<Sistema Externo>> #FFF2CC
+
+class "ConsolaIntegracionSistemas" as UI <<boundary>> #D6EAF8
+class "PasarelaSso" as SsoPort <<boundary>> #FFF2CC
+class "PasarelaAdmision" as AdmPort <<boundary>> #FFF2CC
+class "PasarelaPacs" as PacsPort <<boundary>> #FFF2CC
+class "PasarelaHce" as HcePort <<boundary>> #FFF2CC
+class "PasarelaAuditoria" as AudPort <<boundary>> #FFF2CC
+
+class "GestorIntegracionSistemas" as Ctrl <<control>> #D5E8D4
+
+class "ConfiguracionSistemaExterno" as EntCfg <<entity>> #D5E8D4 {
+  id : String
+  sistema : String
+  endpointUrl : String
+  protocolo : String
+  identificadorCliente : String
+  credencial : String
+  timeoutMs : int
+  habilitado : boolean
+  ultimaActualizacion : LocalDateTime
+}
+
+class "EstadoIntegracion" as EntEst <<entity>> #D5E8D4 {
+  sistema : String
+  disponible : boolean
+  estado : String
+  latenciaMs : long
+  cumpleSla : boolean
+  mensajeDetalle : String
+  fechaComprobacion : LocalDateTime
+}
+
+AdminSistema -- UI
+UI --> Ctrl : configurar / consultar / health-check /\nsincronizar Admisión / autenticar SSO
+Ctrl --> EntCfg : gestiona conectores y enmascara credenciales
+Ctrl --> EntEst : registra disponibilidad y latencia SLA
+Ctrl --> SsoPort
+Ctrl --> AdmPort
+Ctrl --> PacsPort
+Ctrl --> HcePort
+Ctrl --> AudPort : traza operaciones (CU-19 / RN-07)
+
+SsoPort -- SSO
+AdmPort -- Admision
+PacsPort -- PACS
+HcePort -- HCE
+
+note bottom of UI
+  Colores por capa:
+  Presentación (#D6EAF8) | Interfaces (#FFF2CC) | Dominio (#D5E8D4)
+end note
+@enduml

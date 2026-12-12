@@ -1,0 +1,61 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 12 | Versión: v0.5.0 | Autor: @jorgeeprado
+autonumber
+
+actor "Médico / Técnico" as Medico
+participant "RealizacionPruebasController" as Ctrl
+participant "RealizacionInformesService" as Facade
+participant "RealizacionPruebasServiceImpl" as Svc
+participant "IPacsClient" as PACS
+participant "ConsentimientoService" as Cons
+participant "IRegistroRealizacionRepository" as Repo
+participant "IAuditoriaService" as Aud
+
+Medico -> Ctrl : registrarEjecucionPrueba(registro, pacienteId, tipoPruebaId, esRM)
+activate Ctrl
+Ctrl -> Facade : registrarRealizacionPrueba(registro, pacienteId, tipoPruebaId, esRM)
+activate Facade
+Facade -> Svc : registrarRealizacion(registro, pacienteId, tipoPruebaId, esRM)
+activate Svc
+
+Svc -> Svc : validarParametrosObligatorios(registro)\n(citaId, medicoRadiologoId, studyInstanceUID, dosis >= 0)
+
+Svc -> PACS : validarEstudioDicom(registro.getStudyInstanceUID())
+activate PACS
+PACS --> Svc : dicomValido (boolean)
+deactivate PACS
+
+alt !dicomValido
+  Svc --> Ctrl : <<exception>> EstudioDicomNoValidoException
+else estudio DICOM válido
+  opt contrasteAdministrado || esRM (Regla RN-04)
+    Svc -> Cons : validarConsentimientoPrevio(pacienteId, tipoPruebaId)
+    activate Cons
+    Cons --> Svc : consentimientoValido (boolean)
+    deactivate Cons
+    alt !consentimientoValido
+      Svc --> Ctrl : <<exception>> ConsentimientoRequeridoException
+    else consentimiento apto
+      Svc -> Svc : registro.setConsentimientoPrevioValidado(true)
+    end
+  end
+
+  Svc -> Svc : autogenera REG-*, fechaHoraEjecucion y RegistroRealizacion.desdeDTO(registro)
+  Svc -> Repo : guardar(entidad)
+  activate Repo
+  Repo --> Svc : RegistroRealizacion guardada
+  deactivate Repo
+
+  Svc -> Aud : registrarAccesoClinico(medicoRadiologoId, pacienteId, "CREACION", "REALIZACION_PRUEBA:"+id, "MODULO-3-REALIZACION")
+  activate Aud
+  Aud --> Svc : ok (RN-07)
+  deactivate Aud
+
+  Svc --> Facade : guardada.aDTO()
+end
+deactivate Svc
+Facade --> Ctrl : RegistroRealizacionDTO
+deactivate Facade
+Ctrl --> Medico : Registro persistido y auditado
+deactivate Ctrl
+@enduml

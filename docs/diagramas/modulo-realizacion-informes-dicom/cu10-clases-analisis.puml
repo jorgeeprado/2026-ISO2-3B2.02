@@ -1,0 +1,33 @@
+@startuml
+allowmixing
+' Fase PUD: Construcción | Iteración: 12 | Versión: v0.5.0 | Autor: @jorgeeprado
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+
+actor "Médico" as Medico
+actor "RIS/PACS" as PACS
+
+class "PantallaRealizacionPrueba" as UI <<boundary>>
+class "PasarelaRisPacs" as PacsPort <<boundary>>
+class "GestorRealizacionPruebas" as Ctrl <<control>>
+class "GestorConsentimiento" as CtrlCons <<control>>
+class "RegistroRealizacionPrueba" as Reg <<entity>> {
+  id : String
+  citaId : String
+  pacienteId : String
+  tipoPruebaId : String
+  studyInstanceUID : String
+  fechaHoraEjecucion : LocalDateTime
+  contrasteAdministrado : boolean
+  resonanciaMagnetica : boolean
+  dosisRadiacionMgy : double
+  incidenciasTecnicasClinicas : String
+  consentimientoPrevioValidado : boolean
+}
+
+Medico -- UI
+UI --> Ctrl : registrarEjecucionPrueba()
+Ctrl --> PacsPort : validarEstudioDicom(studyUID)
+PacsPort -- PACS
+Ctrl --> CtrlCons : validarConsentimientoPrevio() (RN-04)
+Ctrl --> Reg : crea, mapea y guarda registro
+@enduml

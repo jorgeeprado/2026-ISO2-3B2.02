@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.sescam.informes.dominio;
 
 import es.uclm.esi.iso2.sescam.common.dto.ConsentimientoDTO;
+import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
 import es.uclm.esi.iso2.sescam.informes.persistencia.IConsentimientoRepository;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -22,11 +23,19 @@ public class ConsentimientoService {
      * Valores inferiores a 30 representan insuficiencia renal severa (estadio 4-5) y contraindican el contraste.
      */
     public static final double UMBRAL_MINIMO_FILTRADO_GLOMERULAR = 30.0;
+    private static final String ORIGEN_MODULO = "MODULO-3-CONSENTIMIENTO";
 
     private final IConsentimientoRepository consentimientoRepository;
+    private final IAuditoriaService auditoriaService;
 
     public ConsentimientoService(IConsentimientoRepository consentimientoRepository) {
+        this(consentimientoRepository, null);
+    }
+
+    public ConsentimientoService(IConsentimientoRepository consentimientoRepository,
+                                 IAuditoriaService auditoriaService) {
         this.consentimientoRepository = Objects.requireNonNull(consentimientoRepository, "El repositorio no puede ser nulo");
+        this.auditoriaService = auditoriaService;
     }
 
     /**
@@ -65,13 +74,15 @@ public class ConsentimientoService {
             consentimiento.setFirmaDigitalHash(generarFirmaDigitalHash(consentimiento));
         }
 
-        return consentimientoRepository.guardar(consentimiento);
+        ConsentimientoDTO guardado = consentimientoRepository.guardar(consentimiento);
+        auditar(guardado.getPacienteId(), "FIRMA", "CONSENTIMIENTO_INFORMADO:" + guardado.getId());
+        return guardado;
     }
 
     /**
      * Verifica si un paciente cuenta con consentimiento informado y cuestionario de seguridad válidos (RN-04).
-     * Aplica el bloqueo clínico en caso de detectar contraindicaciones médicas de seguridad (marcapasos en RM
-     * o insuficiencia renal severa con TFG < 30 ml/min para pruebas con contraste).
+     * Aplica el bloqueo clínico en caso de detectar contraindicaciones médicas de seguridad (alergia a contraste
+     * yodado, marcapasos en RM o insuficiencia renal severa con TFG < 30 ml/min).
      *
      * @param pacienteId   Identificador único del paciente.
      * @param tipoPruebaId Identificador del tipo de prueba solicitada.
@@ -84,28 +95,34 @@ public class ConsentimientoService {
 
         Optional<ConsentimientoDTO> opt = consentimientoRepository.buscarPorPacienteYPrueba(pacienteId, tipoPruebaId);
         if (opt.isEmpty()) {
+            auditar(pacienteId, "VALIDACION_SEGURIDAD", "CONSENTIMIENTO_INFORMADO:" + tipoPruebaId + ":AUSENTE");
             return false;
         }
 
         ConsentimientoDTO c = opt.get();
 
         // Verificaciones formales básicas
-        if (!c.isFirmado() || !c.isChecklistSeguridadCompletado() || c.getFirmaDigitalHash() == null) {
-            return false;
-        }
+        boolean apto = c.isFirmado() && c.isChecklistSeguridadCompletado() && c.getFirmaDigitalHash() != null;
 
         // Regla de Negocio RN-04: Bloqueo de seguridad clínica
+        // Contraindicación por alergia previa documentada a contraste yodado
+        if (apto && c.isAlergiaContrasteYodado()) {
+            apto = false;
+        }
+
         // Contraindicación absoluta para campos magnéticos (Resonancia Magnética)
-        if (c.isPortaMarcapasosOImplanteMetalico()) {
-            return false;
+        if (apto && c.isPortaMarcapasosOImplanteMetalico()) {
+            apto = false;
         }
 
         // Contraindicación severa para administración de contrastes yodados / gadolinio
-        if (c.getValorFiltradoGlomerular() > 0 && c.getValorFiltradoGlomerular() < UMBRAL_MINIMO_FILTRADO_GLOMERULAR) {
-            return false;
+        if (apto && c.getValorFiltradoGlomerular() > 0 && c.getValorFiltradoGlomerular() < UMBRAL_MINIMO_FILTRADO_GLOMERULAR) {
+            apto = false;
         }
 
-        return true;
+        auditar(pacienteId, "VALIDACION_SEGURIDAD",
+                "CONSENTIMIENTO_INFORMADO:" + tipoPruebaId + (apto ? ":APTO" : ":BLOQUEADO"));
+        return apto;
     }
 
     /**
@@ -127,6 +144,12 @@ public class ConsentimientoService {
             return HexFormat.of().formatHex(hash);
         } catch (NoSuchAlgorithmException e) {
             return Integer.toHexString(data.hashCode());
+        }
+    }
+
+    private void auditar(String pacienteId, String accion, String recurso) {
+        if (auditoriaService != null) {
+            auditoriaService.registrarAccesoClinico(pacienteId, pacienteId, accion, recurso, ORIGEN_MODULO);
         }
     }
 }

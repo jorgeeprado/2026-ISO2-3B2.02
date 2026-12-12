@@ -7,7 +7,7 @@
     <parent>
         <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>sescam-radiodiagnostico-parent</artifactId>
-        <version>0.4.0</version>
+        <version>1.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -15,7 +15,7 @@
     <packaging>jar</packaging>
 
     <name>SESCAM :: Frontend (Cliente)</name>
-    <description>Capa de presentación y cliente desacoplado del sistema (RNF-11)</description>
+    <description>Capa de presentación: gateway cliente desacoplado, vistas por rol y Portal Web HTTP (RNF-11)</description>
 
     <dependencies>
         <!-- Dependencia estricta ÚNICAMENTE del módulo común de interfaces (RNF-09 y RNF-11) -->
@@ -36,4 +36,49 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.12</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>coverage-report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>coverage-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>INSTRUCTION</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

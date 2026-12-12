@@ -1,0 +1,34 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 24 | Versión: v1.0.0 | Autor: @javiglr
+actor "ADMIN_SISTEMA" as Admin
+participant AnaliticaEstadisticasController as Controller
+participant AnaliticaEstadisticasServiceImpl as Service
+participant IUsuariosSeguridadService as Seguridad
+participant IEstadisticasRepositorio as Repositorio
+participant EstadisticaOperativaDTO as Estadistica
+
+Admin -> Controller : generarCuadroMandoGlobal(usuarioId)
+Controller -> Service : generarCuadroMandoGlobal(usuarioId)
+Service -> Seguridad : verificarPermiso(usuarioId,\n"EXPORTAR_ESTADISTICAS")
+Seguridad --> Service : autorizado
+
+alt permiso concedido
+  Service -> Repositorio : buscarTodasLasEstadisticasOperativas()
+  Repositorio --> Service : List<EstadisticaOperativaDTO>
+  Service -> Repositorio : buscarTodasLasSolicitudes()
+  Repositorio --> Service : List<SolicitudPruebaDTO>
+  Service -> Service : agregarEstadisticas(estadisticas)
+  Service -> Estadistica : «create» EstadisticaOperativaDTO(...)
+  Estadistica --> Service : métricas ponderadas y totales
+  Service --> Controller : Map de métricas globales
+  Controller --> Admin : cuadro de mando
+else permiso denegado
+  Service --> Controller : SecurityException
+  Controller --> Admin : acceso rechazado
+end
+
+note over Service, Repositorio
+  ICatalogoConfiguracionService no se invoca en CU-21:
+  el cuadro global agrega estadísticas operativas ya guardadas.
+end note
+@enduml

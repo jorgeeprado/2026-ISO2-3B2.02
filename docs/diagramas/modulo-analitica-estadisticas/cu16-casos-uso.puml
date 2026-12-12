@@ -1,0 +1,18 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 23 | Versión: v0.4.0 | Autor: @javiglr
+left to right direction
+actor "Personal de Admisión" as Admision
+actor "ADMIN_SISTEMA" as Admin
+
+rectangle "Módulo 7: Analítica y Estadísticas" {
+  usecase "Generar informe operativo de ocupación, demoras y cancelaciones (CU-16)" as UC16
+  usecase "Generar estadísticas globales y cuadro de mando (CU-21)" as UC21
+}
+
+Admision --> UC16
+Admin --> UC21
+UC21 ..> UC16 : <<include>>
+
+note "Usa agendas (CU-14), citas (CU-13) y solicitudes\nentre fechaInicio y fechaFin. El informe se guarda\ny CU-21 lo consolida." as N1
+UC16 .. N1
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 23 | Versión: v0.4.0 | Autor: @javiglr
+skinparam packageStyle rectangle
+
+package "Presentación" {
+  class AnaliticaEstadisticasController {
+    - service: IAnaliticaEstadisticasService
+    + generarInformeOperativoAgendas(fechaInicio: LocalDate, fechaFin: LocalDate): EstadisticaOperativaDTO
+  }
+}
+
+package "Dominio" {
+  class AnaliticaEstadisticasServiceImpl {
+    - repositorio: IEstadisticasRepositorio
+    + generarInformeOperativoAgendas(fechaInicio: LocalDate, fechaFin: LocalDate): EstadisticaOperativaDTO
+    - calcularCapacidadAgenda(agenda): long
+    - cuentaComoProgramada(cita): boolean
+    - ocupaHueco(cita): boolean
+    - calcularDemoraSegundos(cita): long
+    - validarIntervalo(fechaInicio, fechaFin)
+  }
+}
+
+package "Persistencia" {
+  interface IEstadisticasRepositorio {
+    + buscarCitasEnPeriodo(inicio, fin): List<CitaDTO>
+    + buscarAgendasEnPeriodo(inicio, fin): List<AgendaMedicaDTO>
+    + buscarSolicitudesEnPeriodo(inicio, fin): List<SolicitudPruebaDTO>
+    + buscarSolicitudPorId(id): SolicitudPruebaDTO
+    + guardarEstadisticaOperativa(e: EstadisticaOperativaDTO)
+  }
+  class EstadisticasRepositorioEnMemoria
+}
+
+package "Contratos compartidos (modulo-common-interfaces)" {
+  interface IAnaliticaEstadisticasService
+  class AgendaMedicaDTO
+  class CitaDTO
+  class SolicitudPruebaDTO
+  class EstadisticaOperativaDTO
+  enum EstadoCita
+}
+
+AnaliticaEstadisticasController --> IAnaliticaEstadisticasService
+IAnaliticaEstadisticasService <|.. AnaliticaEstadisticasServiceImpl
+AnaliticaEstadisticasServiceImpl --> IEstadisticasRepositorio
+EstadisticasRepositorioEnMemoria ..|> IEstadisticasRepositorio
+AnaliticaEstadisticasServiceImpl ..> AgendaMedicaDTO : capacidad
+AnaliticaEstadisticasServiceImpl ..> CitaDTO : ocupación y demora
+AnaliticaEstadisticasServiceImpl ..> SolicitudPruebaDTO : pendientes
+AnaliticaEstadisticasServiceImpl ..> EstadisticaOperativaDTO : «create»
+CitaDTO --> EstadoCita
+@enduml

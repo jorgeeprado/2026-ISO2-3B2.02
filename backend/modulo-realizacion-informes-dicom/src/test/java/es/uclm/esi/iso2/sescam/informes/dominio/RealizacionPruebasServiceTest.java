@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.sescam.informes.dominio;
 
 import es.uclm.esi.iso2.sescam.common.dto.RegistroRealizacionDTO;
+import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
 import es.uclm.esi.iso2.sescam.common.ports.IPacsClient;
 import es.uclm.esi.iso2.sescam.informes.persistencia.IRegistroRealizacionRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -210,7 +211,7 @@ class RealizacionPruebasServiceTest {
     }
 
     @Test
-    @DisplayName("Debe validar sobrecarga registrarRealizacionPrueba(dto)")
+    @DisplayName("Debe validar sobrecarga registrarRealizacionPrueba(dto) sin degradar RN-04")
     void testSobrecargaRegistrarRealizacionPrueba() {
         RegistroRealizacionDTO r = new RegistroRealizacionDTO("REG-SOBRECARGA", "CITA-S", "UID-S", null, "MED-1", false, 0.0, null, false);
         when(pacsClientMock.validarEstudioDicom("UID-S")).thenReturn(true);
@@ -219,6 +220,47 @@ class RealizacionPruebasServiceTest {
         RegistroRealizacionDTO res = service.registrarRealizacionPrueba(r);
         assertNotNull(res);
         assertEquals("REG-SOBRECARGA", res.getId());
+
+        // Con contraste o RM por interfaz común exige consentimiento real de ConsentimientoService (nunca bypass booleano)
+        RegistroRealizacionDTO conContrasteSinContexto = new RegistroRealizacionDTO(
+                "REG-BYPASS", "CITA-B", "UID-S", null, "MED-1", true, 2.0, null, true);
+        assertThrows(ConsentimientoRequeridoException.class,
+                () -> service.registrarRealizacionPrueba(conContrasteSinContexto));
+
+        RegistroRealizacionDTO conContexto = new RegistroRealizacionDTO(
+                "REG-RM", "CITA-RM", "UID-S", null, "MED-1", true, 0.0, null, false);
+        conContexto.setPacienteId("PAC-10");
+        conContexto.setTipoPruebaId("PRU-RM-CEREBRAL");
+        conContexto.setTipoContraste("Gadolinio");
+        conContexto.setSalaTecnicaId("SALA-RM-1");
+        conContexto.setResonanciaMagnetica(true);
+        when(consentimientoServiceMock.validarConsentimientoPrevio("PAC-10", "PRU-RM-CEREBRAL")).thenReturn(true);
+
+        RegistroRealizacionDTO resRm = service.registrarRealizacionPrueba(conContexto);
+        assertEquals("PAC-10", resRm.getPacienteId());
+        assertEquals("PRU-RM-CEREBRAL", resRm.getTipoPruebaId());
+        assertEquals("Gadolinio", resRm.getTipoContraste());
+        assertEquals("SALA-RM-1", resRm.getSalaTecnicaId());
+        assertTrue(resRm.isResonanciaMagnetica());
+        assertTrue(resRm.isConsentimientoPrevioValidado());
+    }
+
+    @Test
+    @DisplayName("RN-07: Debe registrar auditoría síncrona al documentar la realización de la prueba")
+    void testAuditoriaSincronaRealizacion() {
+        IAuditoriaService auditoriaMock = mock(IAuditoriaService.class);
+        RealizacionPruebasServiceImpl auditado = new RealizacionPruebasServiceImpl(
+                registroRepositoryMock, consentimientoServiceMock, pacsClientMock, auditoriaMock);
+
+        RegistroRealizacionDTO dto = new RegistroRealizacionDTO(
+                "REG-AUD", "CITA-A", "UID-A", null, "MED-7", false, 1.2, null, false);
+        dto.setPacienteId("PAC-7");
+        when(pacsClientMock.validarEstudioDicom("UID-A")).thenReturn(true);
+        when(registroRepositoryMock.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        auditado.registrarRealizacionPrueba(dto);
+        verify(auditoriaMock).registrarAccesoClinico(
+                "MED-7", "PAC-7", "CREACION", "REALIZACION_PRUEBA:REG-AUD", "MODULO-3-REALIZACION");
     }
 }
 

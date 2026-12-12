@@ -1,0 +1,74 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 3 | Versión: v0.2.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-12 - Secuencia: Alta, modificación, baja lógica y sincronización de pacientes
+autonumber
+skinparam shadowing false
+
+actor "Personal Administrativo" as Admin
+participant "PacienteController" as Ctrl #D6EAF8
+participant "IUsuariosSeguridadService" as Iface #FFF2CC
+participant "UsuariosSeguridadService" as Facade #D5E8D4
+participant "PacienteService" as Svc #D5E8D4
+participant "IPacienteRepository" as Repo #FFF2CC
+participant "ISisAdmisionClient" as Adm #FFF2CC
+participant "IAuditoriaService" as Aud #FFF2CC
+
+== 1. Alta de paciente ==
+Admin -> Ctrl : darAltaPaciente(paciente)
+Ctrl -> Iface : darAltaPaciente(paciente)
+Iface -> Facade : darAltaPaciente(paciente)
+Facade -> Svc : darAltaPaciente(paciente)
+Svc -> Svc : validarDatosAlta(paciente)
+Svc -> Repo : existePorDni(dni)
+Repo --> Svc : false
+opt CIP proporcionado
+  Svc -> Repo : existePorCip(cip)
+  Repo --> Svc : false
+else sin CIP
+  Svc -> Svc : generarCipSescam(dni)
+end
+Svc -> Svc : setActivo(true), asignar ID PAC-...
+Svc -> Repo : guardar(paciente)
+Repo --> Svc : PacienteDTO guardado
+Svc -> Aud : registrarAccesoClinico("ADMIN_ADMISION", id, "CREACION", "HISTORIA_CLINICA", "127.0.0.1")
+Svc --> Ctrl : PacienteDTO
+
+== 2. Modificación y baja lógica (RN-08) ==
+Admin -> Ctrl : modificarPaciente(paciente)
+Ctrl -> Facade : modificarPaciente(paciente)
+Facade -> Svc : modificarPaciente(paciente)
+Svc -> Repo : buscarPorIdOCip(idOCip)
+Repo --> Svc : Optional<PacienteDTO>
+Svc -> Repo : guardar(existente)
+Svc -> Aud : registrarAccesoClinico("ADMIN_ADMISION", id, "MODIFICACION", "HISTORIA_CLINICA", "127.0.0.1")
+Svc --> Ctrl : PacienteDTO actualizado
+
+Admin -> Ctrl : darBajaLogicaPaciente(pacienteId)
+Ctrl -> Facade : darBajaLogicaPaciente(pacienteId)
+Facade -> Svc : darBajaLogicaPaciente(pacienteId)
+Svc -> Repo : buscarPorIdOCip(pacienteId)
+Repo --> Svc : Optional<PacienteDTO>
+opt paciente encontrado
+  Svc -> Svc : setActivo(false) [RN-08]
+  Svc -> Repo : guardar(paciente)
+  Svc -> Aud : registrarAccesoClinico("ADMIN_ADMISION", id, "MODIFICACION", "HISTORIA_CLINICA", "127.0.0.1")
+end
+Svc --> Ctrl : boolean
+
+== 3. Consulta y sincronización con SisAdmision ==
+Admin -> Ctrl : obtenerPaciente(pacienteId)
+Ctrl -> Facade : obtenerPaciente(pacienteId)
+Facade -> Svc : obtenerPaciente(pacienteId)
+Svc -> Repo : buscarPorIdOCip(pacienteId)
+alt existe localmente
+  Repo --> Svc : Optional.of(paciente)
+  Svc -> Aud : registrarAccesoClinico("ADMIN_ADMISION", id, "LECTURA", "HISTORIA_CLINICA", "127.0.0.1")
+else no existe localmente y sisAdmisionClient != null
+  Repo --> Svc : Optional.empty()
+  Svc -> Adm : sincronizarCensoPaciente(pacienteId)
+  Adm --> Svc : PacienteDTO sincronizado
+  Svc -> Repo : guardar(sincronizado)
+  Svc -> Aud : registrarAccesoClinico("ADMIN_ADMISION", id, "CREACION", "HISTORIA_CLINICA", "127.0.0.1")
+end
+Svc --> Ctrl : PacienteDTO
+@enduml

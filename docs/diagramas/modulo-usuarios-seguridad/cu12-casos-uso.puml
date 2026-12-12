@@ -1,0 +1,35 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 3 | Versión: v0.2.0 | Módulo 5: modulo-usuarios-seguridad
+title CU-12 - Casos de Uso: Alta, modificación y baja lógica de pacientes
+left to right direction
+skinparam shadowing false
+
+actor "Personal Administrativo" as AdminAdmision #D6EAF8
+actor "Sistema de Admisión\n(SisAdmision)" as SisAdmision <<Sistema Externo>> #FFF2CC
+
+rectangle "Módulo 5: Usuarios, Seguridad y Auditoría (CU-12)" #D5E8D4 {
+  usecase "CU-12: Gestionar alta, modificación\ny baja lógica de pacientes" as CU12 #D6EAF8
+  usecase "Dar de alta paciente\nen el censo" as Alta #D6EAF8
+  usecase "Modificar datos demográficos\ny de contacto" as Modificar #D6EAF8
+  usecase "Dar de baja lógica\na paciente (RN-08)" as Baja #D6EAF8
+  usecase "Consultar o sincronizar\nexpediente de paciente" as Consultar #D6EAF8
+}
+
+usecase "CU-19: Auditar actividades\ny accesos a datos clínicos (RN-07)" as CU19 #FFF2CC
+
+AdminAdmision -- CU12
+CU12 <.. Alta : <<extend>>
+CU12 <.. Modificar : <<extend>>
+CU12 <.. Baja : <<extend>>
+CU12 <.. Consultar : <<extend>>
+
+Consultar --> SisAdmision : sincronizarCensoPaciente(cip)
+CU12 ..> CU19 : <<include>> (RN-07)
+
+note right of CU12
+  RN-08: La baja lógica fija activo = false
+  sin eliminar el registro de IPacienteRepository.
+  RN-07: Toda operación registra auditoría síncrona
+  vía IAuditoriaService.registrarAccesoClinico().
+end note
+@enduml

@@ -1,6 +1,8 @@
 package es.uclm.esi.iso2.sescam.informes.dominio;
 
 import es.uclm.esi.iso2.sescam.common.dto.ConsentimientoDTO;
+import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
+import es.uclm.esi.iso2.sescam.informes.persistencia.ConsentimientoRepositoryInMemory;
 import es.uclm.esi.iso2.sescam.informes.persistencia.IConsentimientoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -183,6 +185,44 @@ class ConsentimientoServiceTest {
     }
 
     @Test
+    @DisplayName("RN-04: Debe bloquear la realización si el paciente presenta alergia al contraste yodado")
+    void testValidarConsentimientoPrevioAlergiaContraste() {
+        ConsentimientoDTO c = new ConsentimientoDTO(
+                "CONS-ALERGIA", "PAC-01", "PRU-TAC-CONTRASTE", LocalDateTime.now(),
+                true, true, true, false, 85.0, "hash12345"
+        );
+        when(repositoryMock.buscarPorPacienteYPrueba("PAC-01", "PRU-TAC-CONTRASTE")).thenReturn(Optional.of(c));
+
+        assertFalse(service.validarConsentimientoPrevio("PAC-01", "PRU-TAC-CONTRASTE"));
+    }
+
+    @Test
+    @DisplayName("RN-07: Debe registrar auditoría síncrona al firmar y al validar el consentimiento")
+    void testAuditoriaSincronaConsentimiento() {
+        IAuditoriaService auditoriaMock = mock(IAuditoriaService.class);
+        ConsentimientoService auditado = new ConsentimientoService(repositoryMock, auditoriaMock);
+
+        ConsentimientoDTO input = new ConsentimientoDTO();
+        input.setId("CONS-AUD-1");
+        input.setPacienteId("PAC-77");
+        input.setTipoPruebaId("PRU-TAC");
+        input.setChecklistSeguridadCompletado(true);
+        input.setValorFiltradoGlomerular(80.0);
+
+        when(repositoryMock.guardar(any(ConsentimientoDTO.class))).thenAnswer(inv -> inv.getArgument(0));
+        auditado.firmarConsentimiento(input);
+        verify(auditoriaMock).registrarAccesoClinico(
+                "PAC-77", "PAC-77", "FIRMA", "CONSENTIMIENTO_INFORMADO:CONS-AUD-1", "MODULO-3-CONSENTIMIENTO");
+
+        input.setFirmado(true);
+        input.setFirmaDigitalHash("HASH");
+        when(repositoryMock.buscarPorPacienteYPrueba("PAC-77", "PRU-TAC")).thenReturn(Optional.of(input));
+        assertTrue(auditado.validarConsentimientoPrevio("PAC-77", "PRU-TAC"));
+        verify(auditoriaMock).registrarAccesoClinico(
+                "PAC-77", "PAC-77", "VALIDACION_SEGURIDAD", "CONSENTIMIENTO_INFORMADO:PRU-TAC:APTO", "MODULO-3-CONSENTIMIENTO");
+    }
+
+    @Test
     @DisplayName("Debe consultar correctamente el consentimiento registrado")
     void testConsultarConsentimiento() {
         ConsentimientoDTO c = new ConsentimientoDTO();
@@ -193,6 +233,53 @@ class ConsentimientoServiceTest {
 
         assertTrue(result.isPresent());
         assertEquals("CONS-123", result.get().getId());
+    }
+
+    @Test
+    @DisplayName("RN-04 secuencial: tras firma válida, una firma posterior contraindicada (eGFR<30 o alergia) bloquea de inmediato y una válida posterior vuelve a habilitar")
+    void testUltimaFirmaPrevaleceEnValidacionSecuencial() {
+        ConsentimientoService realService = new ConsentimientoService(new ConsentimientoRepositoryInMemory());
+
+        for (int intento = 0; intento < 5; intento++) {
+            String pac = "PAC-SEQ-" + intento;
+
+            ConsentimientoDTO apto1 = new ConsentimientoDTO();
+            apto1.setPacienteId(pac);
+            apto1.setTipoPruebaId("TAC-CRANEO");
+            apto1.setChecklistSeguridadCompletado(true);
+            apto1.setValorFiltradoGlomerular(88.5);
+            realService.firmarConsentimiento(apto1);
+            assertTrue(realService.validarConsentimientoPrevio(pac, "TAC-CRANEO"),
+                    "La primera firma válida debe dejar APTO al paciente");
+
+            ConsentimientoDTO riesgoRenal = new ConsentimientoDTO();
+            riesgoRenal.setPacienteId(pac);
+            riesgoRenal.setTipoPruebaId("TAC-CRANEO");
+            riesgoRenal.setChecklistSeguridadCompletado(true);
+            riesgoRenal.setValorFiltradoGlomerular(20.0);
+            realService.firmarConsentimiento(riesgoRenal);
+            assertFalse(realService.validarConsentimientoPrevio(pac, "TAC-CRANEO"),
+                    "Una firma posterior con eGFR=20 debe prevalecer y bloquear de inmediato (nunca falso APTO)");
+
+            ConsentimientoDTO apto2 = new ConsentimientoDTO();
+            apto2.setPacienteId(pac);
+            apto2.setTipoPruebaId("TAC-CRANEO");
+            apto2.setChecklistSeguridadCompletado(true);
+            apto2.setValorFiltradoGlomerular(75.0);
+            realService.firmarConsentimiento(apto2);
+            assertTrue(realService.validarConsentimientoPrevio(pac, "TAC-CRANEO"),
+                    "Una firma válida posterior sin contraindicaciones debe rehabilitar al paciente");
+
+            ConsentimientoDTO alergico = new ConsentimientoDTO();
+            alergico.setPacienteId(pac);
+            alergico.setTipoPruebaId("TAC-CRANEO");
+            alergico.setChecklistSeguridadCompletado(true);
+            alergico.setAlergiaContrasteYodado(true);
+            alergico.setValorFiltradoGlomerular(90.0);
+            realService.firmarConsentimiento(alergico);
+            assertFalse(realService.validarConsentimientoPrevio(pac, "TAC-CRANEO"),
+                    "Una firma posterior con alergia al yodo debe bloquear incluso con eGFR=90");
+        }
     }
 }
 

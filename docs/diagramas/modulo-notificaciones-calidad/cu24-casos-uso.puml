@@ -1,0 +1,24 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 18 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title CU-24 - Casos de uso (It. 18, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+left to right direction
+
+actor "MEDICO" as Medico
+
+rectangle "Módulo 4: Notificaciones y Calidad" {
+  usecase "Emitir alerta clínica por hallazgo\nradiológico crítico (CU-24)" as CU24
+}
+
+usecase "Crear y consultar informes\nclínicos (CU-09, Módulo 3)" as CU09
+
+Medico -- CU24
+Medico -- CU09
+CU24 .> CU09 : <<extend>> [hallazgoCritico] (RN-06)
+
+note bottom of CU24
+  Se avisa al médico prescriptor por todos
+  los canales configurados (D-033).
+  No se deduplican alertas ni se comprueban
+  permisos RBAC.
+end note
+@enduml

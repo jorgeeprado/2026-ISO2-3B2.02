@@ -1,0 +1,28 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 14 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title CU-02 - Casos de uso (It. 14, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+left to right direction
+
+actor "PACIENTE" as Paciente
+actor "MEDICO" as Medico
+Medico --|> Paciente
+
+rectangle "Módulo 4: Notificaciones y Calidad" {
+  usecase "Emitir y consultar notificaciones\ny recordatorios (CU-02)" as CU02
+}
+
+usecase "Crear y consultar informes\nclínicos (CU-09, Módulo 3)" as CU09
+usecase "Asignar, reprogramar y cancelar\ncitas (CU-13, Módulo 1)" as CU13
+
+Paciente -- CU02
+CU09 .> CU02 : <<include>>
+CU13 .> CU02 : <<include>>
+
+note bottom of CU02
+  El paciente consulta sus avisos y los marca como leídos.
+  La emisión la invocan otros casos de uso (D-009).
+  El include desde CU-13 es el del diagrama maestro:
+  el Módulo 1 todavía no llama a este servicio.
+  La consulta no comprueba permisos RBAC.
+end note
+@enduml

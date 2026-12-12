@@ -1,0 +1,64 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 18 | Versión: v1.0.0 | Autor: Marcos Díaz-Pavón Romero
+title CU-24 - Clases de diseño MVC (It. 18, Construcción, v1.0.0)\nAutor: Marcos Díaz-Pavón Romero
+package "modulo-common-interfaces" {
+  interface INotificacionesCalidadService {
+    +emitirAlertaHallazgoCritico(medicoPrescriptorId, informeId, detalleAlerta) : NotificacionDTO
+  }
+  class NotificacionDTO
+  enum TipoNotificacion
+}
+
+package "presentacion" {
+  class NotificacionController {
+    +emitirAlertaHallazgoCritico(peticion) : NotificacionDTO
+  }
+  class AlertaHallazgoCriticoRequest <<record>> {
+    medicoPrescriptorId : String
+    informeId : String
+    detalleAlerta : String
+  }
+  class NotificacionExceptionHandler
+}
+
+package "dominio" {
+  class NotificacionesCalidadService {
+    ~{static} LONGITUD_MAXIMA_DETALLE : int
+    +emitirAlertaHallazgoCritico(medicoPrescriptorId, informeId, detalleAlerta) : NotificacionDTO
+    -emitir(destinatarioId, tipo, titulo, mensaje, referenciaId) : NotificacionDTO
+    -{static} recortar(detalle) : String
+  }
+  interface ICanalNotificacion {
+    +enviar(notificacion) : void
+  }
+  class Notificacion
+  enum EstadoEnvio
+  class NotificacionDeliveryException
+  class NotificacionDispatchException
+}
+
+package "persistencia" {
+  interface INotificacionRepository {
+    +guardar(notificacion) : Notificacion
+  }
+  class NotificacionRepositoryInMemory
+  class NotificacionRepositoryJpa
+}
+
+NotificacionesCalidadService ..|> INotificacionesCalidadService
+NotificacionRepositoryInMemory ..|> INotificacionRepository
+NotificacionRepositoryJpa ..|> INotificacionRepository
+
+NotificacionController --> INotificacionesCalidadService
+NotificacionController ..> AlertaHallazgoCriticoRequest
+NotificacionExceptionHandler ..> NotificacionController
+NotificacionesCalidadService --> INotificacionRepository
+NotificacionesCalidadService --> "0..*" ICanalNotificacion
+NotificacionesCalidadService ..> NotificacionDispatchException
+ICanalNotificacion ..> NotificacionDeliveryException
+
+Notificacion *-- NotificacionDTO
+Notificacion --> EstadoEnvio
+NotificacionDTO --> TipoNotificacion
+INotificacionRepository ..> Notificacion
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+allowmixing
+' Fase PUD: Construcción | Iteración: 22 | Versión: v0.4.0 | Autor: @javiglr
+' Diagrama de clases de análisis (estereotipos boundary / control / entity)
+actor "Médico" as Medico
+
+class "PantallaEstadisticasPrescripcion" as UI <<boundary>>
+class "GestorEstadisticasPrescripcion" as Ctrl <<control>>
+class "SolicitudPrueba" as Solicitud <<entity>> {
+  medicoId
+  tipoPruebaId
+  prioridad
+  estado
+  fechaSolicitud
+  esSeguimientoPeriodico
+}
+class "TipoPrueba (catálogo)" as Tipo <<entity>> {
+  modalidad
+}
+class "EstadisticasPrescripcion" as Stats <<entity>> {
+  totalSolicitudes
+  tiempoMedioEsperaDias
+  solicitudesPorPrioridad
+  solicitudesPorModalidad
+  tasaAdherenciaSeguimiento
+}
+
+Medico -- UI
+UI --> Ctrl : consultar(medicoId)
+Ctrl --> Solicitud : obtiene las del médico
+Ctrl --> Tipo : resuelve modalidad
+Ctrl --> Stats : calcula
+@enduml

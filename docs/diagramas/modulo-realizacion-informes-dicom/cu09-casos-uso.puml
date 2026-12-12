@@ -1,0 +1,22 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 15 | Versión: v0.5.0 | Autor: @jorgeeprado
+left to right direction
+
+actor "Médico" as Medico
+actor "RIS/PACS" as PACS
+actor "Historia Clínica" as HCE
+
+rectangle "Módulo 3: Realización de Pruebas, Informes Clínicos y Visor DICOM" {
+  usecase "CU-09: Crear y consultar informes clínicos\ny visor DICOM" as UC09
+  usecase "CU-19: Auditar actividades y accesos\na datos clínicos (RN-07)" as UC19
+  usecase "CU-02: Emitir y consultar notificaciones\ny recordatorios" as UC02
+  usecase "CU-24: Emitir alerta clínica por hallazgo\nradiológico crítico (RN-06)" as UC24
+}
+
+Medico --> UC09
+UC09 --> PACS : validar y recuperar serie DICOM (RNF-02)
+UC09 --> HCE : publicar informe y consultar antecedentes (RNF-07)
+UC09 ..> UC19 : <<include>> (RN-07)
+UC09 ..> UC02 : <<include>> (aviso disponible)
+UC24 ..> UC09 : <<extend>> [hallazgoCritico == true] (RN-06)
+@enduml

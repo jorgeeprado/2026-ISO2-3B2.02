@@ -1,0 +1,300 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title 07. Diseño - Módulo 3 Realización, Informes y Visor DICOM
+
+package "es.uclm.esi.iso2.sescam.informes.presentacion" {
+  class ConsentimientoController {
+    -realizacionInformesService : IRealizacionInformesService
+    +ConsentimientoController(IRealizacionInformesService)
+    +procesarFirmaConsentimiento(ConsentimientoDTO) : ConsentimientoDTO
+    +verificarConsentimientoPrevio(String, String) : boolean
+  }
+  class InformesDicomController {
+    -realizacionInformesService : IRealizacionInformesService
+    +InformesDicomController(IRealizacionInformesService)
+    +crearBorradorInforme(InformeRadiologicoDTO) : InformeRadiologicoDTO
+    +consultarInforme(String) : InformeRadiologicoDTO
+    +firmarInforme(String, String, String) : InformeRadiologicoDTO
+    +cargarEstudioEnVisorDicom(String, String, String) : byte[]
+    +consultarHistorialPaciente(String) : java.util.List
+    +consultarHistorialPacientePorUsuario(String, String) : java.util.List
+  }
+  class RealizacionPruebasController {
+    -realizacionService : IRealizacionInformesService
+    +RealizacionPruebasController(IRealizacionInformesService)
+    +registrarEjecucionPrueba(RegistroRealizacionDTO, String, String, boolean) : RegistroRealizacionDTO
+    +consultarRegistroPorCita(String) : java.util.Optional
+    +consultarRegistroPorStudyInstanceUID(String) : java.util.Optional
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.interfaces" {
+  interface IRealizacionInformesService {
+    +consultarHistorialPruebas(String) : java.util.List
+    +consultarHistorialPruebas(String, String) : java.util.List
+    +crearInforme(InformeRadiologicoDTO) : InformeRadiologicoDTO
+    +consultarInforme(String) : InformeRadiologicoDTO
+    +firmarInformeDigitalmente(String, String, String) : InformeRadiologicoDTO
+    +cargarSerieDicomVisor(String, String, String) : byte[]
+    +registrarRealizacionPrueba(RegistroRealizacionDTO) : RegistroRealizacionDTO
+    +registrarRealizacionPrueba(RegistroRealizacionDTO, String, String, boolean) : RegistroRealizacionDTO
+    +consultarRegistroPorCita(String) : java.util.Optional
+    +consultarRegistroPorStudyInstanceUID(String) : java.util.Optional
+    +firmarConsentimientoInformado(ConsentimientoDTO) : ConsentimientoDTO
+    +validarConsentimientoPrevio(String, String) : boolean
+  }
+  interface IAuditoriaService {
+    +registrarAccesoClinico(String, String, String, String, String) : void
+    +consultarAuditorias(java.time.LocalDateTime, java.time.LocalDateTime, String) : java.util.List
+  }
+  interface INotificacionesCalidadService {
+    +enviarRecordatorioCita(String, String) : NotificacionDTO
+    +notificarInformeDisponible(String, String) : NotificacionDTO
+    +emitirAlertaHallazgoCritico(String, String, String) : NotificacionDTO
+    +consultarNotificaciones(String) : java.util.List
+    +consultarNotificacionesPorUsuario(FiltroNotificacionDTO) : java.util.List
+    +marcarComoLeida(Long) : NotificacionDTO
+    +registrarIncidenciaOEncuesta(IncidenciaDTO) : IncidenciaDTO
+  }
+  interface IUsuariosSeguridadService {
+    +autenticarUsuario(String, String) : UsuarioDTO
+    +darAltaPaciente(PacienteDTO) : PacienteDTO
+    +modificarPaciente(PacienteDTO) : PacienteDTO
+    +darBajaLogicaPaciente(String) : boolean
+    +obtenerPaciente(String) : PacienteDTO
+    +verificarPermiso(String, String) : boolean
+    +configurarSistemaExterno(String, ConfiguracionSistemaExternoDTO) : ConfiguracionSistemaExternoDTO
+    +obtenerConfiguracionSistemaExterno(String, String) : ConfiguracionSistemaExternoDTO
+    +listarConfiguracionesSistemasExternos(String) : java.util.List
+    +verificarEstadoSistemaExterno(String, String) : EstadoIntegracionDTO
+    +verificarEstadoTodosSistemasExternos(String) : java.util.List
+    +sincronizarPacienteDesdeAdmision(String, String) : PacienteDTO
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.common.ports" {
+  interface IPacsClient {
+    +validarEstudioDicom(String) : boolean
+    +recuperarSerieDicom(String) : byte[]
+  }
+  interface IHceClient {
+    +publicarInformeEnHce(InformeRadiologicoDTO) : boolean
+    +consultarAntecedentesAlergiasHce(String) : String
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.informes.dominio" {
+  class RealizacionInformesService {
+    -consentimientoService : ConsentimientoService
+    -realizacionPruebasService : RealizacionPruebasServiceImpl
+    -informeClinicoService : InformeClinicoServiceImpl
+    +RealizacionInformesService(ConsentimientoService)
+    +RealizacionInformesService(ConsentimientoService, RealizacionPruebasServiceImpl)
+    +RealizacionInformesService(ConsentimientoService, RealizacionPruebasServiceImpl, InformeClinicoServiceImpl)
+    +firmarConsentimientoInformado(ConsentimientoDTO) : ConsentimientoDTO
+    +validarConsentimientoPrevio(String, String) : boolean
+    +registrarRealizacionPrueba(RegistroRealizacionDTO) : RegistroRealizacionDTO
+    +registrarRealizacionPrueba(RegistroRealizacionDTO, String, String, boolean) : RegistroRealizacionDTO
+    +consultarRegistroPorCita(String) : java.util.Optional
+    +consultarRegistroPorStudyInstanceUID(String) : java.util.Optional
+    +consultarHistorialPruebas(String) : java.util.List
+    +consultarHistorialPruebas(String, String) : java.util.List
+    +crearInforme(InformeRadiologicoDTO) : InformeRadiologicoDTO
+    +consultarInforme(String) : InformeRadiologicoDTO
+    +firmarInformeDigitalmente(String, String, String) : InformeRadiologicoDTO
+    +cargarSerieDicomVisor(String, String, String) : byte[]
+    -exigirServicioRealizacion() : RealizacionPruebasServiceImpl
+    -exigirServicioInformes() : InformeClinicoServiceImpl
+  }
+  class ConsentimientoService {
+    +{static} UMBRAL_MINIMO_FILTRADO_GLOMERULAR : double
+    -{static} ORIGEN_MODULO : String
+    -consentimientoRepository : IConsentimientoRepository
+    -auditoriaService : IAuditoriaService
+    +ConsentimientoService(IConsentimientoRepository)
+    +ConsentimientoService(IConsentimientoRepository, IAuditoriaService)
+    +firmarConsentimiento(ConsentimientoDTO) : ConsentimientoDTO
+    +validarConsentimientoPrevio(String, String) : boolean
+    +consultarConsentimiento(String, String) : java.util.Optional
+    -generarFirmaDigitalHash(ConsentimientoDTO) : String
+    -auditar(String, String, String) : void
+  }
+  class RealizacionPruebasServiceImpl {
+    -{static} ORIGEN_MODULO : String
+    -registroRepository : IRegistroRealizacionRepository
+    -consentimientoService : ConsentimientoService
+    -pacsClient : IPacsClient
+    -auditoriaService : IAuditoriaService
+    +RealizacionPruebasServiceImpl(IRegistroRealizacionRepository, ConsentimientoService, IPacsClient)
+    +RealizacionPruebasServiceImpl(IRegistroRealizacionRepository, ConsentimientoService, IPacsClient, IAuditoriaService)
+    +registrarRealizacion(RegistroRealizacionDTO, String, String, boolean) : RegistroRealizacionDTO
+    +registrarRealizacionPrueba(RegistroRealizacionDTO) : RegistroRealizacionDTO
+    +consultarPorCitaId(String) : java.util.Optional
+    +consultarPorStudyInstanceUID(String) : java.util.Optional
+    -validarParametrosObligatorios(RegistroRealizacionDTO) : void
+    -{static} esTipoPruebaRm(String) : boolean
+    -{static} isBlank(String) : boolean
+  }
+  class InformeClinicoServiceImpl {
+    -{static} ORIGEN_MODULO : String
+    -{static} PERMISO_CONSULTAR_HISTORIAL : String
+    -{static} PERMISO_CONSULTAR_HISTORIAL_CLINICO : String
+    -{static} HCE_NO_DISPONIBLE : String
+    -informeRepository : IInformeRadiologicoRepository
+    -pacsClient : IPacsClient
+    -auditoriaService : IAuditoriaService
+    -notificacionesCalidadService : INotificacionesCalidadService
+    -hceClient : IHceClient
+    -usuariosSeguridadService : IUsuariosSeguridadService
+    -clock : java.time.Clock
+    -colaReintentosHce : java.util.Queue
+    -pendientesSincronizacionHce : java.util.Set
+    -antecedentesHcePorPaciente : java.util.Map
+    -vinculoPacienteUsuario : java.util.Map
+    +InformeClinicoServiceImpl(IInformeRadiologicoRepository, IPacsClient)
+    +InformeClinicoServiceImpl(IInformeRadiologicoRepository, IPacsClient, IAuditoriaService, INotificacionesCalidadService, IHceClient)
+    +InformeClinicoServiceImpl(IInformeRadiologicoRepository, IPacsClient, IAuditoriaService, INotificacionesCalidadService, IHceClient, java.time.Clock)
+    +InformeClinicoServiceImpl(IInformeRadiologicoRepository, IPacsClient, IAuditoriaService, INotificacionesCalidadService, IHceClient, IUsuariosSeguridadService, java.time.Clock)
+    +crearInforme(InformeRadiologicoDTO) : InformeRadiologicoDTO
+    +consultarInforme(String) : InformeRadiologicoDTO
+    +firmarInformeDigitalmente(String, String, String) : InformeRadiologicoDTO
+    +reintentarPublicacionesHcePendientes() : int
+    +obtenerInformesPendientesHce() : java.util.List
+    +estaPendienteSincronizacionHce(String) : boolean
+    +registrarVinculoPacienteUsuario(String, String) : void
+    +consultarAntecedentesHcePaciente(String) : java.util.Optional
+    +cargarSerieDicomVisor(String, String, String) : byte[]
+    +consultarHistorialPruebas(String) : java.util.List
+    +consultarHistorialPruebas(String, String) : java.util.List
+    -intentarPublicarEnHceConCola(InformeRadiologicoDTO) : void
+    -encolarPendienteHce(InformeRadiologicoDTO, String) : void
+    -consultarAntecedentesHceConTolerancia(String, String) : void
+    -resolverClaveHce(String) : String
+    -resolverUsuarioSolicitantePorDefecto(String) : String
+    -esPropietarioDelHistorial(String, String) : boolean
+    -{static} coincideIgnorandoMayusculas(String, String) : boolean
+    -{static} esInformeValidado(InformeRadiologicoDTO) : boolean
+    -{static} fechaOrdenHistorial(InformeRadiologicoDTO) : java.time.LocalDateTime
+    -validarDatosCreacion(InformeRadiologicoDTO) : void
+    -auditar(String, String, String, String) : void
+    -{static} isBlank(String) : boolean
+  }
+  class RegistroRealizacion {
+    -{static} serialVersionUID : long
+    -id : String
+    -citaId : String
+    -pacienteId : String
+    -tipoPruebaId : String
+    -studyInstanceUID : String
+    -fechaHoraEjecucion : java.time.LocalDateTime
+    -medicoRadiologoId : String
+    -contrasteAdministrado : boolean
+    -tipoContraste : String
+    -dosisRadiacionMgy : double
+    -incidenciasTecnicasClinicas : String
+    -consentimientoPrevioValidado : boolean
+    -salaTecnicaId : String
+    -resonanciaMagnetica : boolean
+    +RegistroRealizacion()
+    +RegistroRealizacion(String, String, String, java.time.LocalDateTime, String, boolean, double, String, boolean)
+    +{static} desdeDTO(RegistroRealizacionDTO) : RegistroRealizacion
+    +aDTO() : RegistroRealizacionDTO
+    +isContrasteAdministrado() : boolean
+    +isConsentimientoPrevioValidado() : boolean
+    +isResonanciaMagnetica() : boolean
+  }
+  class ConsentimientoRequeridoException {
+    -{static} serialVersionUID : long
+    +ConsentimientoRequeridoException(String)
+  }
+  class EstudioDicomNoValidoException {
+    -{static} serialVersionUID : long
+    +EstudioDicomNoValidoException(String)
+  }
+  class InformeNoEncontradoException {
+    -{static} serialVersionUID : long
+    +InformeNoEncontradoException(String)
+  }
+}
+
+package "es.uclm.esi.iso2.sescam.informes.persistencia" {
+  class ConsentimientoRepositoryInMemory {
+    -storage : java.util.Map
+    +guardar(ConsentimientoDTO) : ConsentimientoDTO
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorPacienteYPrueba(String, String) : java.util.Optional
+    +listarPorPaciente(String) : java.util.List
+    +existeConsentimientoValido(String, String) : boolean
+    +limpiar() : void
+    -{static} copiar(ConsentimientoDTO) : ConsentimientoDTO
+  }
+  interface IConsentimientoRepository {
+    +guardar(ConsentimientoDTO) : ConsentimientoDTO
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorPacienteYPrueba(String, String) : java.util.Optional
+    +listarPorPaciente(String) : java.util.List
+    +existeConsentimientoValido(String, String) : boolean
+    +limpiar() : void
+  }
+  interface IInformeRadiologicoRepository {
+    +guardar(InformeRadiologicoDTO) : InformeRadiologicoDTO
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorPacienteId(String) : java.util.List
+    +buscarPorCitaId(String) : java.util.List
+    +listarTodos() : java.util.List
+    +limpiar() : void
+  }
+  class InformeRadiologicoRepositoryInMemory {
+    -storage : java.util.Map
+    +guardar(InformeRadiologicoDTO) : InformeRadiologicoDTO
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorPacienteId(String) : java.util.List
+    +buscarPorCitaId(String) : java.util.List
+    +listarTodos() : java.util.List
+    +limpiar() : void
+    -{static} copiar(InformeRadiologicoDTO) : InformeRadiologicoDTO
+  }
+  interface IRegistroRealizacionRepository {
+    +guardar(RegistroRealizacion) : RegistroRealizacion
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorCitaId(String) : java.util.Optional
+    +buscarPorStudyInstanceUID(String) : java.util.Optional
+    +listarTodos() : java.util.List
+    +limpiar() : void
+  }
+  class RegistroRealizacionRepositoryInMemory {
+    -storage : java.util.Map
+    +guardar(RegistroRealizacion) : RegistroRealizacion
+    +buscarPorId(String) : java.util.Optional
+    +buscarPorCitaId(String) : java.util.Optional
+    +buscarPorStudyInstanceUID(String) : java.util.Optional
+    +listarTodos() : java.util.List
+    +limpiar() : void
+  }
+}
+
+RealizacionInformesService ..|> IRealizacionInformesService
+ConsentimientoRepositoryInMemory ..|> IConsentimientoRepository
+InformeRadiologicoRepositoryInMemory ..|> IInformeRadiologicoRepository
+RegistroRealizacionRepositoryInMemory ..|> IRegistroRealizacionRepository
+ConsentimientoService --> IConsentimientoRepository : consentimientoRepository
+ConsentimientoService --> IAuditoriaService : auditoriaService
+InformeClinicoServiceImpl --> IInformeRadiologicoRepository : informeRepository
+InformeClinicoServiceImpl --> IPacsClient : pacsClient
+InformeClinicoServiceImpl --> IAuditoriaService : auditoriaService
+InformeClinicoServiceImpl --> INotificacionesCalidadService : notificacionesCalidadService
+InformeClinicoServiceImpl --> IHceClient : hceClient
+InformeClinicoServiceImpl --> IUsuariosSeguridadService : usuariosSeguridadService
+RealizacionInformesService --> ConsentimientoService : consentimientoService
+RealizacionInformesService --> RealizacionPruebasServiceImpl : realizacionPruebasService
+RealizacionInformesService --> InformeClinicoServiceImpl : informeClinicoService
+RealizacionPruebasServiceImpl --> IRegistroRealizacionRepository : registroRepository
+RealizacionPruebasServiceImpl --> ConsentimientoService : consentimientoService
+RealizacionPruebasServiceImpl --> IPacsClient : pacsClient
+RealizacionPruebasServiceImpl --> IAuditoriaService : auditoriaService
+ConsentimientoController --> IRealizacionInformesService : realizacionInformesService
+InformesDicomController --> IRealizacionInformesService : realizacionInformesService
+RealizacionPruebasController --> IRealizacionInformesService : realizacionService
+@enduml

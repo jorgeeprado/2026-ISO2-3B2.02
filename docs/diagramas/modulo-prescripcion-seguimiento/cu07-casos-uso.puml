@@ -1,0 +1,35 @@
+@startuml
+' Fase PUD: Construcción (revisado en Transición, It. N) | Iteración: 6 | Versión: v0.5.0 | Módulo 2: modulo-prescripcion-seguimiento | Autor: Inés Ballesteros (@Neesii) | Fecha: 09/12/2026 | Issue: #99 | ADR: D-054
+title CU-07 - Casos de Uso: Prescribir seguimiento periódico automatizado
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Médico" as Medico #D6EAF8
+actor "Sistema (fin de ciclo)" as Sistema <<Sistema>> #FFF2CC
+actor "Auditoría (Módulo 5)" as Auditoria <<Sistema>> #FFF2CC
+
+rectangle "Módulo 2: Prescripción y Seguimiento" {
+  usecase "CU-07: Prescribir seguimiento\nperiódico automatizado" as UC07
+  usecase "Autogenerar siguiente ciclo\n(RN-03)" as RN03
+  usecase "Verificar permiso RBAC\nPRESCRIBIR_SEGUIMIENTO (RNF-05)" as RBAC
+  usecase "Registrar prescripción\n(RN-07 / RNF-06)" as AUD
+}
+
+Medico --> UC07
+Sistema --> RN03
+UC07 ..> RBAC : <<include>>
+UC07 ..> AUD : <<include>>
+RN03 ..> UC07 : <<extend>>\n(ciclo COMPLETADA)
+AUD --> Auditoria
+
+note right of UC07
+  Reglas aplicadas:
+  - Periodicidad en meses > 0.
+  - Mismas validaciones de datos y paciente que CU-06.
+  - RN-03: el siguiente ciclo se genera solo si el original
+    es periódico, está COMPLETADA, tiene periodicidad válida
+    y no existe ya el ciclo (idempotencia).
+  - Fecha siguiente = fecha original + periodicidad.
+end note
+@enduml

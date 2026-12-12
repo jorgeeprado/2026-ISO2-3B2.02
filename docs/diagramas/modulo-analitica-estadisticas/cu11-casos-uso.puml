@@ -1,0 +1,22 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 22 | Versión: v0.4.0 | Autor: @javiglr
+left to right direction
+actor "Médico\n(MEDICO)" as Medico
+
+rectangle "Módulo 7: Analítica y Estadísticas" {
+  usecase "Consultar estadísticas de\nprescripción médica (CU-11)" as CU11
+}
+rectangle "Módulo 6: Catálogo y Configuración" {
+  usecase "Configurar catálogo de\npruebas (CU-17)" as CU17
+}
+
+Medico -- CU11
+CU11 ..> CU17 : <<use>>\nmodalidad del tipo de prueba
+
+note right of CU11
+  Métricas de las solicitudes del propio médico:
+  - tiempo medio de espera (global y por prioridad)
+  - solicitudes por prioridad y por modalidad
+  - adherencia al seguimiento periódico
+end note
+@enduml

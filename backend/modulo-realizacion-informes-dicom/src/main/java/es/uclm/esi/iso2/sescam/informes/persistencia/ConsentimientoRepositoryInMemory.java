@@ -1,27 +1,35 @@
 package es.uclm.esi.iso2.sescam.informes.persistencia;
 
 import es.uclm.esi.iso2.sescam.common.dto.ConsentimientoDTO;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
  * Implementación en memoria del repositorio de consentimientos informados (simulación DAO).
- * Diseñado bajo principios de hilo seguro (ConcurrentHashMap) para tests y desarrollo desacoplado.
+ * Mantiene orden cronológico de inserción/actualización de forma segura entre hilos para que
+ * prevalezca siempre la última firma registrada para un paciente y tipo de prueba (CU-22 / RN-04).
  */
 public class ConsentimientoRepositoryInMemory implements IConsentimientoRepository {
 
-    private final Map<String, ConsentimientoDTO> storage = new ConcurrentHashMap<>();
+    private final Map<String, ConsentimientoDTO> storage = new LinkedHashMap<>();
 
     @Override
     public ConsentimientoDTO guardar(ConsentimientoDTO consentimiento) {
         if (consentimiento == null) {
             throw new IllegalArgumentException("El consentimiento no puede ser nulo");
         }
-        storage.put(consentimiento.getId(), consentimiento);
-        return consentimiento;
+        if (consentimiento.getId() == null || consentimiento.getId().isBlank()) {
+            throw new IllegalArgumentException("El identificador del consentimiento es obligatorio");
+        }
+        ConsentimientoDTO copia = copiar(consentimiento);
+        synchronized (storage) {
+            storage.remove(copia.getId());
+            storage.put(copia.getId(), copia);
+        }
+        return copiar(copia);
     }
 
     @Override
@@ -29,7 +37,9 @@ public class ConsentimientoRepositoryInMemory implements IConsentimientoReposito
         if (id == null) {
             return Optional.empty();
         }
-        return Optional.ofNullable(storage.get(id));
+        synchronized (storage) {
+            return Optional.ofNullable(storage.get(id)).map(ConsentimientoRepositoryInMemory::copiar);
+        }
     }
 
     @Override
@@ -37,9 +47,12 @@ public class ConsentimientoRepositoryInMemory implements IConsentimientoReposito
         if (pacienteId == null || tipoPruebaId == null) {
             return Optional.empty();
         }
-        return storage.values().stream()
-                .filter(c -> pacienteId.equals(c.getPacienteId()) && tipoPruebaId.equals(c.getTipoPruebaId()))
-                .reduce((first, second) -> second); // Obtiene el más recientemente añadido
+        synchronized (storage) {
+            return storage.values().stream()
+                    .filter(c -> pacienteId.equals(c.getPacienteId()) && tipoPruebaId.equals(c.getTipoPruebaId()))
+                    .reduce((first, second) -> second) // Orden de inserción garantizado por LinkedHashMap
+                    .map(ConsentimientoRepositoryInMemory::copiar);
+        }
     }
 
     @Override
@@ -47,9 +60,12 @@ public class ConsentimientoRepositoryInMemory implements IConsentimientoReposito
         if (pacienteId == null) {
             return List.of();
         }
-        return storage.values().stream()
-                .filter(c -> pacienteId.equals(c.getPacienteId()))
-                .collect(Collectors.toList());
+        synchronized (storage) {
+            return storage.values().stream()
+                    .filter(c -> pacienteId.equals(c.getPacienteId()))
+                    .map(ConsentimientoRepositoryInMemory::copiar)
+                    .collect(Collectors.toList());
+        }
     }
 
     @Override
@@ -61,7 +77,24 @@ public class ConsentimientoRepositoryInMemory implements IConsentimientoReposito
 
     @Override
     public void limpiar() {
-        storage.clear();
+        synchronized (storage) {
+            storage.clear();
+        }
+    }
+
+    private static ConsentimientoDTO copiar(ConsentimientoDTO src) {
+        return new ConsentimientoDTO(
+                src.getId(),
+                src.getPacienteId(),
+                src.getTipoPruebaId(),
+                src.getFechaFirma(),
+                src.isFirmado(),
+                src.isChecklistSeguridadCompletado(),
+                src.isAlergiaContrasteYodado(),
+                src.isPortaMarcapasosOImplanteMetalico(),
+                src.getValorFiltradoGlomerular(),
+                src.getFirmaDigitalHash()
+        );
     }
 }
 

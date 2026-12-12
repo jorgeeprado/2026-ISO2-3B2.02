@@ -1,0 +1,37 @@
+@startuml
+' Fase PUD: Construcción | Iteración: 2 | Versión: v0.2.0 | Módulo 5: modulo-usuarios-seguridad
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+title CU-18 - Clases de Análisis (BCE): Gestión de Roles y Permisos (RBAC)
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+actor "Admin Sistema" as AdminSistema #D6EAF8
+actor "SSO Corporativo" as SSO <<Sistema Externo>> #FFF2CC
+
+class "ConsolaAdministracionRBAC" as UI <<boundary>> #D6EAF8
+class "PasarelaSsoCorporativo" as SsoPort <<boundary>> #FFF2CC
+class "PasarelaAuditoria" as AudPort <<boundary>> #FFF2CC
+class "GestorUsuariosYPermisosRBAC" as Ctrl <<control>> #D5E8D4
+class "Usuario" as Ent <<entity>> #D5E8D4 {
+  id : String
+  username : String
+  nombre : String
+  apellidos : String
+  email : String
+  rol : RolUsuario
+  activo : boolean
+}
+
+AdminSistema -- UI
+UI --> Ctrl : alta / modificación / asignarRol /\ncambiarEstado / verificarAcceso / autenticarSso
+Ctrl --> Ent : gestiona cuentas y evalúa\nmatriz RBAC (RN-05)
+Ctrl --> SsoPort : valida token federado (RNF-04)
+SsoPort -- SSO
+Ctrl --> AudPort : registra eventos RBAC y login\n(CU-19 / RN-07)
+
+note bottom of UI
+  Colores por capa:
+  Presentación (#D6EAF8) | Interfaces (#FFF2CC) | Dominio (#D5E8D4)
+end note
+@enduml

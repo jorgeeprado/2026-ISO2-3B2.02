@@ -37,7 +37,7 @@ class PrescripcionServiceTest {
         SolicitudPruebaDTO solicitud = solicitud(null, Prioridad.PREFERENTE, EstadoSolicitud.COMPLETADA);
         solicitud.setEsSeguimientoPeriodico(true);
         solicitud.setPeriodicidadMeses(3);
-        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(new PacienteDTO());
+        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(pacienteActivo());
 
         SolicitudPruebaDTO resultado = service.prescribirPrueba(solicitud);
 
@@ -58,7 +58,7 @@ class PrescripcionServiceTest {
         LocalDateTime fecha = LocalDateTime.of(2026, 11, 16, 10, 30);
         SolicitudPruebaDTO solicitud = solicitud("PRES-CUSTOM", Prioridad.ORDINARIO, EstadoSolicitud.CANCELADA);
         solicitud.setFechaSolicitud(fecha);
-        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(new PacienteDTO());
+        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(pacienteActivo());
 
         SolicitudPruebaDTO resultado = service.prescribirPrueba(solicitud);
 
@@ -103,8 +103,21 @@ class PrescripcionServiceTest {
     }
 
     @Test
+    void prescribirRechazaPacienteInactivo() {
+        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(pacienteInactivo());
+
+        assertThrows(IllegalStateException.class,
+                () -> service.prescribirPrueba(solicitud(null, Prioridad.URGENTE, null)));
+        assertThrows(IllegalStateException.class,
+                () -> service.prescribirSeguimientoPeriodico(
+                        solicitud(null, Prioridad.URGENTE, null), 6));
+        assertTrue(repositorio.listarTodos().isEmpty());
+        verify(usuariosService, times(2)).obtenerPaciente("PAC-1");
+    }
+
+    @Test
     void prescribirSeguimientoPeriodicoPersistePeriodicidad() {
-        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(new PacienteDTO());
+        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(pacienteActivo());
 
         SolicitudPruebaDTO resultado = service.prescribirSeguimientoPeriodico(
                 solicitud(null, Prioridad.ORDINARIO, null), 6);
@@ -124,12 +137,21 @@ class PrescripcionServiceTest {
     }
 
     @Test
+    void prescribirSeguimientoPeriodicoValidaLaSolicitudAntesQueLaPeriodicidad() {
+        IllegalArgumentException excepcion = assertThrows(IllegalArgumentException.class,
+                () -> service.prescribirSeguimientoPeriodico(null, 0));
+
+        assertEquals("La solicitud de prueba no puede ser nula", excepcion.getMessage());
+        verifyNoInteractions(usuariosService);
+    }
+
+    @Test
     void consultarSolicitudValidaElIdentificadorYLaExistencia() {
         assertThrows(IllegalArgumentException.class, () -> service.consultarSolicitud(null));
         assertThrows(IllegalArgumentException.class, () -> service.consultarSolicitud(" "));
         assertThrows(PrescripcionNoEncontradaException.class, () -> service.consultarSolicitud("NO-EXISTE"));
 
-        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(new PacienteDTO());
+        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(pacienteActivo());
         SolicitudPruebaDTO guardada = service.prescribirPrueba(
                 solicitud("PRES-1", Prioridad.URGENTE, null));
         SolicitudPruebaDTO resultado = service.consultarSolicitud("PRES-1");
@@ -140,8 +162,8 @@ class PrescripcionServiceTest {
 
     @Test
     void listarSolicitudesPorPacienteFiltraInactivasYOrdenaPorPrioridadYFecha() {
-        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(new PacienteDTO());
-        when(usuariosService.obtenerPaciente("PAC-SIN-SOLICITUDES")).thenReturn(new PacienteDTO());
+        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(pacienteActivo());
+        when(usuariosService.obtenerPaciente("PAC-SIN-SOLICITUDES")).thenReturn(pacienteActivo());
         guardar("ORD", "PAC-1", Prioridad.ORDINARIO, EstadoSolicitud.PENDIENTE_CITACION,
                 LocalDateTime.of(2026, 1, 1, 0, 0));
         guardar("PREF-TARDE", "PAC-1", Prioridad.PREFERENTE, EstadoSolicitud.CITADA,
@@ -189,7 +211,7 @@ class PrescripcionServiceTest {
 
     @Test
     void autogenerarSiguienteCicloCreaSolicitudRelacionada() {
-        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(new PacienteDTO());
+        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(pacienteActivo());
         SolicitudPruebaDTO original = solicitud("SEGUIMIENTO-1", Prioridad.PREFERENTE, EstadoSolicitud.COMPLETADA);
         original.setEsSeguimientoPeriodico(true);
         original.setPeriodicidadMeses(12);
@@ -207,7 +229,40 @@ class PrescripcionServiceTest {
         assertTrue(siguiente.isEsSeguimientoPeriodico());
         assertEquals(12, siguiente.getPeriodicidadMeses());
         assertEquals(EstadoSolicitud.PENDIENTE_CITACION, siguiente.getEstado());
+        assertEquals(original.getFechaSolicitud().plusMonths(12), siguiente.getFechaSolicitud());
         assertEquals(2, repositorio.listarTodos().size());
+        verify(usuariosService).obtenerPaciente("PAC-1");
+    }
+
+    @Test
+    void autogenerarSiguienteCicloRechazaUnSegundoCicloDuplicado() {
+        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(pacienteActivo());
+        SolicitudPruebaDTO original = solicitud("SEGUIMIENTO-DUPLICADO", Prioridad.PREFERENTE,
+                EstadoSolicitud.COMPLETADA);
+        original.setEsSeguimientoPeriodico(true);
+        original.setPeriodicidadMeses(12);
+        repositorio.guardar(Prescripcion.desdeDTO(original));
+
+        service.autogenerarSiguienteCicloSeguimiento("SEGUIMIENTO-DUPLICADO");
+
+        assertThrows(SeguimientoNoValidoException.class,
+                () -> service.autogenerarSiguienteCicloSeguimiento("SEGUIMIENTO-DUPLICADO"));
+        assertEquals(2, repositorio.listarTodos().size());
+        verify(usuariosService).obtenerPaciente("PAC-1");
+    }
+
+    @Test
+    void autogenerarSiguienteCicloRechazaPacienteInactivo() {
+        when(usuariosService.obtenerPaciente("PAC-1")).thenReturn(pacienteInactivo());
+        SolicitudPruebaDTO original = solicitud("SEGUIMIENTO-PAC-INACTIVO", Prioridad.PREFERENTE,
+                EstadoSolicitud.COMPLETADA);
+        original.setEsSeguimientoPeriodico(true);
+        original.setPeriodicidadMeses(12);
+        repositorio.guardar(Prescripcion.desdeDTO(original));
+
+        assertThrows(IllegalStateException.class,
+                () -> service.autogenerarSiguienteCicloSeguimiento("SEGUIMIENTO-PAC-INACTIVO"));
+        assertEquals(1, repositorio.listarTodos().size());
         verify(usuariosService).obtenerPaciente("PAC-1");
     }
 
@@ -250,6 +305,18 @@ class PrescripcionServiceTest {
         return new SolicitudPruebaDTO(id, "PAC-1", "MED-1", "TAC", prioridad,
                 "Control evolutivo", "Indicación clínica", LocalDateTime.of(2026, 1, 1, 0, 0),
                 estado, false, null);
+    }
+
+    private PacienteDTO pacienteActivo() {
+        PacienteDTO paciente = new PacienteDTO();
+        paciente.setActivo(true);
+        return paciente;
+    }
+
+    private PacienteDTO pacienteInactivo() {
+        PacienteDTO paciente = new PacienteDTO();
+        paciente.setActivo(false);
+        return paciente;
     }
 
     private void guardar(String id, String pacienteId, Prioridad prioridad, EstadoSolicitud estado,

@@ -87,9 +87,62 @@ class ConsentimientoRepositoryInMemoryTest {
     }
 
     @Test
-    @DisplayName("Debe lanzar excepción al intentar guardar nulo")
+    @DisplayName("Debe lanzar excepción al intentar guardar nulo o sin identificador")
     void testGuardarNulo() {
         assertThrows(IllegalArgumentException.class, () -> repository.guardar(null));
+        ConsentimientoDTO sinId = new ConsentimientoDTO();
+        assertThrows(IllegalArgumentException.class, () -> repository.guardar(sinId));
+        sinId.setId("   ");
+        assertThrows(IllegalArgumentException.class, () -> repository.guardar(sinId));
+    }
+
+    @Test
+    @DisplayName("Debe aislar el almacén mediante copias defensivas al guardar y leer")
+    void testCopiasDefensivas() {
+        ConsentimientoDTO original = new ConsentimientoDTO(
+                "CONS-DEF", "PAC-DEF", "PRU-TAC", LocalDateTime.now(),
+                true, true, false, false, 85.0, "hashOrig"
+        );
+        ConsentimientoDTO guardado = repository.guardar(original);
+        original.setAlergiaContrasteYodado(true);
+        guardado.setFirmado(false);
+
+        Optional<ConsentimientoDTO> recuperado = repository.buscarPorId("CONS-DEF");
+        assertTrue(recuperado.isPresent());
+        assertFalse(recuperado.get().isAlergiaContrasteYodado());
+        assertTrue(recuperado.get().isFirmado());
+    }
+
+    @Test
+    @DisplayName("Debe devolver siempre la última firma guardada para el mismo paciente y prueba independientemente del ID")
+    void testUltimaFirmaPrevaleceSobreAnteriores() {
+        ConsentimientoDTO primeroValido = new ConsentimientoDTO(
+                "CONS-ZZZZ-1", "PAC-2", "TAC-CRANEO", LocalDateTime.now(),
+                true, true, false, false, 88.5, "h1"
+        );
+        ConsentimientoDTO segundoContraindicado = new ConsentimientoDTO(
+                "CONS-0000-2", "PAC-2", "TAC-CRANEO", LocalDateTime.now(),
+                true, true, false, false, 20.0, "h2"
+        );
+        ConsentimientoDTO terceroValido = new ConsentimientoDTO(
+                "CONS-AAAA-3", "PAC-2", "TAC-CRANEO", LocalDateTime.now(),
+                true, true, false, false, 85.0, "h3"
+        );
+
+        repository.guardar(primeroValido);
+        assertEquals("CONS-ZZZZ-1", repository.buscarPorPacienteYPrueba("PAC-2", "TAC-CRANEO").orElseThrow().getId());
+
+        repository.guardar(segundoContraindicado);
+        ConsentimientoDTO trasSegundo = repository.buscarPorPacienteYPrueba("PAC-2", "TAC-CRANEO").orElseThrow();
+        assertEquals("CONS-0000-2", trasSegundo.getId());
+        assertEquals(20.0, trasSegundo.getValorFiltradoGlomerular());
+
+        repository.guardar(terceroValido);
+        assertEquals("CONS-AAAA-3", repository.buscarPorPacienteYPrueba("PAC-2", "TAC-CRANEO").orElseThrow().getId());
+
+        // Re-guardar un ID anterior también lo promueve como el más reciente
+        repository.guardar(segundoContraindicado);
+        assertEquals("CONS-0000-2", repository.buscarPorPacienteYPrueba("PAC-2", "TAC-CRANEO").orElseThrow().getId());
     }
 }
 

@@ -1,0 +1,9 @@
+# Archivos binarios: sin diff de texto ni conversión de finales de línea
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.zip  binary
+*.vpp  binary
+*.jar  binary

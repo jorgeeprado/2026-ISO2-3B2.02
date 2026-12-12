@@ -24,26 +24,46 @@ public class NotificacionesCalidadService implements INotificacionesCalidadServi
     private final INotificacionRepository repository;
     private final List<ICanalNotificacion> canales;
     private final Clock clock;
+    private final IGestionIncidenciasService incidencias;
 
     public NotificacionesCalidadService(
             INotificacionRepository repository,
             List<ICanalNotificacion> canales,
             Clock clock) {
-        this(repository, canales, clock, false);
+        this(repository, canales, clock, null, false);
+    }
+
+    public NotificacionesCalidadService(
+            INotificacionRepository repository,
+            List<ICanalNotificacion> canales,
+            Clock clock,
+            IGestionIncidenciasService incidencias) {
+        this(repository, canales, clock,
+                Objects.requireNonNull(incidencias, "La gestión de incidencias no puede ser nula"), false);
+    }
+
+    public NotificacionesCalidadService(
+            INotificacionRepository repository,
+            ObjectProvider<ICanalNotificacion> canales,
+            Clock clock) {
+        this(repository, canales.orderedStream().toList(), clock, null, true);
     }
 
     @Autowired
     public NotificacionesCalidadService(
             INotificacionRepository repository,
             ObjectProvider<ICanalNotificacion> canales,
-            Clock clock) {
-        this(repository, canales.orderedStream().toList(), clock, true);
+            Clock clock,
+            IGestionIncidenciasService incidencias) {
+        this(repository, canales.orderedStream().toList(), clock,
+                Objects.requireNonNull(incidencias, "La gestión de incidencias no puede ser nula"), true);
     }
 
     private NotificacionesCalidadService(
             INotificacionRepository repository,
             List<ICanalNotificacion> canales,
             Clock clock,
+            IGestionIncidenciasService incidencias,
             boolean permitirSinCanales) {
         this.repository = Objects.requireNonNull(repository, "El repositorio no puede ser nulo");
         this.canales = List.copyOf(Objects.requireNonNull(canales, "Los canales no pueden ser nulos"));
@@ -51,6 +71,7 @@ public class NotificacionesCalidadService implements INotificacionesCalidadServi
             throw new IllegalArgumentException("Debe configurarse al menos un canal de notificación");
         }
         this.clock = Objects.requireNonNull(clock, "El reloj no puede ser nulo");
+        this.incidencias = incidencias;
     }
 
     @Override
@@ -135,9 +156,20 @@ public class NotificacionesCalidadService implements INotificacionesCalidadServi
         return repository.marcarComoLeida(notificacionId).getDto();
     }
 
+    /**
+     * CU-04 / RF-04: registra una incidencia o una encuesta de satisfacción. Delega en
+     * {@link IGestionIncidenciasService}; el contrato común no identifica al solicitante, por lo que
+     * este punto de entrada no aplica RBAC (D-042).
+     *
+     * @throws IllegalArgumentException si los datos no son válidos
+     * @throws IllegalStateException si CU-04 no está configurado o falla una dependencia
+     */
     @Override
     public IncidenciaDTO registrarIncidenciaOEncuesta(IncidenciaDTO incidencia) {
-        throw new UnsupportedOperationException("CU-04 está planificado para una iteración posterior.");
+        if (incidencias == null) {
+            throw new IllegalStateException("La gestión de incidencias y encuestas no está configurada");
+        }
+        return incidencias.registrar(incidencia);
     }
 
     private NotificacionDTO emitir(
@@ -163,12 +195,13 @@ public class NotificacionesCalidadService implements INotificacionesCalidadServi
 
         int enviados = 0;
         int fallidos = 0;
-        NotificacionDeliveryException primerError = null;
+        Exception primerError = null;
         for (ICanalNotificacion canal : canales) {
             try {
                 canal.enviar(copiar(dto));
                 enviados++;
-            } catch (NotificacionDeliveryException error) {
+            } catch (NotificacionDeliveryException | RuntimeException error) {
+                // Un canal defectuoso no impide intentar los demás (D-043).
                 fallidos++;
                 if (primerError == null) {
                     primerError = error;

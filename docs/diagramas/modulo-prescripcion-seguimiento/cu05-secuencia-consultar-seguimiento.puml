@@ -1,0 +1,51 @@
+@startuml
+' Fase PUD: Construcción (revisado en Transición, It. N) | Iteración: 19 | Versión: v0.5.0 | Módulo 2: modulo-prescripcion-seguimiento | Autor: Inés Ballesteros (@Neesii) | Fecha: 09/12/2026 | Issue: #99 | ADR: D-054
+title CU-05 - Secuencia: Consultar seguimiento periódico con RBAC y auditoría
+autonumber
+skinparam shadowing false
+
+actor "Paciente / Médico (RN-05)" as Usuario #D6EAF8
+participant "PrescripcionController" as Ctrl #D6EAF8
+participant "PrescripcionService" as Svc #D5E8D4
+participant "IUsuariosSeguridadService" as Sec #FFF2CC
+participant "IAuditoriaService" as Aud #FFF2CC
+participant "IPrescripcionRepository" as Repo #FCE4D6
+
+Usuario -> Ctrl : consultarSeguimientoPaciente(usuarioId, pacienteId)
+activate Ctrl
+Ctrl -> Svc : consultarSeguimientoPaciente(usuarioId, pacienteId)
+activate Svc
+Svc -> Svc : exigirAuditoria() y validar identificadores
+
+Svc -> Sec : verificarPermiso(usuarioId, CONSULTAR_HISTORIAL_CLINICO)
+Sec --> Svc : boolean
+opt sin permiso clínico y usuarioId == pacienteId
+  Svc -> Sec : verificarPermiso(usuarioId, CONSULTAR_HISTORIAL)
+  Sec --> Svc : boolean
+end
+
+alt acceso denegado (RNF-05)
+  Svc -> Aud : registrarAccesoClinico(usuarioId, pacienteId,\nACCESO_DENEGADO_CONSULTAR_SEGUIMIENTO, PACIENTE:id)
+  Svc --> Ctrl : <<exception>> SecurityException
+else acceso autorizado
+  Svc -> Sec : obtenerPaciente(pacienteId)
+  Sec --> Svc : PacienteDTO
+  alt paciente inexistente
+    Svc --> Ctrl : <<exception>> PacienteNoEncontradoException
+  else paciente inactivo (RN-08)
+    Svc --> Ctrl : <<exception>> IllegalStateException
+  else paciente activo
+    Svc -> Repo : listarPorPaciente(pacienteId)
+    activate Repo
+    Repo --> Svc : List<Prescripcion>
+    deactivate Repo
+    Svc -> Svc : filtrar activas y ordenar (prioridad, fecha, id)
+    Svc -> Aud : registrarAccesoClinico(usuarioId, pacienteId,\nCONSULTAR_SEGUIMIENTO, PACIENTE:id)
+    note right of Aud : Si la auditoría falla, la excepción se propaga\ny no se devuelven datos (RN-07, D-033).
+    Svc --> Ctrl : List<SolicitudPruebaDTO>
+  end
+end
+deactivate Svc
+Ctrl --> Usuario : resultado o error
+deactivate Ctrl
+@enduml

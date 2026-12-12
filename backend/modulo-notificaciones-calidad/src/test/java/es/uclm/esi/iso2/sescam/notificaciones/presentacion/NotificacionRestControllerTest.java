@@ -79,6 +79,30 @@ class NotificacionRestControllerTest {
     }
 
     @Test
+    void getPaginaElResultadoYRechazaParametrosFueraDeRango() throws Exception {
+        NotificacionDTO primera = crearDto();
+        NotificacionDTO segunda = crearDto();
+        segunda.setId("n-2");
+        when(service.consultarNotificacionesPorUsuario(any(FiltroNotificacionDTO.class)))
+                .thenReturn(List.of(primera, segunda));
+
+        mockMvc.perform(get("/api/notificaciones").param("usuarioId", "paciente-1")
+                        .param("pagina", "1").param("tamano", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value("n-2"));
+        mockMvc.perform(get("/api/notificaciones").param("usuarioId", "paciente-1").param("pagina", "0"))
+                .andExpect(jsonPath("$.length()").value(2));
+        mockMvc.perform(get("/api/notificaciones").param("usuarioId", "paciente-1").param("tamano", "1"))
+                .andExpect(jsonPath("$[0].id").value("n-1"));
+        for (String[] invalido : new String[][] {{"pagina", "-1"}, {"tamano", "0"}, {"tamano", "101"}}) {
+            mockMvc.perform(get("/api/notificaciones").param("usuarioId", "paciente-1")
+                            .param(invalido[0], invalido[1]))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
     void fechaMalFormadaDevuelve400() throws Exception {
         mockMvc.perform(get("/api/notificaciones")
                         .param("usuarioId", "paciente-1")

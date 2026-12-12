@@ -3,6 +3,7 @@ target/
 *.war
 *.ear
 *.zip
+!docs/entregas/**/*.zip
 *.tar.gz
 *.rar
 
@@ -29,6 +30,12 @@ out/
 
 # Visual Paradigm workspace & lock files
 *.vpp.bak
+*.vpp.bak*
+*.vpp.lck
+.*.vpp.lck
+*.vpp.tmp
+*.vpp.orig
+.vpprefdata
 .vpprefdata/
 
 # OS generated files

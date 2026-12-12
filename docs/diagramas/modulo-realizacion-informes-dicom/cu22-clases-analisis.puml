@@ -1,0 +1,34 @@
+@startuml
+allowmixing
+' Fase PUD: Construcción | Iteración: 11 | Versión: v0.5.0 | Autor: @jorgeeprado
+' Diagrama de clases de análisis BCE (estereotipos boundary / control / entity)
+
+actor "Paciente" as Paciente
+
+class "PantallaConsentimiento" as UI <<boundary>>
+class "GestorConsentimiento" as Ctrl <<control>> {
+  UMBRAL_MINIMO_FILTRADO_GLOMERULAR : 30.0
+}
+class "ConsentimientoInformado" as Consent <<entity>> {
+  id : String
+  pacienteId : String
+  tipoPruebaId : String
+  fechaFirma : LocalDateTime
+  firmado : boolean
+  checklistSeguridadCompletado : boolean
+  alergiaContrasteYodado : boolean
+  portaMarcapasosOImplanteMetalico : boolean
+  valorFiltradoGlomerular : double
+  firmaDigitalHash : String
+}
+class "TrazaAuditoria" as Aud <<entity>> {
+  accion : FIRMA / VALIDACION_SEGURIDAD
+  recurso : CONSENTIMIENTO_INFORMADO
+  origenModulo : MODULO-3-CONSENTIMIENTO
+}
+
+Paciente -- UI
+UI --> Ctrl : firmar / validar (RN-04)
+Ctrl --> Consent : valida checklist, firma SHA-256 y persiste
+Ctrl --> Aud : registra traza síncrona (RN-07)
+@enduml
