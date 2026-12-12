@@ -1,7 +1,7 @@
 # 🔍 Requisitos, Reglas de Negocio y Trazabilidad de los 24 Casos de Uso
 
 > **Proyecto:** Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica (SESCAM) — Grupo 3B2.02  
-> **Sincronizado con:** `PLAN.md` (`develop`, `df5d98c`, ciclo `0.5.0-SNAPSHOT`), `docs/imputaciones-horas-3B2.02.xlsx` y `CONTEXT.md` · **Estado a:** 12/12/2026  
+> **Sincronizado con:** `PLAN.md` (`release/v1.0.0` en `1.0.0`, base `develop` `7ff00af`), `docs/imputaciones-horas-3B2.02.xlsx` y `CONTEXT.md` · **Estado a:** 12/12/2026  
 > **Especificación de cada caso de uso** (actores, precondiciones, flujo principal, flujos alternativos y postcondiciones): [Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso) en la wiki y descripción de cada caso de uso en `docs/diagramas/SESCAM.vpp` (`D-056`)  
 > **Criterio de fechas y horas:** Los casos de uso muestran las fechas exactas **`Inicio`**, **`Fin Previsto`** y **`Fin Real`** de `PLAN.md` y [`docs/imputaciones-horas-3B2.02.xlsx`](imputaciones-horas-3B2.02.xlsx), junto con las horas planificadas por iteración (`120h/280h` en It. 1–6; `280h/700h` en It. 7–20; `80h/200h` en It. 21–24). Los entregables finales de la Iteración N (`#71`, `#72`, `#76`–`#79`) reflejan sus fechas de arranque y cierre previsto (`12/12`–`15/12`).
 
@@ -40,7 +40,7 @@
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: |
 | **Iteración 0** | Arquitectura multimódulo, contratos comunes, guardarraíles SDD y reestructuración Cliente-Servidor (`PR #19`, `PR #58`) | 05/10/2026 | 02/11/2026 | 29/11/2026 | Completado | `v0.1.0` | 40 h / 80 h |
 | **Iteraciones 1–24** | 24 Casos de Uso (`24` completados) | 28/10/2026 | 04/12/2026 | 03/12/2026 *(D-054 09/12)* | Completado | `v0.2.0` → `v1.0.0` | ~460 h / 1.125 h *(plan: 480 h / 1.180 h)* |
-| **Iteración N** | Integración Cliente-Servidor E2E (`#68`, ✅), CI + JaCoCo (`#69`, ✅), `115` diagramas y especificación de los 24 CU en Visual Paradigm (`#70`, `#98`–`#104`, `D-055`/`D-056`), manual HIS/RIS (`12/12`), Excel `#71` y release `v1.0.0` (`#72`, 13/12) | 29/11/2026 | 13/12/2026 *(ent. 15/12)* | En curso (`12/12`) | En curso | `v1.0.0` | ~30 h / 65 h *(plan: 80 h / 160 h)* |
+| **Iteración N** | Integración Cliente-Servidor E2E (`#68`, ✅), CI + JaCoCo (`#69`, ✅), `115` diagramas y especificación de los 24 CU en Visual Paradigm (`#70`, `#98`–`#104`, `D-055`/`D-056`), manual HIS/RIS + Excel `#71` (✅ PR `#132`) y release `v1.0.0` (`release/v1.0.0` → `main`, `#72`) | 29/11/2026 | 13/12/2026 *(ent. 15/12)* | `12/12/2026` *(corte release)* | `release/v1.0.0` (`Ref #72`) | `v1.0.0` | ~30 h / 65 h *(plan: 80 h / 160 h)* |
 | **TOTAL PROYECTO** | **26 Iteraciones (It. 0 + 24 CUs + It. N)** | **05/10/2026** | **13/12/2026 *(ent. 15/12)*** | **En curso (`12/12`)** | **En curso** | **`v0.1.0` → `v1.0.0`** | **~530 h / 1.270 h *(plan: 600 h / 1.420 h)*** |
 
-*Última actualización: 12/12/2026 (`develop` `df5d98c`, `650` tests en verde) — Validada por el Coordinador (Jorge Prado Novillo) y sincronizada con `PLAN.md` (`D-042`–`D-060`).*
+*Última actualización: 12/12/2026 (`release/v1.0.0` en `1.0.0`, base `develop` `7ff00af`, `650` tests en verde) — Validada por el Coordinador (Jorge Prado Novillo) y sincronizada con `PLAN.md` (`D-042`–`D-061`).*

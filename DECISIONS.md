@@ -421,7 +421,7 @@
 ### D-045 · Desviación: releases `v0.1.0`, `v0.2.0` y `v0.3.0` no publicadas
 - **Fecha:** 03/12/2026 · **Fase:** Construcción · **Responsable:** Javier Gómez-Lobo Ramírez (registro) · Equipo 3B2.02
 - **Contexto:** `PLAN.md` y la wiki (Gestión de la Configuración, apartado 4.2) planificaban las releases `v0.1.0` (28/10/2026), `v0.2.0` (04/11/2026) y `v0.3.0` (13/11/2026). En GitHub solo existe el tag y la release `v0.4.0` (30/11/2026, PR #82).
-- **Decisión:** No crear ahora las releases `v0.1.0` a `v0.3.0` a posteriori, por indicación de la profesora, y registrarlo como desviación de la planificación. Los hitos correspondientes quedan consolidados en `v0.4.0`. Se mantienen `v0.5.0` y `v1.0.0` como próximas liberaciones.
+- **Decisión:** No crear ahora las releases `v0.1.0` a `v0.3.0` a posteriori, por indicación de la profesora, y registrarlo como desviación de la planificación. Los hitos correspondientes quedan consolidados en `v0.4.0`. Se mantienen `v0.5.0` y `v1.0.0` como próximas liberaciones *(actualizado en `D-061`: el ciclo `0.5.0-SNAPSHOT` se consolida directamente en la liberación final `v1.0.0`)*.
 - **Consecuencias:** Las fechas de `v0.1.0` a `v0.3.0` en `PLAN.md` son fechas planificadas, no liberaciones reales.
 
 ### D-046 · Desviación: Pull Requests fusionadas sin aprobación registrada en GitHub
@@ -584,6 +584,7 @@
 - **Consecuencias:**
   - `develop` queda configurada como rama por defecto desde el `12/12/2026`, habilitando el autocierre de issues con `Closes #N` en futuras PRs hacia `develop` y cumpliendo literalmente la configuración de Git Flow de la asignatura.
   - El equipo no ejecutará borrados de ramas remotas ni locales de entregas pasadas durante el cierre de `v1.0.0` (`#72`).
+  - *Actualización (12/12/2026):* tras publicar `v1.0.0`, la rama por defecto vuelve a ser `main` (`D-062`); lo demás de esta decisión sigue vigente.
 
 ---
 
@@ -611,3 +612,25 @@
     5. **`CU-01` (`confirmarCita` en Módulo 1):** se documenta que `confirmarCita` valida la titularidad (`RN-02`) sin persistir cambio de estado en el repositorio de citas; la interfaz mantiene el estado visual de confirmación durante la sesión del navegador y vuelve a `PROGRAMADA` al recargar.
 - **Consecuencias:** La estación clínica local (`http://127.0.0.1:8080`) supera todas las validaciones funcionales y visuales sin modificar los contratos compartidos ni romper la independencia entre módulos (`RNF-09`).
 
+### D-061 · Consolidación de `0.5.0-SNAPSHOT` en `v1.0.0`, cierre de `#71` y corte `release/v1.0.0` (`#72`)
+- **Fecha:** 12/12/2026 · **Fase:** Transición (It. N.4–N.5) · **Responsable:** Jorge Prado Novillo (Coordinación SCMP, `D-036`) · **Issues:** `#71`, `#72`
+- **Contexto:** Tras fusionar en `develop` (`7ff00af`) la [PR #132](https://github.com/jorgeeprado/2026-ISO2-3B2.02/pull/132) (aprobada por `@marcoss66`, cierre automático de `#71` con los `7 / 7` integrantes y `240,5 h` reales imputadas, consenso `9 / 10` y capturas HIS/RIS renovadas), no existe divergencia respecto a `origin/main` (`a2a7d24` es ancestro directo de `7ff00af`). Siguiendo la hoja de ruta de `D-045` y `#72`, no se publica una release intermedia `v0.5.0` independiente sino que todo el trabajo de la Oleada 4 + Iteración N converge en `v1.0.0`.
+- **Decisión:**
+  - **Rama `release/v1.0.0` → `main`:** Crear `release/v1.0.0` desde `develop` (`7ff00af`) y actualizar los **`12` ficheros `pom.xml`** (padre, `modulo-common-interfaces`, `backend` y sus 7 módulos, `frontend` e `integracion-e2e`) de `0.5.0-SNAPSHOT` a **`1.0.0`** sin calificadores `-SNAPSHOT`.
+  - **Consolidación SemVer (`D-045`):** Documentar en `PLAN.md`, Wiki y Excel que el ciclo `0.5.0-SNAPSHOT` (`PR #83`..`PR #132`) queda consolidado directamente en la Release **`v1.0.0`** en `main`.
+  - **Trazabilidad en rama por defecto `develop` (`D-058`):** Dado que la rama por defecto es `develop`, la PR de `release/v1.0.0` hacia `main` usa `Ref #72`; tras el *Approve* por pares y la fusión a `main`, se creará el tag y GitHub Release `v1.0.0` y se retrofusionará `main` hacia `develop` (con `Closes #72`), conservando todas las ramas históricas sin borrarlas (`D-058`).
+- **Consecuencias:** El reactor completo de `12` artefactos compila y supera `mvn -B clean verify` con versión `1.0.0` (`650` tests en verde y `8 / 8` checks de JaCoCo) antes de pasar a `main`.
+
+
+
+---
+
+### D-062 · `main` vuelve a ser la rama por defecto tras liberar `v1.0.0` (`#72`)
+- **Fecha:** 12/12/2026 · **Fase:** Transición (It. N.5) · **Responsable:** Jorge Prado Novillo (coordinación SCMP, `D-036`) · **Issues:** `#72`
+- **Contexto:** `D-058` puso `develop` como rama por defecto para que `Closes #N` cerrase las issues al fusionar en `develop` durante el desarrollo. Con la [PR #133](https://github.com/jorgeeprado/2026-ISO2-3B2.02/pull/133) fusionada y la [release `v1.0.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v1.0.0) publicada sobre `main` (`32bbb38`), el desarrollo está cerrado. Lo que se entrega y se corrige el `15/12/2026` es la versión estable de `main`, y es lo que debe verse al abrir el repositorio, igual que en los tres repositorios de la Parte Testing.
+- **Decisión:**
+  - **`main` pasa a ser la rama por defecto** del repositorio en GitHub (`gh repo edit --default-branch main`, 12/12/2026). Sustituye a ese punto de `D-058`; el resto de `D-058` (no borrar ramas, `AGENTS.md` y hoja de horas) sigue vigente.
+  - **El flujo Git no cambia:** las ramas de trabajo siguen partiendo de `develop` y volviendo a `develop` por PR, y `main` solo recibe ramas `release/vX.Y.Z` o `hotfix/...`. El Ruleset `Proteger main y develop` (check `build` y `1` aprobación distinta del autor) no se toca.
+- **Consecuencias:**
+  - `Closes #N` solo cierra issues automáticamente en PR hacia `main`. En las PR hacia `develop` (como la retrofusión de la [PR #134](https://github.com/jorgeeprado/2026-ISO2-3B2.02/pull/134)) la issue se cierra a mano al fusionar.
+  - Al abrir el repositorio se ven el `README.md` y el código de `v1.0.0`, y las nuevas PR proponen `main` como base: en el trabajo diario hay que elegir `develop` como base.
