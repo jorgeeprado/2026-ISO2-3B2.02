@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.sescam.informes.dominio;
 
 import es.uclm.esi.iso2.sescam.common.dto.ConsentimientoDTO;
 import es.uclm.esi.iso2.sescam.common.interfaces.IAuditoriaService;
+import es.uclm.esi.iso2.sescam.informes.persistencia.ConsentimientoRepositoryInMemory;
 import es.uclm.esi.iso2.sescam.informes.persistencia.IConsentimientoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -232,6 +233,53 @@ class ConsentimientoServiceTest {
 
         assertTrue(result.isPresent());
         assertEquals("CONS-123", result.get().getId());
+    }
+
+    @Test
+    @DisplayName("RN-04 secuencial: tras firma válida, una firma posterior contraindicada (eGFR<30 o alergia) bloquea de inmediato y una válida posterior vuelve a habilitar")
+    void testUltimaFirmaPrevaleceEnValidacionSecuencial() {
+        ConsentimientoService realService = new ConsentimientoService(new ConsentimientoRepositoryInMemory());
+
+        for (int intento = 0; intento < 5; intento++) {
+            String pac = "PAC-SEQ-" + intento;
+
+            ConsentimientoDTO apto1 = new ConsentimientoDTO();
+            apto1.setPacienteId(pac);
+            apto1.setTipoPruebaId("TAC-CRANEO");
+            apto1.setChecklistSeguridadCompletado(true);
+            apto1.setValorFiltradoGlomerular(88.5);
+            realService.firmarConsentimiento(apto1);
+            assertTrue(realService.validarConsentimientoPrevio(pac, "TAC-CRANEO"),
+                    "La primera firma válida debe dejar APTO al paciente");
+
+            ConsentimientoDTO riesgoRenal = new ConsentimientoDTO();
+            riesgoRenal.setPacienteId(pac);
+            riesgoRenal.setTipoPruebaId("TAC-CRANEO");
+            riesgoRenal.setChecklistSeguridadCompletado(true);
+            riesgoRenal.setValorFiltradoGlomerular(20.0);
+            realService.firmarConsentimiento(riesgoRenal);
+            assertFalse(realService.validarConsentimientoPrevio(pac, "TAC-CRANEO"),
+                    "Una firma posterior con eGFR=20 debe prevalecer y bloquear de inmediato (nunca falso APTO)");
+
+            ConsentimientoDTO apto2 = new ConsentimientoDTO();
+            apto2.setPacienteId(pac);
+            apto2.setTipoPruebaId("TAC-CRANEO");
+            apto2.setChecklistSeguridadCompletado(true);
+            apto2.setValorFiltradoGlomerular(75.0);
+            realService.firmarConsentimiento(apto2);
+            assertTrue(realService.validarConsentimientoPrevio(pac, "TAC-CRANEO"),
+                    "Una firma válida posterior sin contraindicaciones debe rehabilitar al paciente");
+
+            ConsentimientoDTO alergico = new ConsentimientoDTO();
+            alergico.setPacienteId(pac);
+            alergico.setTipoPruebaId("TAC-CRANEO");
+            alergico.setChecklistSeguridadCompletado(true);
+            alergico.setAlergiaContrasteYodado(true);
+            alergico.setValorFiltradoGlomerular(90.0);
+            realService.firmarConsentimiento(alergico);
+            assertFalse(realService.validarConsentimientoPrevio(pac, "TAC-CRANEO"),
+                    "Una firma posterior con alergia al yodo debe bloquear incluso con eGFR=90");
+        }
     }
 }
 
