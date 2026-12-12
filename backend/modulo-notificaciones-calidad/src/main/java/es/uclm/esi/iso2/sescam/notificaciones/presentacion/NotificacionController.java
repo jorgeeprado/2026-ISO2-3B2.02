@@ -4,11 +4,15 @@ import es.uclm.esi.iso2.sescam.common.dto.FiltroNotificacionDTO;
 import es.uclm.esi.iso2.sescam.common.dto.IncidenciaDTO;
 import es.uclm.esi.iso2.sescam.common.dto.NotificacionDTO;
 import es.uclm.esi.iso2.sescam.common.interfaces.INotificacionesCalidadService;
+import es.uclm.esi.iso2.sescam.common.interfaces.IUsuariosSeguridadService;
+import es.uclm.esi.iso2.sescam.notificaciones.dominio.ControlAccesoNotificaciones;
 import es.uclm.esi.iso2.sescam.notificaciones.dominio.IGestionIncidenciasService;
+import es.uclm.esi.iso2.sescam.notificaciones.dominio.NotificacionNoEncontradaException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -35,17 +39,37 @@ public class NotificacionController {
 
     private final INotificacionesCalidadService service;
     private final IGestionIncidenciasService incidencias;
+    private final ControlAccesoNotificaciones acceso;
 
     public NotificacionController(INotificacionesCalidadService service) {
         this.service = Objects.requireNonNull(service, "El servicio de notificaciones no puede ser nulo");
         this.incidencias = null;
+        this.acceso = new ControlAccesoNotificaciones(null);
+    }
+
+    public NotificacionController(
+            INotificacionesCalidadService service, IGestionIncidenciasService incidencias) {
+        this(service, incidencias, (IUsuariosSeguridadService) null);
     }
 
     @Autowired
     public NotificacionController(
-            INotificacionesCalidadService service, IGestionIncidenciasService incidencias) {
+            INotificacionesCalidadService service,
+            IGestionIncidenciasService incidencias,
+            ObjectProvider<IUsuariosSeguridadService> seguridad) {
+        this(service, incidencias, seguridad.getIfAvailable());
+    }
+
+    /**
+     * @param seguridad puerto RBAC del Módulo 5; si es {@code null} no se pueden emitir alertas por la API
+     */
+    public NotificacionController(
+            INotificacionesCalidadService service,
+            IGestionIncidenciasService incidencias,
+            IUsuariosSeguridadService seguridad) {
         this.service = Objects.requireNonNull(service, "El servicio de notificaciones no puede ser nulo");
         this.incidencias = Objects.requireNonNull(incidencias, "La gestión de incidencias no puede ser nula");
+        this.acceso = new ControlAccesoNotificaciones(seguridad);
     }
 
     /**
@@ -91,7 +115,10 @@ public class NotificacionController {
      */
     @PostMapping("/alertas-hallazgo-critico")
     @ResponseStatus(HttpStatus.CREATED)
-    public NotificacionDTO emitirAlertaHallazgoCritico(@RequestBody AlertaHallazgoCriticoRequest peticion) {
+    public NotificacionDTO emitirAlertaHallazgoCritico(
+            @RequestHeader(name = CABECERA_USUARIO, required = false) String usuarioSolicitanteId,
+            @RequestBody AlertaHallazgoCriticoRequest peticion) {
+        acceso.exigirEmisionDeAlertas(usuarioSolicitanteId);
         if (peticion == null) {
             throw new IllegalArgumentException("La petición de alerta es obligatoria");
         }
@@ -108,6 +135,7 @@ public class NotificacionController {
      */
     @GetMapping
     public List<NotificacionDTO> consultarNotificacionesPaginadas(
+            @RequestHeader(name = CABECERA_USUARIO, required = false) String usuarioSolicitanteId,
             @RequestParam("usuarioId") String usuarioId,
             @RequestParam(name = "leida", required = false) Boolean leida,
             @RequestParam(name = "fechaDesde", required = false)
@@ -116,6 +144,7 @@ public class NotificacionController {
                     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaHasta,
             @RequestParam(name = "pagina", required = false) Integer pagina,
             @RequestParam(name = "tamano", required = false) Integer tamano) {
+        acceso.exigirBuzonPropio(usuarioSolicitanteId, usuarioId);
         if (pagina == null && tamano == null) {
             return consultarNotificacionesPorUsuario(usuarioId, leida, fechaDesde, fechaHasta);
         }
@@ -137,8 +166,20 @@ public class NotificacionController {
                 new FiltroNotificacionDTO(usuarioId, leida, fechaDesde, fechaHasta));
     }
 
+    /**
+     * CU-02.2: solo el destinatario marca su notificación. Una ajena responde igual que una inexistente,
+     * para no revelar que existe.
+     */
     @PutMapping("/{notificacionId}/leida")
-    public NotificacionDTO marcarComoLeida(@PathVariable("notificacionId") Long notificacionId) {
+    public NotificacionDTO marcarComoLeida(
+            @RequestHeader(name = CABECERA_USUARIO, required = false) String usuarioSolicitanteId,
+            @PathVariable("notificacionId") Long notificacionId) {
+        String solicitante = acceso.identificar(usuarioSolicitanteId);
+        boolean propia = service.consultarNotificaciones(solicitante).stream()
+                .anyMatch(n -> Objects.equals(n.getNotificacionId(), notificacionId));
+        if (!propia) {
+            throw new NotificacionNoEncontradaException(notificacionId);
+        }
         return service.marcarComoLeida(notificacionId);
     }
 }
