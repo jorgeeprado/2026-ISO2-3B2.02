@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SESCAM · Estación Clínica de Radiodiagnóstico</title>
+  <link rel="stylesheet" href="/assets/portal.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sticky-chrome">
+      <!-- Barra superior clínica corporativa (44 px) -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-title">SESCAM · Estación Clínica de Radiodiagnóstico</span>
+          <span class="brand-sep">|</span>
+          <span class="brand-unit">Complejo Hospitalario Universitario de Ciudad Real</span>
+        </div>
+
+        <div class="topbar-controls">
+          <span class="status-pill" id="health-pill" title="Estado del servicio">
+            <span class="status-dot" id="health-dot"></span>
+            <span id="health-text">Conectando...</span>
+          </span>
+
+          <div class="selector-group" id="global-pac-wrap">
+            <label for="global-pac">Paciente:</label>
+            <select id="global-pac" onchange="cambiarPacienteActivo()">
+              <option value="PAC-1">PAC-1 · Gómez Ruiz, Lucía</option>
+              <option value="PAC-2">PAC-2 · Ruiz Pérez, Mateo</option>
+              <option value="CIP-CENSO-7788">CIP-CENSO-7788 · Censo Hospitalario, Carlos</option>
+            </select>
+          </div>
+
+          <div class="selector-group">
+            <label for="rol">Perfil:</label>
+            <select id="rol" onchange="cargarMenu(true)">
+              <option value="MEDICO">Médico (Dra. Elena García)</option>
+              <option value="PACIENTE">Paciente (Portal Ciudadano)</option>
+              <option value="ADMINISTRATIVO_ADMISION">Administrativo Admisión</option>
+              <option value="ADMIN_SISTEMA">Administrador Sistema</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <!-- Banda fija de identificación de Paciente Activo (única fuente de verdad) -->
+      <section class="patient-bar" aria-label="Datos del paciente activo">
+        <div class="patient-bar-inner">
+          <div class="pb-item pb-primary">
+            <span class="pb-label">Paciente</span>
+            <strong id="pac-nombre" title="Gómez Ruiz, Lucía">Gómez Ruiz, Lucía</strong>
+          </div>
+          <div class="pb-item">
+            <span class="pb-label">CIP</span>
+            <span class="mono" id="pac-cip">CIP-CLM-0001</span>
+          </div>
+          <div class="pb-item">
+            <span class="pb-label">Nac.</span>
+            <span id="pac-meta">1988-06-12 (38 años)</span>
+          </div>
+          <div class="pb-item">
+            <span class="pb-label">Estado</span>
+            <span class="state-badge" id="pac-status-chip"><span class="sq sq-ok"></span> Activo</span>
+          </div>
+          <div class="pb-item pb-consent">
+            <span class="pb-label">Cons. (<span id="pb-prueba-label">TAC-CRANEO</span>)</span>
+            <span class="state-badge" id="pac-consent-strip">
+              <span class="sq sq-warn" id="pac-consent-dot"></span>
+              <span id="pac-consent-label">Comprobando...</span>
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Banner de Alerta Clínica Crítica -->
+    <div id="critical-banner" class="critical-banner hidden" role="alert">
+      <span class="critical-tag">AVISO CRÍTICO</span>
+      <span class="critical-text"><strong id="critical-banner-title">Hallazgo crítico</strong> — <span id="critical-banner-msg"></span></span>
+      <button type="button" class="btn btn-sm btn-banner-close" onclick="cerrarBannerCritico()">Cerrar</button>
+    </div>
+
+    <!-- Área de trabajo principal -->
+    <div class="workspace-grid">
+      <aside class="sidebar">
+        <div class="sidebar-block">
+          <div class="sidebar-heading" id="sidebar-role-title">Área Clínica · Médico</div>
+          <nav class="nav-tabs" id="nav-tabs">
+            <button type="button" class="nav-tab active" data-panel="resumen" data-roles="MEDICO,ADMINISTRATIVO_ADMISION,ADMIN_SISTEMA" onclick="irAPanel('resumen')">
+              <span>Cuadro Clínico</span>
+            </button>
+            <button type="button" class="nav-tab" data-panel="citacion" data-roles="MEDICO,ADMINISTRATIVO_ADMISION,PACIENTE" onclick="irAPanel('citacion')">
+              <span id="nav-label-citacion">Prescripción, Espera y Citas</span>
+            </button>
+            <button type="button" class="nav-tab" data-panel="pacs" data-roles="MEDICO,PACIENTE" onclick="irAPanel('pacs')">
+              <span id="nav-label-pacs">Visor PACS e Informes</span>
+            </button>
+            <button type="button" class="nav-tab" data-panel="catalogo" data-roles="MEDICO,PACIENTE,ADMINISTRATIVO_ADMISION,ADMIN_SISTEMA" onclick="irAPanel('catalogo')">
+              <span>Catálogo y Consentimientos</span>
+            </button>
+            <button type="button" class="nav-tab" data-panel="auditoria" data-roles="MEDICO,PACIENTE,ADMIN_SISTEMA" onclick="irAPanel('auditoria')">
+              <span>Notificaciones y Auditoría</span>
+              <span class="nav-counter hidden" id="alert-counter">0</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="content-area">
+        <!-- PANEL: CUADRO CLÍNICO -->
+        <section id="panel-resumen" class="panel active">
+          <div class="panel-header">
+            <div>
+              <h2>Cuadro Clínico y Operativo de Radiodiagnóstico</h2>
+              <p>Resumen asistencial de la sesión en curso, ocupación de salas y distribución de actividad.</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="cargarDashboard()">Actualizar datos</button>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <span class="kpi-label">Solicitudes en sesión</span>
+              <strong class="kpi-value" id="kpi-sol">0</strong>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Citas en sesión</span>
+              <strong class="kpi-value" id="kpi-real">0</strong>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Ocupación SALA-TAC-1</span>
+              <strong class="kpi-value" id="kpi-ocup">0%</strong>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Notificaciones MED-1</span>
+              <strong class="kpi-value" id="kpi-notifs">0</strong>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Registros de auditoría</span>
+              <strong class="kpi-value" id="kpi-audit">0</strong>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>Actividad por Modalidad Diagnóstica</h3>
+                <span class="meta-label">Analítica operativa</span>
+              </div>
+              <div id="chart-modalidades" class="bar-chart"></div>
+            </div>
+
+            <div class="card facility-card">
+              <div class="card-head">
+                <h3>Unidad de Radiodiagnóstico · SALA-TAC-1</h3>
+                <span class="state-badge"><span class="sq sq-ok"></span> Operativa</span>
+              </div>
+              <div class="facility-body">
+                <img class="facility-thumb" src="/assets/img/hero-radiologia.jpg" alt="Sala de Tomografía Computarizada del Servicio de Radiodiagnóstico">
+                <div class="facility-info">
+                  <div><strong>Equipamiento:</strong> Tomógrafo Multicorte · Estación PACS 3.0</div>
+                  <div><strong>Horario de citación mañana:</strong> 09:00 – 11:00 (intervalos de 30 min)</div>
+                  <div><strong>Pruebas asociadas:</strong> TAC Craneal con Contraste (TAC-01)</div>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="irAPanel('citacion')">Ver agenda diaria</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Citas Recientes del Paciente Activo</h3>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="cargarCitas()">Actualizar</button>
+            </div>
+            <div id="resumen-citas" class="card-list"></div>
+          </div>
+        </section>
+
+        <!-- PANEL: PRESCRIPCIÓN, LISTA DE ESPERA Y CITAS -->
+        <section id="panel-citacion" class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 id="citacion-heading">Prescripción, Lista de Espera y Citación en Sala</h2>
+              <p id="citacion-sub">Gestione solicitudes clínicas prioritarias, asignación de huecos en agenda y confirmación de citas.</p>
+            </div>
+            <div class="header-tools">
+              <label for="filtro-prueba-cit">Prueba / Lista:</label>
+              <select id="filtro-prueba-cit" onchange="cambiarFiltroPruebaCitacion()">
+                <option value="TAC-CRANEO">TAC-CRANEO (TAC-01)</option>
+                <option value="RX-TORAX">RX-TORAX (RX-01)</option>
+              </select>
+              <label for="filtro-sala-cit">Sala:</label>
+              <select id="filtro-sala-cit" onchange="cargarAgenda()">
+                <option value="SALA-TAC-1">SALA-TAC-1</option>
+                <option value="SALA-RX-1">SALA-RX-1</option>
+              </select>
+              <button type="button" class="btn btn-ghost" onclick="refrescarBloqueCitacion()">Sincronizar</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card" id="box-prescribir" data-roles="MEDICO">
+              <div class="card-head">
+                <h3>Nueva Prescripción Médica</h3>
+                <span class="meta-label" id="presc-pac-meta">Paciente activo: PAC-1</span>
+              </div>
+              <div id="presc-censo-note" class="inline-warning hidden">
+                <strong>Solo consulta (censo externo):</strong> seleccione un paciente con alta clínica local en la barra superior para emitir prescripciones.
+              </div>
+              <form class="form-grid" onsubmit="prescribir(event)">
+                <div>
+                  <label for="pacId">Paciente</label>
+                  <select id="pacId" onchange="sincronizarPacienteDesdeFormulario(this.value)">
+                    <option value="PAC-1">PAC-1 · Gómez Ruiz, Lucía</option>
+                    <option value="PAC-2">PAC-2 · Ruiz Pérez, Mateo</option>
+                    <option value="CIP-CENSO-7788" disabled>CIP-CENSO-7788 · Censo Hospitalario, Carlos (Censo externo)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="tipoPruebaPresc">Tipo de Prueba</label>
+                  <select id="tipoPruebaPresc">
+                    <option value="TAC-CRANEO">TAC-01 · TAC Craneal con Contraste</option>
+                    <option value="RX-TORAX">RX-01 · Radiografía de Tórax PA/Lat</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="prio">Prioridad Clínica</label>
+                  <select id="prio">
+                    <option value="URGENTE">URGENTE</option>
+                    <option value="PREFERENTE">PREFERENTE</option>
+                    <option value="ORDINARIO">ORDINARIO</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="indicacion">Indicación Clínica *</label>
+                  <input id="indicacion" required value="" placeholder="Motivo o sospecha clínica obligatoria (ej. Cefalea aguda)">
+                </div>
+                <div class="form-actions">
+                  <button type="submit" id="btn-prescribir" class="btn btn-primary">Prescribir e Inscribir en Espera</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card" id="box-encuesta" data-roles="PACIENTE">
+              <div class="card-head">
+                <h3>Encuesta de Satisfacción e Incidencias</h3>
+                <span class="meta-label" id="encuesta-pac-meta">Paciente activo: PAC-1</span>
+              </div>
+              <div id="encuesta-censo-note" class="inline-warning hidden">
+                <strong>Solo consulta (censo externo):</strong> las valoraciones están habilitadas únicamente para pacientes con historial local.
+              </div>
+              <form class="form-grid" onsubmit="enviarValoracion(event)">
+                <div>
+                  <label for="val-cita">ID de Cita</label>
+                  <input id="val-cita" value="" placeholder="Ej. CITA-DEMO-1 o cita asignada">
+                </div>
+                <div>
+                  <label for="val-puntos">Valoración</label>
+                  <select id="val-puntos">
+                    <option value="5">5 - Muy satisfactoria</option>
+                    <option value="4">4 - Satisfactoria</option>
+                    <option value="3">3 - Correcta</option>
+                    <option value="2">2 - Mejorable</option>
+                    <option value="1">1 - Insatisfactoria</option>
+                  </select>
+                </div>
+                <div class="full-span">
+                  <label for="val-desc">Observaciones</label>
+                  <input id="val-desc" value="" placeholder="Escriba su comentario sobre la atención recibida">
+                </div>
+                <div class="form-actions">
+                  <button type="submit" id="btn-encuesta" class="btn btn-primary">Enviar Valoración</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="two-col" id="bloque-espera-agenda" data-roles="MEDICO,ADMINISTRATIVO_ADMISION">
+            <div class="card">
+              <div class="card-head">
+                <h3>Lista de Espera Priorizada</h3>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="cargarListaEspera()">Recargar</button>
+              </div>
+              <p class="helper-note" id="espera-helper">Seleccione una solicitud en estado pendiente para asignarle turno.</p>
+              <div id="lista-espera-ui" class="table-wrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Agenda Horaria · <span id="agenda-sala-titulo">SALA-TAC-1</span></h3>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="cargarAgenda()">Recargar</button>
+              </div>
+              <div id="consent-warning-box" class="inline-warning hidden">
+                <strong>Atención seguridad clínica:</strong> el paciente seleccionado no tiene consentimiento previo válido para esta prueba; podrá citarse administrativamente, pero la realización técnica quedará bloqueada hasta firmarlo.
+              </div>
+              <p class="helper-note" id="asignar-helper">Solicitud seleccionada: <strong id="sel-sol-badge">Ninguna</strong></p>
+              <div id="agenda-slots-ui" class="table-wrap"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Citas del Paciente Activo</h3>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="cargarCitas()">Actualizar</button>
+            </div>
+            <div id="citas-tabla-ui" class="table-wrap"></div>
+            <p class="helper-note" style="margin-top:8px;">Alcance de confirmación: el botón <strong>Confirmar</strong> valida titularidad en M1 (RN-02) y conserva el estado visual durante la sesión actual; al recargar la página se muestra de nuevo el estado base <code>PROGRAMADA</code> en M1.</p>
+          </div>
+        </section>
+
+        <!-- PANEL: ESTACIÓN PACS DICOM E INFORMES -->
+        <section id="panel-pacs" class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Estación Diagnóstica PACS · Visor DICOM e Informes</h2>
+              <p>Visualización de series diagnósticas, ajuste Window/Level, firma digital SHA-256 e historial de informes.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" onclick="cargarHistorial()">Refrescar Historial</button>
+          </div>
+
+          <div class="pacs-grid" id="pacs-grid">
+            <div class="pacs-viewer-card">
+              <div class="pacs-toolbar">
+                <div class="pacs-series-switch">
+                  <button type="button" class="chip-btn active" id="btn-serie-tac" onclick="seleccionarSerieDicom('tac')">TAC Craneal Axial</button>
+                  <button type="button" class="chip-btn" id="btn-serie-rx" onclick="seleccionarSerieDicom('rx')">RX Tórax PA</button>
+                </div>
+                <button type="button" class="btn btn-dark btn-sm" id="btn-grid-dicom" onclick="toggleGridDicom()">Rejilla</button>
+                <button type="button" class="btn btn-dark btn-sm" onclick="resetVisorDicom()">Restablecer</button>
+              </div>
+
+              <div class="pacs-viewport" id="pacs-viewport">
+                <img id="dicom-img" src="/assets/img/dicom-tac-craneo.jpg" alt="Serie DICOM Radiodiagnóstico">
+                <div class="dicom-empty-overlay hidden" id="dicom-empty-overlay">Paciente de censo externo sin estudios locales en PACS</div>
+                <div class="dicom-sample-banner hidden" id="dicom-sample-banner">SERIE DE EJEMPLO (DEMO) · Paciente sin estudio PACS propio registrado</div>
+                <div class="dicom-grid-overlay hidden" id="dicom-grid"></div>
+                <div class="dicom-hud top-left">
+                  <div><strong>SESCAM PACS</strong> · RIS</div>
+                  <div id="hud-patient">PAC-1 · GÓMEZ RUIZ, LUCÍA</div>
+                  <div id="hud-uid">UID: 1.2.840.10008.TAC.1</div>
+                </div>
+                <div class="dicom-hud top-right">
+                  <div id="hud-modality">MOD: TAC · W:80 L:40</div>
+                  <div id="hud-zoom">Zoom: 1.0x</div>
+                  <div class="dicom-verify-badge sample" id="dicom-verify-badge">EJEMPLO · SIN ESTUDIO</div>
+                </div>
+                <div class="dicom-hud bottom-left">
+                  <div>Servicio de Radiodiagnóstico · Hospital Universitario Ciudad Real</div>
+                </div>
+              </div>
+
+              <div class="pacs-controls">
+                <label>Brillo <span id="val-brillo">100%</span>
+                  <input type="range" id="ctrl-brillo" min="50" max="180" value="100" oninput="aplicarFiltrosDicom()">
+                </label>
+                <label>Contraste <span id="val-contraste">105%</span>
+                  <input type="range" id="ctrl-contraste" min="60" max="220" value="105" oninput="aplicarFiltrosDicom()">
+                </label>
+                <label>Zoom <span id="val-zoom">1.0x</span>
+                  <input type="range" id="ctrl-zoom" min="10" max="24" value="10" oninput="aplicarFiltrosDicom()">
+                </label>
+                <label class="toggle-invert">
+                  <input type="checkbox" id="ctrl-invert" onchange="aplicarFiltrosDicom()">
+                  <span>Negativo</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="card" id="box-editor-informe" data-roles="MEDICO">
+              <div class="card-head">
+                <h3>Elaboración y Firma de Informe Radiológico</h3>
+                <span class="meta-label" id="inf-pac-meta">Paciente activo: PAC-1 · Publicación HCE</span>
+              </div>
+              <div id="inf-censo-note" class="inline-warning hidden">
+                <strong>Solo consulta (censo externo):</strong> no es posible emitir informes firmados para un paciente sin alta clínica local previa.
+              </div>
+              <div id="inf-consent-warn" class="inline-warning hidden"></div>
+              <form class="form-grid" onsubmit="firmarInforme(event)">
+                <div>
+                  <label for="inf-pac">ID Paciente</label>
+                  <input id="inf-pac" value="PAC-1" readonly>
+                </div>
+                <div>
+                  <label for="inf-uid">StudyInstanceUID</label>
+                  <input id="inf-uid" value="1.2.840.10008.TAC.1" oninput="actualizarBadgeDicom(); actualizarAvisoConsentimientoInforme()">
+                </div>
+                <div class="full-span">
+                  <label for="inf-hallazgos">Hallazgos Radiológicos</label>
+                  <textarea id="inf-hallazgos" rows="4" placeholder="Describa los hallazgos observados en la serie seleccionada..."></textarea>
+                </div>
+                <div class="full-span">
+                  <label for="inf-conclusion">Conclusión Diagnóstica</label>
+                  <input id="inf-conclusion" value="" placeholder="Orientación o diagnóstico radiológico final">
+                </div>
+                <div class="full-span">
+                  <label class="checkbox-card">
+                    <input type="checkbox" id="inf-critico">
+                    <div>
+                      <strong>Notificar Hallazgo Crítico Prioritario</strong>
+                      <small>Envía aviso urgente al médico prescriptor tras confirmar la firma digital.</small>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" id="btn-firmar-informe" class="btn btn-primary">Firmar Informe Digitalmente</button>
+                  <button type="button" id="btn-ejemplo-informe" class="btn btn-ghost btn-sm" onclick="rellenarPlantillaEjemplo()">Rellenar ejemplo clínico</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Historial de Informes Validados</h3>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="cargarHistorial()">Actualizar</button>
+            </div>
+            <div id="historial-ui" class="card-list"></div>
+          </div>
+        </section>
+
+        <!-- PANEL: CATÁLOGO Y CONSENTIMIENTO INFORMADO -->
+        <section id="panel-catalogo" class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Catálogo de Pruebas Diagnósticas y Consentimiento Previo</h2>
+              <p>Protocolos activos, tiempos estimados, requisitos de contraste y cuestionario de seguridad clínica.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" onclick="cargarCatalogo()">Actualizar Catálogo</button>
+          </div>
+
+          <div id="catalogo-grid" class="catalog-grid"></div>
+
+          <div class="card" id="box-consentimiento" data-roles="MEDICO,PACIENTE">
+            <div class="card-head">
+              <h3>Cuestionario de Seguridad y Firma de Consentimiento</h3>
+              <span class="state-badge" id="consent-badge-detail"><span class="sq sq-warn"></span> Pendiente</span>
+            </div>
+            <div id="cons-censo-note" class="inline-warning hidden">
+              <strong>Solo consulta (censo externo):</strong> registre primero el alta clínica del paciente antes de firmar el consentimiento informado.
+            </div>
+            <div id="consent-feedback-banner" class="inline-warning hidden"></div>
+            <form class="form-grid" onsubmit="firmarConsentimiento(event)">
+              <div>
+                <label for="cons-pac">Paciente</label>
+                <select id="cons-pac" onchange="sincronizarPacienteDesdeFormulario(this.value)">
+                  <option value="PAC-1">PAC-1 · Gómez Ruiz, Lucía</option>
+                  <option value="PAC-2">PAC-2 · Ruiz Pérez, Mateo</option>
+                  <option value="CIP-CENSO-7788" disabled>CIP-CENSO-7788 · Censo Hospitalario, Carlos (Censo externo)</option>
+                </select>
+              </div>
+              <div>
+                <label for="cons-tipo">Prueba Diagnóstica</label>
+                <select id="cons-tipo" onchange="comprobarConsentimiento()">
+                  <option value="TAC-CRANEO">TAC-01 · TAC Craneal con Contraste</option>
+                  <option value="RX-TORAX">RX-01 · Radiografía de Tórax PA/Lat</option>
+                </select>
+              </div>
+              <div>
+                <label for="cons-fg">Filtrado Glomerular eGFR (mL/min/1.73m²)</label>
+                <input id="cons-fg" type="number" step="0.5" min="1" max="200" value="88.5" required>
+              </div>
+              <div class="checkbox-row">
+                <label><input type="checkbox" id="cons-chk" checked> Cuestionario de seguridad completado</label>
+                <label><input type="checkbox" id="cons-alergia"> Alergia a contraste yodado</label>
+                <label><input type="checkbox" id="cons-marcapasos"> Marcapasos o implante metálico</label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="btn-firmar-consentimiento" class="btn btn-primary">Firmar Consentimiento</button>
+                <button type="button" id="btn-comprobar-consentimiento" class="btn btn-ghost" onclick="comprobarConsentimiento()">Comprobar Validez</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PANEL: NOTIFICACIONES Y AUDITORÍA -->
+        <section id="panel-auditoria" class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Notificaciones Clínicas y Registro de Auditoría</h2>
+              <p>Avisos emitidos por hallazgos críticos o citación y registro inmutable de accesos.</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="cargarGobernanza()">Refrescar Registros</button>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>Buzón de Notificaciones Clínicas</h3>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="cargarNotificaciones()">Actualizar</button>
+              </div>
+              <div id="notificaciones-ui" class="card-list"></div>
+            </div>
+
+            <div class="card" id="box-auditoria" data-roles="MEDICO,ADMIN_SISTEMA">
+              <div class="card-head">
+                <h3>Log de Auditoría de Accesos</h3>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="cargarAuditoria()">Actualizar</button>
+              </div>
+              <div id="auditoria-ui" class="table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Herramientas técnicas de demostración e inspector API (cerrado por defecto) -->
+        <details class="demo-drawer">
+          <summary>Herramientas de Demostración E2E, Permisos RBAC e Inspector de Contratos REST</summary>
+          <div class="demo-drawer-body">
+            <p class="helper-note">Nota técnica de seguridad y sesión: la cabecera <code>X-Portal-Rol</code> representa una restricción de perfil simulado en la interfaz web (no sustituye autenticación SSO real; las peticiones sin cabecera mantienen compatibilidad con herramientas CLI/E2E).</p>
+            <div>
+              <span class="meta-label">Capacidades RBAC del perfil (<code>GET /api/menu</code>):</span>
+              <div id="menu" class="rbac-chips"></div>
+            </div>
+            <div class="demo-actions">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="ejecutarDemoGuiada()">Simular Circuito E2E Completo</button>
+              <button type="button" class="btn btn-outline-danger btn-sm" onclick="probarDicomInvalido()">Probar Rechazo PACS (UID Inválido)</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="probarEndpointRaw('/api/catalogo')">Consultar GET /api/catalogo</button>
+              <span class="meta-label">Último endpoint: <code id="last-api-url">/api/catalogo</code></span>
+            </div>
+            <div id="e2e-summary" class="demo-summary hidden"></div>
+            <pre id="raw-json-inspector">Despliegue este panel si desea inspeccionar las respuestas JSON de la API REST durante una demostración técnica.</pre>
+          </div>
+        </details>
+      </main>
+    </div>
+  </div>
+
+  <!-- Diálogo modal clínico de confirmación (no bloqueante para navegador/extensiones) -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="confirm-modal-title">Confirmar acción clínica</strong>
+      </div>
+      <div id="confirm-modal-msg" class="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" id="confirm-modal-cancel" class="btn btn-ghost">Cancelar</button>
+        <button type="button" id="confirm-modal-ok" class="btn btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificaciones flotantes discretas -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/assets/portal.js"></script>
+</body>
+</html>

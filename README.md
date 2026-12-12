@@ -14,23 +14,24 @@ Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, 
 
 ---
 
-## 📊 Estado del proyecto (11/12/2026)
+## 📊 Estado del proyecto (12/12/2026)
 
 - **Casos de uso:** los `24` están implementados, probados e integrados en `develop`. Su especificación (actores, precondiciones, flujo principal, flujos alternativos y postcondiciones) está en la wiki, en [Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso), y en la descripción de cada caso de uso de `SESCAM.vpp`.
-- **Build y pruebas:** `12` artefactos Maven. La CI (*Build con Maven*) está en verde en `develop` con **647 tests y 0 fallos**, y el check de JaCoCo (≥ 80 %) se cumple en los 7 módulos backend y en `frontend`.
+- **Build y pruebas:** `12` artefactos Maven. La CI (*Build con Maven*) está en verde en `develop` (`647` tests en `23cf57e`, elevándose a **650 tests y 0 fallos** con el cierre `fix/m3-orden-consentimientos` + `feat/portal-web-ui`, `D-059`/`D-060`), y el check de JaCoCo (≥ 80 %) se cumple en los 7 módulos backend y en `frontend`.
 
   | Módulo | Tests | Módulo | Tests |
   | :--- | ---: | :--- | ---: |
   | `modulo-common-interfaces` | 3 | `modulo-usuarios-seguridad` (M5) | 126 |
   | `modulo-citas-agendas` (M1) | 156 | `modulo-catalogo-configuracion` (M6) | 39 |
   | `modulo-prescripcion-seguimiento` (M2) | 62 | `modulo-analitica-estadisticas` (M7) | 30 |
-  | `modulo-realizacion-informes-dicom` (M3) | 73 | `frontend` | 15 |
+  | `modulo-realizacion-informes-dicom` (M3) | 75 | `frontend` | 16 |
   | `modulo-notificaciones-calidad` (M4) | 139 | `integracion-e2e` | 4 |
 
+- **Portal Web clínico HIS/RIS (`http://127.0.0.1:8080`):** interfaz web renovada en `frontend/src/main/resources/portal/` (`index.html`, `portal.css`, `portal.js` y activos en `/assets/img/`) con banda fija de paciente activo (`PAC-1`, `PAC-2` y consulta de censo `CIP-CENSO-7788`), flujo completo de consentimientos `RN-04`, visor DICOM TAC/RX con ajuste W/L y zoom, guardarraíl `X-Portal-Rol` (`D-060`) y orden cronológico determinista de firmas en M3 (`D-059`).
 - **Modelado:** `115` diagramas en `SESCAM.vpp` (Visual Paradigm 18.1, Teamwork): el maestro de casos de uso, 4 diagramas por cada caso de uso (casos de uso, análisis BCE, diseño MVC y secuencia), 11 de diseño y 7 máquinas de estados. Todos los `.png` de [`docs/diagramas/`](docs/diagramas/README.md) son exportaciones de VP.
-- **Versiones:** `main` en [`v0.4.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v0.4.0) y `develop` en `0.5.0-SNAPSHOT`. La release `v1.0.0` está prevista para el 13/12 ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)) y la entrega final es el 15/12.
+- **Versiones:** `main` en [`v0.4.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v0.4.0) y `develop` (rama por defecto, `D-058`) en `0.5.0-SNAPSHOT`. La release `v1.0.0` está prevista para el 13/12 ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)) y la entrega final es el 15/12.
 - **Entrega 2 (Testing):** memoria única en PDF (`52` páginas, lista para subir a Moodle), ZIP completo y PDF de cada problema ya actualizados en [`docs/entregas/entrega-2/`](docs/entregas/entrega-2/README.md) y en [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing).
-- **Pendiente para el cierre (`12/12–15/12`):** horas reales, notas y bloques pendientes de autoevaluación ([#71](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/71)), release `v1.0.0` ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)), aceptación de la invitación en P2, subida a Moodle y correo a la profesora ([#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76)–[#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)). El detalle está en [`DIAGNOSTICO_SESCAM.md`](DIAGNOSTICO_SESCAM.md) §0.
+- **Pendiente para el cierre (`12/12–15/12`):** completar en `#71` y Wiki las horas reales/notas de Pablo (nota), Marcos, Carlos e Inés (Jorge `85 h`/`10`, Pedro `21 h`/`7` y Javier `36 h`/`9` ya completos), release `v1.0.0` ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)), aceptación de la invitación en P2, subida a Moodle y correo a la profesora ([#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76)–[#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)). El detalle está en [`DIAGNOSTICO_SESCAM.md`](DIAGNOSTICO_SESCAM.md) §0.
 
 ---
 
@@ -215,7 +216,7 @@ java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=80
 
 - [**CONTEXT.md**](CONTEXT.md) — Dominio SESCAM, actores, reglas de negocio (`RN-01`..`RN-08`) y RNF (`RNF-01`..`RNF-11`).
 - [**AGENTS.md**](AGENTS.md) — Contexto, reglas arquitectónicas, ISO/IEC 25010 y verificación CI para agentes de IA.
-- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-058`) y Prompt Maestro SDD.
+- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-060`) y Prompt Maestro SDD.
 - [**PLAN.md**](PLAN.md) — Planificación PUD, iteraciones, costes, hitos SemVer, `Fin Previsto`/`Fin Real` y estado real.
 - [**`docs/imputaciones-horas-3B2.02.xlsx`**](docs/imputaciones-horas-3B2.02.xlsx) ([`.csv`](docs/imputaciones-horas-3B2.02.csv)) — Hoja de imputación de horas reales por iteración, CU e integrante (`#71`).
 - [**DIAGNOSTICO_SESCAM.md**](DIAGNOSTICO_SESCAM.md) — Auditoría integral SCMP, cobertura y trazabilidad de los `24` casos de uso.
