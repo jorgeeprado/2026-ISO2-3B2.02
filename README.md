@@ -17,7 +17,7 @@ Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, 
 ## 📊 Estado del proyecto (12/12/2026)
 
 - **Casos de uso:** los `24` están implementados, probados e integrados en `develop`. Su especificación (actores, precondiciones, flujo principal, flujos alternativos y postcondiciones) está en la wiki, en [Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso), y en la descripción de cada caso de uso de `SESCAM.vpp`.
-- **Build y pruebas:** `12` artefactos Maven (en **`1.0.0`** en `release/v1.0.0`). La CI (*Build con Maven*) está en verde en `develop` (`7ff00af`, tras fusionar `PR #129` [`D-059`], `PR #130` [`D-060`], `PR #131` y `PR #132` [`#71` cerrada], con **`650` tests y `0` fallos**), y el check de JaCoCo (≥ 80 %) se cumple en los 7 módulos backend y en `frontend`.
+- **Build y pruebas:** `12` artefactos Maven en versión **`1.0.0`** (`v1.0.0`). La CI (*Build con Maven*) está en verde sobre `develop` (`7ff00af`, `PR #129`–`#132`, `#71` cerrada) y en `release/v1.0.0` (`#72`) con **`650` tests y `0` fallos**, cumpliendo el check de JaCoCo (≥ 80 %) en los 7 módulos backend y en `frontend`.
 
   | Módulo | Tests | Módulo | Tests |
   | :--- | ---: | :--- | ---: |
@@ -29,9 +29,9 @@ Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, 
 
 - **Portal Web clínico HIS/RIS (`http://127.0.0.1:8080`):** interfaz web renovada en `frontend/src/main/resources/portal/` (`index.html`, `portal.css`, `portal.js` y activos en `/assets/img/`) con banda fija de paciente activo (`PAC-1`, `PAC-2` y consulta de censo `CIP-CENSO-7788`), flujo completo de consentimientos `RN-04`, visor DICOM TAC/RX con ajuste W/L y zoom, guardarraíl `X-Portal-Rol` (`D-060`) y orden cronológico determinista de firmas en M3 (`D-059`).
 - **Modelado:** `115` diagramas en `SESCAM.vpp` (Visual Paradigm 18.1, Teamwork): el maestro de casos de uso, 4 diagramas por cada caso de uso (casos de uso, análisis BCE, diseño MVC y secuencia), 11 de diseño y 7 máquinas de estados. Todos los `.png` de [`docs/diagramas/`](docs/diagramas/README.md) son exportaciones de VP.
-- **Versiones:** `main` en [`v0.4.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v0.4.0) · `develop` (rama por defecto, `D-058`) en `7ff00af` · rama **`release/v1.0.0`** en **`1.0.0`** (`12` `pom.xml`, `D-061`) en PR hacia `main` para liberar **`v1.0.0`** ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72), fecha objetivo 13/12; entrega final el 15/12).
+- **Versiones:** `main` en **`v1.0.0`** (`12` artefactos Maven en `1.0.0` vía `release/v1.0.0`, consolidando [`v0.4.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v0.4.0) y el ciclo `0.5.0-SNAPSHOT` de `develop` `7ff00af`, `D-061`, [#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)); `develop` es la rama por defecto de integración (`D-058`) y la entrega final es el 15/12/2026.
 - **Entrega 2 (Testing):** memoria única en PDF (`52` páginas, lista para subir a Moodle), ZIP completo y PDF de cada problema ya actualizados en [`docs/entregas/entrega-2/`](docs/entregas/entrega-2/README.md) y en [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing).
-- **Cierre actual (`12/12–15/12`):** ✅ **`7 / 7`** imputaciones reales (`240,5 h`), notas individuales y consenso grupal (`9 / 10`) completados y **`#71` cerrada** tras fusionar la `PR #132`; **`release/v1.0.0`** abierta hacia `main` (`Ref #72`). Restan únicamente *Approve* + fusión de `release/v1.0.0` a `main`, tag/Release `v1.0.0`, retrofusión a `develop`, aceptación de invitación en P2, subida a Moodle y correo final a prácticas ([#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76)–[#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)). El detalle está en [`DIAGNOSTICO_SESCAM.md`](DIAGNOSTICO_SESCAM.md) §0.
+- **Cierre actual (`12/12–15/12`):** ✅ **`7 / 7`** imputaciones reales (`240,5 h`), notas individuales y valoración grupal (`9 / 10`) cerradas en `#71` (`PR #132`), y liberación **`v1.0.0`** consolidada en `main` (`release/v1.0.0`, [#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)). Restan únicamente la sincronización/cierre final de `#72`, la aceptación de invitación de prácticas en `Testing-P2`, la subida del PDF único a Moodle y el correo de entrega el `15/12` ([#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76)–[#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)). El detalle está en [`DIAGNOSTICO_SESCAM.md`](DIAGNOSTICO_SESCAM.md) §0.
 
 ---
 
@@ -209,7 +209,7 @@ java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=80
 1. **Ramas protegidas (`main` y `develop`):** el Ruleset del repositorio exige **1 aprobación por pares distinta del autor**, *Dismiss stale approvals* y check obligatorio **`build`** en verde (*Build con Maven*).
 2. **Ramas de trabajo:** se crean desde `develop` con prefijo semántico (`feature/CUXX-...`, `fix/...`, `docs/...`, `hotfix/...`).
 3. **Plantilla obligatoria de PR (`.github/pull_request_template.md`):** cada PR documenta resumen, **uso de IA**, **revisión humana realizada**, verificaciones ejecutadas y enlace trazable al issue (`Closes #N` o `Ref #N`).
-4. **Releases SemVer (`D-045`, `D-061`):** versión anterior en `main` **`v0.4.0`**, ciclo `0.5.0-SNAPSHOT` en `develop` (`7ff00af`) consolidado en **`1.0.0`** dentro de la rama `release/v1.0.0` hacia `main` (`#72`, objetivo 13/12; `v0.1.0`–`v0.3.0` y `v0.5.0` quedan consolidadas y registradas en `DECISIONS.md`).
+4. **Releases SemVer (`D-045`, `D-061`):** línea de entrega **`v1.0.0`** en `main` (consolidando el ciclo `0.5.0-SNAPSHOT` de `develop` `7ff00af` tras [`v0.4.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v0.4.0), `#72`); las versiones `v0.1.0`–`v0.3.0` y `v0.5.0` quedan consolidadas y registradas como desviación/decisión documental en `DECISIONS.md`.
 
 ---
 
