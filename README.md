@@ -56,9 +56,11 @@ El código fuente sigue estrictamente la **arquitectura Cliente-Servidor (RNF-11
 2026-ISO2-3B2.02/
 ├── pom.xml                                <-- Reactor Maven multimódulo (Java 17 LTS, JUnit 5, JaCoCo ≥ 80%)
 ├── .github/workflows/maven.yml            <-- CI GitHub Actions ("Build con Maven": mvn -B verify en PRs)
+├── AGENTS.md                              <-- Reglas de contexto y calidad para agentes de IA (D-037, D-058)
 ├── CONTEXT.md                             <-- Reglas de negocio (RN-01..08) y RNF ISO/IEC 25010 (RNF-01..11)
-├── DECISIONS.md                           <-- Registro ADR (D-001..D-057) y Prompt Maestro SDD
-├── PLAN.md                                <-- Planificación PUD, estimación económica e hitos SemVer
+├── DECISIONS.md                           <-- Registro ADR (D-001..D-058) y Prompt Maestro SDD
+├── PLAN.md                                <-- Planificación PUD, estimación económica, Fin Previsto/Real e hitos SemVer
+├── docs/imputaciones-horas-3B2.02.xlsx    <-- Hoja de imputaciones de horas, fechas y versiones (#71) (+ .csv)
 ├── DIAGNOSTICO_SESCAM.md                  <-- Auditoría técnica integral SCMP y trazabilidad
 │
 ├── modulo-common-interfaces/              <-- CONTRATOS COMPARTIDOS (DTOs, Enums, Puertos e Interfaces)
@@ -212,8 +214,10 @@ java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=80
 ## 📚 Índice Documental
 
 - [**CONTEXT.md**](CONTEXT.md) — Dominio SESCAM, actores, reglas de negocio (`RN-01`..`RN-08`) y RNF (`RNF-01`..`RNF-11`).
-- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-057`) y Prompt Maestro SDD.
-- [**PLAN.md**](PLAN.md) — Planificación PUD, iteraciones, costes, hitos SemVer y estado real.
+- [**AGENTS.md**](AGENTS.md) — Contexto, reglas arquitectónicas, ISO/IEC 25010 y verificación CI para agentes de IA.
+- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-058`) y Prompt Maestro SDD.
+- [**PLAN.md**](PLAN.md) — Planificación PUD, iteraciones, costes, hitos SemVer, `Fin Previsto`/`Fin Real` y estado real.
+- [**`docs/imputaciones-horas-3B2.02.xlsx`**](docs/imputaciones-horas-3B2.02.xlsx) ([`.csv`](docs/imputaciones-horas-3B2.02.csv)) — Hoja de imputación de horas reales por iteración, CU e integrante (`#71`).
 - [**DIAGNOSTICO_SESCAM.md**](DIAGNOSTICO_SESCAM.md) — Auditoría integral SCMP, cobertura y trazabilidad de los `24` casos de uso.
 - [**docs/README.md**](docs/README.md) — Índice general de documentación, modelado UML, entregas y evidencias visuales.
 - [**docs/manual/manual-usuario-sescam.md**](docs/manual/manual-usuario-sescam.md) — Manual de usuario del Portal Web por perfil (`PACIENTE`, `MEDICO`, `ADMINISTRATIVO_ADMISION`, `ADMIN_SISTEMA`).

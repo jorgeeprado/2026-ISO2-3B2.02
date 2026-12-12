@@ -38,17 +38,23 @@
 | **Fase 4: Transición** | Iteración N (Integración final) | 80 h | 160 h | 2.000,00 € (Fijo según enunciado) |
 | **TOTALES** | **26 Iteraciones** | **600 h** | **1.420 h** | **15.000,00 €** |
 
-### 1.4. Seguimiento de Imputación de Horas Reales (`#71`, estado a 11/12/2026)
+### 1.4. Seguimiento de Imputación de Horas Reales (`#71`, estado a 12/12/2026)
 
 | Integrante | Módulo(s) / Rol | Horas reales imputadas (`#71`) | Estado autoevaluación en Wiki |
 | :--- | :--- | :---: | :--- |
-| **Jorge Prado Novillo** (`@jorgeeprado`) | Coordinador SCMP · Módulo 3 · E2E | *Pendiente en `#71`* | Texto completo; falta nota individual |
+| **Jorge Prado Novillo** (`@jorgeeprado`) | Coordinador SCMP · Módulo 3 · E2E/CI/VP | **85 h** (`23 h` Mód. 3 + `32 h` Arq./E2E/CI + `19 h` VP/Wiki/SCMP + `11 h` Testing E2) | Completo (`10 / 10` e historial IA completo) |
 | **Pedro de la Fuente Pintado** (`@pedrodlafuente`) | Módulos 1 y 6 | **7–8 h** (código 2–3 h, diagramas 2 h, testing 2 h, reuniones 1 h) | Texto completo; falta nota individual |
 | **Pablo Sánchez Orozco** (`@PabloSanchezOr`) | Módulos 1 y 6 | **8 h** (código 3 h, diagramas 1,5 h, testing 2,5 h, reuniones 1 h) | Texto completo; falta nota individual |
 | **Inés Ballesteros Ontalba** (`@Neesii`) | Módulo 2 | *Pendiente en `#71`* | Faltan autocrítica, IA y nota |
-| **Marcos Díaz-Pavón Romero** (`@marcoss66`) | Módulo 4 | *Pendiente en `#71`* | Ampliar reflexión e IA y poner nota |
-| **Carlos de la Dueña Marques** (`@carldm011`) | Módulo 5 | *Pendiente en `#71`* | Faltan autocrítica, IA y nota |
-| **Javier Gómez-Lobo Ramírez** (`@javiglr`) | Módulo 7 y CI | *Pendiente en `#71`* | Texto completo; falta nota individual |
+| **Marcos Díaz-Pavón Romero** (`@marcoss66`) | Módulo 4 | *`2 h` en `#64` (`CU-04`); falta total consolidado en `#71`* | Ampliar reflexión e IA y poner nota |
+| **Carlos de la Dueña Marques** (`@carldm011`) | Módulo 5 | *`6 h` en `#101` (diagramas); falta total consolidado en `#71`* | Faltan autocrítica, IA y nota |
+| **Javier Gómez-Lobo Ramírez** (`@javiglr`) | Módulo 7 y CI | *`25 h` en issues `#15`/`#14`/`#66`/`#103`; falta añadir CI/Testing y confirmar total en `#71`* | Texto completo; falta nota individual |
+
+### 1.5. Control Exportable de Fechas (`Fin Previsto` vs `Fin Real`), Versión de Módulo e Imputaciones
+
+- **Hoja de cálculo oficial:** [`docs/imputaciones-horas-3B2.02.xlsx`](docs/imputaciones-horas-3B2.02.xlsx) (y respaldo [`docs/imputaciones-horas-3B2.02.csv`](docs/imputaciones-horas-3B2.02.csv)), con dos pestañas: desglose completo de **Iteraciones `It. 0`–`It. N.5` (`30` filas)** (`Inicio`, `Fin Previsto`, `Fin Real`, `Versión Módulo` planificada vs real en `pom.xml`, `Est. Sin IA`, `Est. Con IA`, `Horas Reales`) y resumen de los **`7` integrantes** (`#71`).
+- **Nota sobre versionado real en `pom.xml` (`D-045`):** Conforme a la desviación `D-045`, los submódulos en `develop` mantienen `0.1.0-SNAPSHOT` hasta su consolidación conjunta en `1.0.0` mediante la rama `release/v1.0.0` (`#72`), registrando en la tabla anterior y en el Excel la versión planificada por hito (`v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v1.0.0`) frente a `0.1.0-SNAPSHOT` real.
+- **Política de ramas (`D-058`):** **`develop`** es la rama por defecto desde el `12/12/2026` y **ninguna rama histórica se borra** al cerrar las iteraciones ni al liberar `v1.0.0`.
 
 ---
 
@@ -127,4 +133,4 @@
 ### Cierre del Proyecto
 | Iteración | Alcance | Responsable | Fecha Inicio | Fecha Fin | Estado Real (`develop`) | SemVer | Coste Asignado |
 | :---: | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/CI (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual y cierre `main` | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (`#68` y `#69` cerradas: CI/JaCoCo + `D-044..D-046` PR #92/#93 y E2E/Portal Web PR #84 `D-051`; `#98`–`#103` diagramas de los 7 módulos y `115` diagramas en `SESCAM.vpp` + PNG PR #120/#122/#123 `D-055`; `#104` y `#70` consolidadas en `develop` con PR #126 el 11/12 (`D-056`, actas nº 9–17 y manual PR #105); estructura de `Autoevaluación-y-experiencia` y memoria única Testing actualizadas con modelos del Equipo 3; quedan imputar todas las horas/notas en `#71`, `release/v1.0.0` el 13/12 (`#72`) y entrega en Moodle el 15/12 (`#76`–`#79`)) | `v1.0.0` | 2.000,00 € |
+| **Iteración N** | Integración Cliente-Servidor E2E (`#68`), homogeneización JaCoCo/CI (`#69`), diagramas `.puml`/Visual Paradigm (`#70`), actas, manual, Excel de imputaciones (`#71`) y cierre `main` (`#72`) | Todos (Coordina **Jorge**) | 30/11/2026 | 15/12/2026 (prev.) | 🔄 En curso (`#68` y `#69` cerradas: CI/JaCoCo + `D-044..D-046` PR #92/#93 y E2E/Portal Web PR #84 `D-051`; `#98`–`#103` diagramas de los 7 módulos y `115` diagramas en `SESCAM.vpp` + PNG PR #120/#122/#123 `D-055`; `#104` y `#70` consolidadas en `develop` con PR #126 el 11/12 (`D-056`, actas nº 9–17 y manual PR #105); `AGENTS.md`, `D-058` (`develop` por defecto y ramas conservadas), Excel/CSV `docs/imputaciones-horas-3B2.02.xlsx`, horas/nota (`10/10`) de Jorge y memoria única Testing `52` págs. en PR #128 el `12/12`; faltan horas/notas restantes en `#71`, `release/v1.0.0` el 13/12 (`#72`) y entrega en Moodle el 15/12 (`#76`–`#79`)) | `v1.0.0` | 2.000,00 € |
