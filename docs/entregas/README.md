@@ -1,6 +1,6 @@
 # Entregas Académicas y Memorias PDF (`docs/entregas/`)
 
-Espacio centralizado del repositorio para conservar los entregables oficiales de la asignatura **Ingeniería del Software II (Curso 2026/27 · Grupo `3B2.02`)** con enlace directo desde la [Wiki (`Entregas y Evidencias`)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias).
+Espacio centralizado del repositorio para conservar los entregables oficiales de la asignatura **Ingeniería del Software II (Curso 2026/27 · Grupo `3B2.02`)** con enlace directo desde la [Wiki (`Entregas y Evidencias`)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregas-y-Evidencias) y el apartado unificado [Entregables Clave (`Excel`, `SESCAM.vpp` y `PDFs`)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregables-Clave-Excel-VPP-PDFs).
 
 | Entrega | Carpeta | Contenido esperado | Fecha límite |
 | :--- | :--- | :--- | :---: |

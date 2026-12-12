@@ -2,8 +2,8 @@
 
 | | |
 | :--- | :--- |
-| **Versión del sistema** | `develop` (`23cf57e` + evolución Portal Web HIS/RIS `feat/portal-web-ui` y `fix/m3-orden-consentimientos`, `12/12/2026`). Las capturas históricas (§4/§6) muestran la versión inicial del 04/12 (`PR #84`); el portal actual incorpora la estación clínica HIS/RIS por pestañas, banda fija de paciente, consentimientos `RN-04`, visor DICOM interactivo TAC/RX y guardarraíl `X-Portal-Rol` (`D-060`) |
-| **Fecha** | 04/12/2026 · revisado el 12/12/2026 |
+| **Versión del sistema** | `develop` (`df5d98c`: estación clínica HIS/RIS `D-060` + orden determinista M3 `D-059`, `12/12/2026`). Las capturas de §6 corresponden a la interfaz HIS/RIS vigente por pestañas, banda fija de paciente, consentimientos `RN-04`, visor DICOM interactivo TAC/RX y guardarraíl `X-Portal-Rol` (`D-060`) |
+| **Fecha** | 04/12/2026 · actualizado el 12/12/2026 (capturas HIS/RIS renovadas) |
 | **Issue** | [#71](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/71) — Manual de usuario (Transición, `v1.0.0`) |
 | **Código de referencia** | [`SescamWebPortalServer`](../../frontend/src/main/java/es/uclm/esi/iso2/sescam/frontend/ui/SescamWebPortalServer.java), [`SescamClientView`](../../frontend/src/main/java/es/uclm/esi/iso2/sescam/frontend/ui/SescamClientView.java), [`SescamBackendGateway`](../../frontend/src/main/java/es/uclm/esi/iso2/sescam/frontend/client/SescamBackendGateway.java), [`SescamDemoApplication`](../../integracion-e2e/src/main/java/es/uclm/esi/iso2/sescam/integracion/SescamDemoApplication.java), [`SescamApplicationBootstrap`](../../integracion-e2e/src/main/java/es/uclm/esi/iso2/sescam/integracion/SescamApplicationBootstrap.java) |
 
@@ -119,7 +119,7 @@ La interfaz (`frontend/src/main/resources/portal/`) presenta una estructura clí
 
 > **Importante:** Al seleccionar el paciente externo de censo (`CIP-CENSO-7788`), el portal muestra únicamente datos de consulta y deshabilita todos los formularios clínicos y el visor PACS local. En el perfil `PACIENTE`, el selector global de paciente queda bloqueado en `PAC-1`. El selector **Perfil** envía la cabecera `X-Portal-Rol` como restricción de interfaz web (ver §10).
 
-*(Nota visual: las capturas incrustadas en §6 corresponden al prototipo inicial del 04/12/2026 de la PR #84; la distribución actual conserva los mismos contratos JSON y añade las vistas clínicas descritas arriba.)*
+*(Capturas renovadas el 12/12/2026 sobre `develop` `df5d98c` con Chrome sin interfaz sobre `SescamDemoApplication` en `http://127.0.0.1:8080`.)*
 
 ## 5. Datos de demostración precargados
 
@@ -161,146 +161,95 @@ Cada perfil tiene su propio menú (definido en `SescamClientView`). Las tablas i
 
 | Opción del menú | CU | Dónde |
 | :--- | :---: | :--- |
-| 1. Mis Citas y Solicitudes | `CU-01` | **API**: `GET /api/citas?pacienteId=PAC-1` y `GET /api/prescripciones?pacienteId=PAC-1` |
-| 2. Firma de Consentimiento y Checklist de Seguridad | `CU-22` | **Backend**: `firmarConsentimiento` |
-| 3. Mis Informes e Imágenes Diagnósticas | `CU-03` | **Portal**: botón **Historial PAC-1 (CU-03)** |
-| 4. Mis Notificaciones y Recordatorios | `CU-02` | **API**: `GET /api/notificaciones?usuarioId=PAC-1` |
-| 5. Encuestas de Calidad e Incidencias | `CU-04` | **Backend**: `reportarIncidenciaOEncuesta` |
+| 1. Mis Citas y Valoración | `CU-01` | **Portal**: tabla *Citas del Paciente Activo* con botón **Confirmar** (en sesión) · API: `GET /api/citas?pacienteId=PAC-1` y `POST /api/citas/confirmar` |
+| 2. Firma de Consentimiento y Checklist de Seguridad | `CU-22` | **Portal**: pestaña **Catálogo y Consentimientos** (`POST /api/consentimientos`) |
+| 3. Mis Informes e Imágenes Diagnósticas | `CU-03` | **Portal**: pestaña **Mis Informes e Imágenes** (`GET /api/historial?pacienteId=PAC-1`) |
+| 4. Mis Notificaciones y Recordatorios | `CU-02` | **Portal**: pestaña **Notificaciones y Auditoría** (`GET /api/notificaciones`) |
+| 5. Encuestas de Calidad e Incidencias | `CU-04` | **Portal**: formulario *Encuesta de Satisfacción e Incidencias* (`POST /api/incidencias`) |
 
-**Consultar mis informes (CU-03)**
-1. Pulsa **Historial PAC-1 (CU-03)** en el panel 3.
-2. El recuadro muestra los informes firmados del paciente `PAC-1` (identificador, estudio DICOM, hallazgos, si es crítico y estado `FIRMADO`). Si todavía no se ha firmado ninguno, aparece una lista vacía `[]`.
+En el perfil `PACIENTE`, el selector superior **Paciente** queda bloqueado automáticamente en `PAC-1` (*Gómez Ruiz, Lucía*). En **Mis Citas y Valoración** puede confirmar asistencia sobre sus citas programadas (`CU-01`) o valorar su atención con puntuación del `1` al `5` (`CU-04`, el campo *ID de Cita* se autocompleta solo con citas propias).
 
-**Consultar mis notificaciones (CU-02)**
-Cuando un radiólogo firma un informe del paciente, este recibe la notificación `INFORME_DISPONIBLE` ("Informe radiológico disponible"). Se consulta con `GET /api/notificaciones?usuarioId=PAC-1` (el botón **Alertas MED-1** del portal muestra solo las del médico).
-
-**Consultar mis citas (CU-01)**
-Una vez que admisión ha asignado una cita (§6.3), `GET /api/citas?pacienteId=PAC-1` devuelve la cita con su fecha y hora y el estado `PROGRAMADA`.
+![Perfil PACIENTE: banda fija bloqueada en PAC-1, citas y encuesta](img/manual-01-inicio-paciente.png)
 
 ### 6.2 Médico (`MEDICO`)
 
 | Opción del menú | CU | Dónde |
 | :--- | :---: | :--- |
-| 1. Prescribir Prueba Radiológica | `CU-06` | **Portal**: botón **Prescribir TAC Cráneo** |
-| 2. Prescribir Seguimiento Periódico | `CU-07` | **Backend**: `prescribirSeguimientoPeriodico` |
-| 3. Visor de Estudios DICOM e Informes | `CU-09` | **Portal**: botones **Firmar Informe Crítico** e **Historial PAC-1** |
-| 4. Registro de Realización Técnica | `CU-10` | **Backend**: `registrarRealizacionPrueba` |
-| 5. Emisión de Alertas por Hallazgo Crítico | `CU-24` | **Portal**: se emite al firmar un informe crítico; se ve con **Alertas MED-1** |
-| 6. Cuadro de Estadísticas Clínicas | `CU-11` | **Backend**: `consultarEstadisticasMedico` |
-| 7. Mis Citas Personales (Herencia Paciente RN-05) | `CU-01` | **API**: `GET /api/citas?pacienteId=<id>`, solo si el médico también está dado de alta como paciente (en los datos de demostración no lo está) |
+| 1. Cuadro Clínico | `CU-21` | **Portal**: pestaña **Cuadro Clínico** (`KPIs` en sesión y distribución por modalidad) |
+| 2. Prescribir Prueba Radiológica | `CU-06` | **Portal**: pestaña **Prescripción, Espera y Citas** (`POST /api/prescripciones`, indicación obligatoria) |
+| 3. Prescribir Seguimiento Periódico | `CU-07` | **Backend**: `prescribirSeguimientoPeriodico` |
+| 4. Visor de Estudios DICOM e Informes | `CU-09`, `CU-03` | **Portal**: pestaña **Visor PACS e Informes** (visor TAC/RX interactivo, firma `SHA-256` e historial) |
+| 5. Registro de Realización Técnica | `CU-10` | **Backend**: `registrarRealizacionPrueba` |
+| 6. Emisión de Alertas por Hallazgo Crítico | `CU-24` | **Portal**: checkbox *Notificar Hallazgo Crítico Prioritario* con confirmación modal y banner urgente |
+| 7. Catálogo y Consentimientos `RN-04` | `CU-17`, `CU-22` | **Portal**: pestaña **Catálogo y Consentimientos** (`TAC-01`, `RX-01` y firma con `eGFR`, alergia al yodo y marcapasos) |
+| 8. Notificaciones y Auditoría | `CU-02`, `CU-19` | **Portal**: pestaña **Notificaciones y Auditoría** (buzón `MED-1` + trazas `RN-07`) |
 
-Además, el médico puede consultar sus solicitudes (`CU-08`) con `GET /api/prescripciones?medicoId=MED-1`.
+**Prescribir una prueba (`CU-06`) y enviarla a la lista de espera (`CU-15`)**
+1. Selecciona el perfil **Médico (Dra. Elena García)** en la barra superior y elige el paciente local (`PAC-1` o `PAC-2`). Si se selecciona el paciente externo `CIP-CENSO-7788`, los formularios pasan a solo consulta.
+2. En **Prescripción, Espera y Citas**, elige **Tipo de Prueba** (`TAC-01` o `RX-01`), **Prioridad Clínica** (`URGENTE`, `PREFERENTE` u `ORDINARIO`) e introduce una **Indicación Clínica** obligatoria.
+3. Pulsa **Prescribir e Inscribir en Espera**. La solicitud entra ordenada automáticamente en **Lista de Espera Priorizada** según `RN-01` (`URGENTE` por encima de `PREFERENTE` y `ORDINARIO`).
 
-**Prescribir una prueba (CU-06) y enviarla a la lista de espera (CU-15)**
-1. Elige el perfil **MEDICO** en la cabecera.
-2. En el panel 2 escribe el identificador del paciente (`PAC-1` o `PAC-2`).
-3. Elige la prioridad: `URGENTE`, `PREFERENTE` u `ORDINARIO`.
-4. Pulsa **Prescribir TAC Cráneo**. El portal prescribe un TAC craneal (`TAC-CRANEO`) a nombre de `MED-1` y lo inscribe directamente en la lista de espera.
-5. El recuadro muestra la respuesta: el identificador de la solicitud (`PRES-…`), el estado `PENDIENTE_CITACION`, la prioridad y `estadoListaEspera: EN_ESPERA`.
+![Perfil MEDICO: prescripción con indicación obligatoria y cola ordenada RN-01](img/manual-02-medico-prescripcion.png)
 
-![Perfil MEDICO: menú, catálogo y prescripción URGENTE](img/manual-02-medico-prescripcion.png)
+**Firmar un informe con hallazgo crítico (`CU-09` + `CU-24`)**
+1. Abre **Visor PACS e Informes** y alterna entre `TAC Craneal Axial` y `RX Tórax PA` ajustando brillo, contraste, zoom (`2,4x`), negativo o rejilla. Si el paciente no tiene estudios registrados en su historial, el visor indica `EJEMPLO · SIN ESTUDIO`.
+2. Redacta hallazgos y conclusión (o pulsa **Rellenar ejemplo clínico**), marca **Notificar Hallazgo Crítico Prioritario** y pulsa **Firmar Informe Digitalmente**. Si la prueba requiere consentimiento (`TAC-CRANEO`) y la última firma registrada es contraindicada (`RN-04`, `D-059`), el sistema bloquea la firma; si está pendiente, solicita confirmación explícita.
+3. Confirma el diálogo modal de hallazgo crítico: el portal muestra el banner rojo **`AVISO CRÍTICO`**, añade el informe **`FIRMADO`** al historial del paciente, incrementa el contador de **Notificaciones y Auditoría** hacia `MED-1` y publica en la HCE simulada.
 
-Si el paciente no existe, el sistema responde `No existe el paciente con identificador: …` y no se crea nada.
-
-**Firmar un informe con hallazgo crítico (CU-09 + CU-24)**
-1. Pulsa **Firmar Informe Crítico (CU-09 + CU-24)** en el panel 3.
-2. El sistema, en un solo paso:
-   - valida el estudio DICOM `1.2.840.10008.DEMO.1` en el PACS (simulado);
-   - crea el informe del paciente `PAC-1` con el hallazgo "Hemorragia subdural aguda" y lo firma digitalmente a nombre del radiólogo `RAD-1`;
-   - lo publica en la historia clínica electrónica (HCE, simulada);
-   - envía una **alerta prioritaria** al médico prescriptor `MED-1` y una notificación de informe disponible al paciente.
-3. El recuadro muestra el informe con `hallazgoCritico: true` y `estado: FIRMADO`.
-4. Pulsa **Alertas MED-1** (panel 4) para ver la alerta: tipo `ALERTA_HALLAZGO_CRITICO`, título "ALERTA PRIORITARIA: hallazgo radiológico crítico".
-
-![Informe crítico firmado y alerta recibida por MED-1](img/manual-04-informe-critico-alerta.png)
-
-Cada pulsación crea un informe nuevo; todos aparecen después en **Historial PAC-1**.
+![Estación DICOM PACS, informe crítico firmado y aviso urgente CU-24](img/manual-04-informe-critico-alerta.png)
 
 ### 6.3 Administrativo de admisión (`ADMINISTRATIVO_ADMISION`)
 
 | Opción del menú | CU | Dónde |
 | :--- | :---: | :--- |
-| 1. Asignación y Reprogramación de Citas | `CU-13` | **API**: `POST /api/citas/asignar` (asignar). Reprogramar y cancelar: **Backend** |
-| 2. Administración de Agendas Diarias | `CU-14` | **Portal**: botón **Turnos SALA-TAC-1** |
-| 3. Gestión de Listas de Espera y Prioridades | `CU-15` | **Portal**: botón **Ver Lista Espera** |
-| 4. Reasignación Inteligente de Huecos (<48h) | `CU-23` | **Backend**: `reasignarHuecoLiberado` |
+| 1. Cuadro Clínico | `CU-21` | **Portal**: pestaña **Cuadro Clínico** (ocupación y citas en sesión) |
+| 2. Prescripción, Espera y Citas | `CU-13`, `CU-14`, `CU-15` | **Portal**: pestaña **Prescripción, Espera y Citas** (lista priorizada `RN-01`, agenda por sala y botón **Asignar**) |
+| 3. Catálogo de Pruebas | `CU-17` | **Portal**: pestaña **Catálogo y Consentimientos** (consulta de protocolos activos) |
+| 4. Reasignación Inteligente de Huecos (`<48h`) | `CU-23` | **Backend**: `reasignarHuecoLiberado` |
 | 5. Gestión de Altas y Bajas de Pacientes | `CU-12` | **Backend**: `registrarPaciente` |
 | 6. Informes Operativos de Demoras y Ocupación | `CU-16` | **Backend**: `obtenerInformeDemoras` |
 
-**Consultar la lista de espera (CU-15)**
-1. Pulsa **Ver Lista Espera** en el panel 2.
-2. Aparecen las solicitudes de TAC craneal pendientes de cita, con paciente, prioridad y estado `EN_ESPERA`. Se ordenan por prioridad clínica y, a igual prioridad, por orden de llegada (`RN-01`).
+**Seleccionar una solicitud en la lista de espera (`CU-15`) y asignarle cita (`CU-13`)**
+1. Selecciona el perfil **Administrativo Admisión** en la cabecera y abre **Prescripción, Espera y Citas**.
+2. En **Lista de Espera Priorizada**, pulsa sobre la fila deseada (encabezada por las prioridades `URGENTE` según `RN-01`) para marcarla en **Solicitud seleccionada**.
 
-![Lista de espera tras una prescripción URGENTE](img/manual-03-lista-espera.png)
+![Admisión: lista de espera RN-01 con solicitud URGENTE seleccionada](img/manual-03-lista-espera.png)
 
-**Consultar la agenda de la sala (CU-14)**
-1. Pulsa **Turnos SALA-TAC-1** en el panel 3.
-2. Aparecen los turnos del día siguiente: hora de inicio y fin, estado (`LIBRE` u `OCUPADO`) y, si está ocupado, la cita que lo ocupa.
+3. En **Agenda Horaria · SALA-TAC-1**, pulsa **Asignar** en un turno `Libre`. Si el paciente carece de consentimiento previo válido para `TAC-CRANEO`, aparece una confirmación modal de advertencia clínica `RN-04` antes de crear la cita (`CITA-000001`). El hueco pasa a `Ocupado`, la solicitud sale de la lista de espera y la cita figura debajo en **Citas del Paciente Activo**.
 
-![Perfil ADMINISTRATIVO_ADMISION: menú y turnos de SALA-TAC-1](img/manual-06-administrativo-agenda.png)
+![Perfil ADMINISTRATIVO_ADMISION: turno 09:00 ocupado con CITA-000001](img/manual-06-administrativo-agenda.png)
 
-**Asignar una cita a una solicitud en espera (CU-13)**
-Esta operación no tiene botón; se hace con la API (§8). Necesitas el identificador de la solicitud (`PRES-…`, lo da la prescripción o la lista de espera) y el del turno:
-
-```bash
-curl -X POST -d "solicitudId=PRES-xxxx&turnoId=AG-TAC-MANANA%2309:00" http://127.0.0.1:8080/api/citas/asignar
-```
-
-- El carácter `#` del turno se escribe `%23`.
-- En Windows PowerShell usa `curl.exe` en lugar de `curl`.
-- Respuesta: la cita creada (`CITA-000001`, fecha y hora del turno, estado `PROGRAMADA`). A partir de ese momento el turno aparece `OCUPADO` en la agenda y la solicitud sale de la lista de espera.
-- Si la solicitud no es la primera de la lista de espera, la regla `RN-01` obliga a justificarlo: añade `&motivo=...`. Sin motivo, el sistema responde `Asignar a una solicitud que no es la primera candidata (RN-01) exige motivo`.
+*(También es posible asignar directamente mediante API: `POST /api/citas/asignar` con `solicitudId`, `turnoId` y `X-Portal-Rol: ADMINISTRATIVO_ADMISION`; el carácter `#` de `AG-TAC-MANANA#09:00` se codifica como `%23`.)*
 
 ### 6.4 Administrador del sistema (`ADMIN_SISTEMA`)
 
 | Opción del menú | CU | Dónde |
 | :--- | :---: | :--- |
-| 1. Catálogo de Pruebas y Protocolos | `CU-17` | **Portal**: botón **Ver Catálogo de Pruebas** (consulta). Alta y modificación: **Backend** (`guardarTipoPrueba`) |
-| 2. Administración de Usuarios y Roles RBAC | `CU-18` | **Backend**: `autenticar`, `verificarAcceso` |
-| 3. Auditoría Médico-Legal de Accesos (Inmutable) | `CU-19` | **Portal**: botón **Log Auditoría (RN-07)** |
-| 4. Supervisión de Conectores Hospitalarios (HCE/PACS) | `CU-20` | Sin pantalla. En esta versión los conectores están simulados |
-| 5. Cuadro de Mando y Estadísticas Globales | `CU-21` | **Portal**: botón **Cuadro de Mando (CU-21)** |
+| 1. Cuadro Clínico | `CU-21` | **Portal**: pestaña **Cuadro Clínico** (`GET /api/cuadro-mando`, KPIs en sesión, ocupación y modalidades) |
+| 2. Catálogo de Pruebas | `CU-17` | **Portal**: pestaña **Catálogo y Consentimientos** (alta/edición en backend `guardarTipoPrueba`) |
+| 3. Notificaciones y Auditoría (`RN-07`) | `CU-19`, `CU-02` | **Portal**: pestaña **Notificaciones y Auditoría** (`GET /api/auditoria`) |
+| 4. Administración de Roles RBAC | `CU-18` | **Backend**: `autenticar`, `verificarAcceso` |
+| 5. Supervisión de Conectores Hospitalarios (HCE/PACS) | `CU-20` | **Backend**: `IntegracionSistemasService` (conectores simulados) |
 
-**Consultar el catálogo (CU-17)**
-Pulsa **Ver Catálogo de Pruebas** (panel 1). Muestra las pruebas activas con código, nombre, modalidad, duración y si requieren contraste (§5).
+Al seleccionar **Administrador Sistema**, el portal abre directamente **Cuadro Clínico**, mostrando las solicitudes y citas creadas en la sesión, el porcentaje de ocupación de `SALA-TAC-1`, las notificaciones emitidas a `MED-1`, el total de registros inmutables en auditoría (`RN-07`), el gráfico por modalidad y la ficha operativa de sala.
 
-**Revisar la auditoría de accesos (CU-19, RN-07)**
-Pulsa **Log Auditoría (RN-07)** (panel 4). Cada traza indica quién (`usuarioId`), sobre qué paciente, qué acción y sobre qué recurso, con fecha y hora. Acciones habituales:
+![Perfil ADMIN_SISTEMA: KPIs en sesión, gráfico por modalidad y SALA-TAC-1](img/manual-05-admin-cuadro-mando.png)
 
-| Acción | Cuándo se registra |
-| :--- | :--- |
-| `CREACION` | Alta de un paciente o creación de un informe |
-| `LECTURA` / `LECTURA_HCE` | Consulta de la historia clínica o de antecedentes en la HCE |
-| `FIRMA` | Firma digital de un informe |
-| `VERIFICACION_RBAC_OK` / `VERIFICACION_RBAC_DENIED` | Comprobación de permisos antes de un acceso a datos clínicos |
-
-Las trazas no se pueden modificar ni borrar desde el sistema. Para ver solo las de un paciente: `GET /api/auditoria?pacienteId=PAC-2`.
-
-**Consultar el cuadro de mando (CU-21)**
-Pulsa **Cuadro de Mando (CU-21)** (panel 4). Muestra los indicadores globales: total de solicitudes, tiempo medio de espera en días, citas programadas, realizadas y canceladas, porcentaje de cancelaciones, ocupación de agendas y solicitudes pendientes en lista de espera.
-
-![Perfil ADMIN_SISTEMA: catálogo, historial y cuadro de mando](img/manual-05-admin-cuadro-mando.png)
-
-El cuadro de mando exige el permiso `EXPORTAR_ESTADISTICAS`: el portal lo pide como `ADMIN-1`. Si se pide con otro usuario (`GET /api/cuadro-mando?usuarioId=PAC-1`) el sistema responde **403** `Acceso denegado: el usuario [PAC-1] no tiene permiso EXPORTAR_ESTADISTICAS`.
+La tabla de auditoría en **Notificaciones y Auditoría** recoge cronológicamente las acciones `CREACION`, `LECTURA`, `LECTURA_HCE`, `FIRMA` y `VERIFICACION_RBAC_*`, sin opción de borrado ni edición (`RN-07`). Las llamadas sin rol autorizado (`X-Portal-Rol: PACIENTE`) reciben **HTTP 403**.
 
 ## 7. Recorrido completo de demostración (5 minutos)
 
-Recorrido pensado para enseñar el sistema en la presentación final. Parte de un portal recién arrancado.
+Recorrido pensado para enseñar el sistema en la presentación final. Parte de un portal recién arrancado en `http://127.0.0.1:8080`:
 
 | Paso | Perfil | Acción | Resultado esperado |
 | :---: | :--- | :--- | :--- |
-| 1 | `PACIENTE` | Abre http://127.0.0.1:8080 | Menú de 5 opciones del paciente |
-| 2 | `MEDICO` | Cambia el perfil y pulsa **Ver Catálogo de Pruebas** | Menú de 7 opciones; catálogo con `RX-TORAX` y `TAC-CRANEO` |
-| 3 | `MEDICO` | `PAC-1`, prioridad `URGENTE`, **Prescribir TAC Cráneo** | Solicitud `PENDIENTE_CITACION`, `EN_ESPERA` |
-| 4 | `MEDICO` | `PAC-2`, prioridad `ORDINARIO`, **Prescribir TAC Cráneo** | Segunda solicitud en espera |
-| 5 | `ADMINISTRATIVO_ADMISION` | **Ver Lista Espera** | `PAC-1` (URGENTE) delante de `PAC-2` (ORDINARIO) |
-| 6 | `ADMINISTRATIVO_ADMISION` | **Turnos SALA-TAC-1** | 4 turnos `LIBRE` de 09:00 a 11:00 |
-| 7 | `ADMINISTRATIVO_ADMISION` | Asigna el turno de 09:00 a la solicitud de `PAC-1` (§6.3) | Cita `PROGRAMADA`; el turno pasa a `OCUPADO` y `PAC-1` sale de la lista |
-| 8 | `MEDICO` | **Firmar Informe Crítico (CU-09 + CU-24)** | Informe `FIRMADO` con `hallazgoCritico: true` |
-| 9 | `MEDICO` | **Alertas MED-1** | Alerta `ALERTA_HALLAZGO_CRITICO` |
-| 10 | `PACIENTE` | **Historial PAC-1 (CU-03)** | El informe recién firmado |
-| 11 | `ADMIN_SISTEMA` | **Log Auditoría (RN-07)** | Trazas `CREACION`, `FIRMA`, `LECTURA` y verificaciones RBAC |
-| 12 | `ADMIN_SISTEMA` | **Cuadro de Mando (CU-21)** | Indicadores globales |
+| 1 | `MEDICO` | Abre **Catálogo y Consentimientos** y firma consentimiento `PAC-1` (`TAC-CRANEO`, `eGFR = 88,5`) | La banda fija muestra `Cons. (TAC-CRANEO): APTO y firmado` |
+| 2 | `MEDICO` | Abre **Prescripción, Espera y Citas** y prescribe `TAC-CRANEO` con indicación clínica para `PAC-2` (`ORDINARIO`, `PREFERENTE`) y `PAC-1` (`URGENTE`) | `Lista de Espera Priorizada` muestra `PAC-1` (`URGENTE`) por delante (`RN-01`) |
+| 3 | `ADMINISTRATIVO_ADMISION` | Cambia de perfil, selecciona la solicitud `URGENTE` de `PAC-1` y pulsa **Asignar** en el turno `09:00` de `SALA-TAC-1` | Se crea `CITA-000001`, el turno pasa a `Ocupado` y `PAC-1` sale de espera |
+| 4 | `PACIENTE` | Cambia a `PACIENTE`: el selector queda bloqueado en `PAC-1`; pulsa **Confirmar** en su cita y prueba **Encuesta de Satisfacción** | La fila refleja `Confirmación registrada` en sesión (`CU-01`) |
+| 5 | `MEDICO` | Vuelve a `MEDICO` → **Visor PACS e Informes**, pulsa **Rellenar ejemplo clínico**, marca hallazgo crítico y firma | Modal de confirmación, banner rojo `AVISO CRÍTICO` (`CU-24`), informe `FIRMADO` y badge `1` en notificaciones |
+| 6 | `ADMIN_SISTEMA` | Cambia a `ADMIN_SISTEMA` y abre **Cuadro Clínico** y **Notificaciones y Auditoría** | KPIs consistentes (`3` solicitudes, `1` cita, `25%` ocupación) y trazas `RN-07` inmutables |
+| 7 | `MEDICO` | Selecciona `CIP-CENSO-7788` en la barra superior o prueba `PAC-2` con `eGFR = 20` | Con censo externo todos los formularios pasan a solo consulta; en `PAC-2` la firma `eGFR = 20` bloquea al instante (`D-059`) |
 
 ## 8. Uso avanzado: API JSON del portal
 
@@ -330,8 +279,8 @@ Todas las rutas devuelven JSON. Las peticiones `POST` envían los datos como for
 **Ejemplos** (en Windows PowerShell escribe `curl.exe`):
 
 ```bash
-# Prescribir una radiografía de tórax ORDINARIA para PAC-2
-curl -X POST -d "pacienteId=PAC-2&tipoPruebaId=RX-TORAX&prioridad=ORDINARIO" http://127.0.0.1:8080/api/prescripciones
+# Prescribir una radiografía de tórax ORDINARIA para PAC-2 (requiere indicación clínica)
+curl -X POST -H "X-Portal-Rol: MEDICO" -d "pacienteId=PAC-2&tipoPruebaId=RX-TORAX&prioridad=ORDINARIO&indicacion=Control+toracico" http://127.0.0.1:8080/api/prescripciones
 
 # Agenda de la sala para una fecha concreta (en la demo solo hay turnos el día siguiente al arranque)
 curl "http://127.0.0.1:8080/api/agendas?tipo=SALA&recursoId=SALA-TAC-1&fecha=2026-12-05"

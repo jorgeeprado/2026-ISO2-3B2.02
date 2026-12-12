@@ -3,7 +3,7 @@
 > **Última actualización:** 12 de diciembre de 2026 (cierre vespertino, sección 0 vigente) · **Auditoría inicial:** 29 de noviembre de 2026 (secciones 1–8, registro histórico)  
 > **Release `v1.0.0` prevista:** 13 de diciembre de 2026 · **Entrega final:** 15 de diciembre de 2026 (quedan **3 días**)  
 > **Repositorio remoto auditado:** `https://github.com/jorgeeprado/2026-ISO2-3B2.02`  
-> **Rama base de integración (`origin/develop`, rama por defecto `D-058`):** `1b205d8` (merges de las PR #128, #129 y #130, 12/12/2026) · **`origin/main`:** `a2a7d24` (`v0.4.0` y el hotfix de README de la PR #113)  
+> **Rama base de integración (`origin/develop`, rama por defecto `D-058`):** `df5d98c` (merges de las PR #128, #129, #130 y #131, 12/12/2026) · **`origin/main`:** `a2a7d24` (`v0.4.0` y el hotfix de README de la PR #113)  
 > **Coordinación SCMP:** Jorge Prado Novillo (`@jorgeeprado`)
 
 ---
@@ -14,7 +14,7 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 
 ### 0.1. Hallazgos del 29/11 y estado actual
 
-| # | Hallazgo del 29/11 | Estado a 11/12 | Evidencia |
+| # | Hallazgo del 29/11 | Estado a 12/12 | Evidencia |
 | :---: | :--- | :---: | :--- |
 | 1 | `main` congelada sin código ni releases; `develop` local desincronizado | ✅ | `main` en `v0.4.0` (PR #82, tag y GitHub Release `v0.4.0`; README actualizado con el hotfix #113). `develop` en `0.5.0-SNAPSHOT` (`03e004e` tras la PR #126). La `v0.5.0` no se ha publicado: se consolida en `v1.0.0` (#72). |
 | 2 | Rama remota con nombre largo que rompe `git fetch` en Windows (`MAX_PATH`) | 🟡 Regulado (`D-058`) | Se conserva en remoto (`origin/8-cu-14-administrar-agendas-...`) siguiendo la directriz docente de no borrar ramas históricas (`D-058`). A cambio se exige usar nombres cortos en nuevas ramas y documentar `git fetch --prune` solo para ramas no históricas si fuese necesario. |
@@ -28,13 +28,13 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | 10 | `CU-20` parcial (`IHceClient` sin uso) | ✅ | PR #74: `IntegracionSistemasService` y `HceClientAdapter` consumen `IHceClient`. |
 | 11 | Integración E2E sin cablear | ✅ | PR #84 (`D-051`, 04/12): módulo `integracion-e2e`, `SescamWebPortalServer`, `SescamDemoApplication` y `SescamEndToEndIntegrationTest`. |
 | 12 | 0 labels, 0 milestones e issues sin plantilla | ✅ | 32 labels, 5 milestones (`v0.1.0` a `v0.4.0` cerrados y `v1.0.0` abierto) y tablero Projects v2 público *SESCAM · Tablero Kanban PUD (3B2.02)*. Tras fusionar la PR #126 en `develop` (`#70` y `#104` completadas), quedan pendientes las 6 issues finales (`#71`, `#72`, `#76`–`#79`). |
-| 13 | 0 artefactos `.vpp`, PlantUML, horas o manual | 🟡 | `SESCAM.vpp` con `115` diagramas y la especificación de los 24 CU ya consolidado en `develop` (`PR #126`, `D-055`, `D-056`), manual de usuario actualizado en `docs/manual/` (`PR #105` + `PR #130`), hojas `docs/imputaciones-horas-3B2.02.xlsx`/`.csv` (`PR #128`) y las `6 / 6` capturas en `docs/imagenes/`. Imputadas horas reales en `#71` de Jorge (`85 h`), Pedro (`21 h`), Javier (`36 h`), Inés (`25 h`) y Pablo (`8 h`); faltan Marcos y Carlos. |
-| 14 | Wiki con 5 páginas vacías y actas incompletas | 🟡 | 23 páginas completas y actas nº 1–17. En `Autoevaluación-y-experiencia.md`, Jorge (`10/10`), Pedro (`7/10`, apoya `8,75`), Javier (`9/10`, propone `9,25`) e Inés (`8/10`, apoya `9/10`, `Claude Code Sonnet 5.5` + `Gemini`) ya están completos; falta nota individual de Pablo (`8 h`) y textos/horas/notas de Carlos y Marcos (`#71`). |
+| 13 | 0 artefactos `.vpp`, PlantUML, horas o manual | ✅ | `SESCAM.vpp` (`115` diagramas y especificación de los 24 CU en `PR #126`, `D-055`/`D-056`), manual de usuario HIS/RIS con capturas renovadas (`12/12`, `PR #132`), hojas `docs/imputaciones-horas-3B2.02.xlsx`/`.csv` consolidadas con los **`7 / 7`** (`240,5 h`, nota grupal `9 / 10`, `Closes #71`) y las `6 / 6` capturas en `docs/imagenes/`. |
+| 14 | Wiki con 5 páginas vacías y actas incompletas | ✅ | `25` páginas wiki completas (incluyendo apartado unificado de Excel, `SESCAM.vpp` y PDFs Entrega 2), actas nº 1–17 y `Autoevaluación-y-experiencia.md` completa al `100 %` (**`7 / 7` integrantes** con horas, nota individual, IA y consenso grupal `9 / 10`). |
 
 ### 0.2. Cifras actuales
 
 - **Casos de uso:** `24` de `24` completados, con especificación textual en la wiki y en `SESCAM.vpp` (`D-056`).
-- **Build:** `12` artefactos Maven (con `integracion-e2e`). CI en verde en `develop` (`1b205d8`, tras PR #129 `D-059` y PR #130 `D-060`): **650 tests, 0 fallos**, con umbrales JaCoCo cumplidos en los 8 módulos con lógica.
+- **Build:** `12` artefactos Maven (con `integracion-e2e`). CI en verde en `develop` (`df5d98c`, tras PR #129 `D-059`, PR #130 `D-060` y PR #131): **650 tests, 0 fallos**, con umbrales JaCoCo cumplidos en los 8 módulos con lógica.
 
 | Módulo | Tests | Módulo | Tests |
 | :--- | ---: | :--- | ---: |
@@ -45,7 +45,7 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | `modulo-notificaciones-calidad` (M4) | 139 | `integracion-e2e` | 4 |
 
 - **Modelado:** `115` diagramas en `SESCAM.vpp`: el maestro de casos de uso, 4 por cada caso de uso (96), 11 de diseño y 7 máquinas de estados. Las 6 issues de diagramas por módulo (#98–#103) están cerradas.
-- **GitHub:** 83 PR cerradas hasta la PR #130 (80 fusionadas, 3 cerradas sin fusionar en el flujo histórico y 0 abiertas); y 46 issues (40 cerradas al validar #104 y #70 tras `PR #126`, y 6 abiertas hacia el cierre: `#71`, `#72`, `#76`–`#79`).
+- **GitHub:** 85 PR registradas hasta la PR #132 (81 fusionadas, 3 cerradas sin fusionar y 1 en revisión `Closes #71`); y 46 issues (40 cerradas y 6 abiertas: `#71` se cierra al fusionar la PR #132; quedan `#72` y `#76`–`#79`).
 - **Suites de calidad ISO/IEC 25010 (`*CalidadIso25010Test`):** en M2, M3, M4 (dos suites) y M7.
 
 ### 0.3. Deuda abierta detectada
@@ -63,7 +63,7 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | 🔴 | **Entrega 2 — Testing.** Los tres pasos de los tres problemas están terminados, todas las casillas de `#76` y `#78` están marcadas y los tests ya están en `develop` (PR #3 del P1, PR #5 del P2 y PR #5 del P3, 11/12); cada paso tiene su acta (nº 9 a nº 17). Los tres repos ya tienen en `main` el código, los tests, el enunciado y el PDF, sin `target/` (PR #4 del P1, PR #8 del P2 y PR #6 del P3, 11/12), y la issue #2 del P1 está cerrada. La memoria única (`52` págs.) y el PDF del P2 quedan actualizados en `docs/entregas/entrega-2/`. Pendiente únicamente para el `15/12`: que `@CarmenOrmeno` acepte la invitación ya enviada al P2 (en P1 y P3 ya consta como colaboradora), subir la memoria única en PDF a Moodle el 15/12, enviar el correo final a prácticas y cerrar `#76–#79`. | #76–#79 | Parejas 1 y 2, Equipo 3 y Jorge | 14/12 · 15/12 |
 | ✅ | PR #126 y PR #128 fusionadas en `develop` (`23cf57e`): `SESCAM.vpp` versionado, especificación de 24 CU, actas nº 9–17, `AGENTS.md`, `D-058`, Excel de imputaciones y memoria única (`52` págs.); `#104` y `#70` cerradas. | #104 / #70 | Jorge | 12/12 |
 | ✅ | PR #129 (`fix/m3-orden-consentimientos`, `D-059`) y PR #130 (`feat/portal-web-ui`, `D-060`) aprobadas por `@Neesii` y fusionadas en `develop` (`039e703` y `1b205d8`), dejando **650 tests en verde** y el rediseño clínico HIS/RIS integrado. | #68 / #71 | Jorge (+ `@Neesii`) | 12/12 |
-| 🟡 | Horas reales en `#71` y autoevaluaciones: completos Jorge (`85 h`, `10/10`), Pedro (`21 h`, `7/10`), Javier (`36 h`, `9/10`) e Inés (`25 h`, `8/10`); falta nota individual de Pablo (`8 h`) y horas/notas/textos de Carlos y Marcos. | #71 | Pablo, Carlos, Marcos | 12/12 |
+| ✅ | Horas reales (`240,5 h`), notas individuales (`7 / 7`) y consenso grupal (`9 / 10`) consolidados en `#71`, `Autoevaluación-y-experiencia.md`, `PLAN.md` y Excel `.xlsx`/`.csv` (en revisión en **PR #132**, `Closes #71`). | #71 | Todo el equipo (volcado Jorge) | 12/12 |
 | 🟡 | Release: rama `release/v1.0.0`, `pom.xml` a `1.0.0`, PR aprobada a `main`, tag y GitHub Release `v1.0.0`; registrar `v0.5.0` consolidada en `v1.0.0` (`D-045`); cerrar el milestone y conservar ramas históricas (`D-058`). | #72 | Jorge | 13/12 |
 | ✅ | Ajuste final SCMP (12/12, PR #128): creado `AGENTS.md` en raíz, generada hoja exportable `docs/imputaciones-horas-3B2.02.xlsx`/`.csv`, fijada `develop` como rama por defecto (`D-058`), imputadas horas/nota (`10/10`) y herramientas IA de Jorge en `#71` y completada la tabla ISO/IEC 25010 y evidencias en la Wiki. | #71 / #72 | Jorge | 12/12 |
 | ⚪ | Captura final del tablero Kanban cuando queden cerradas `#71` y `#72` (la de Visual Paradigm y Portal Web ya están en `docs/imagenes/`). | #71 / #72 | Jorge | 13/12 |

@@ -1,7 +1,7 @@
 # Entrega 2 — Parte Testing (`docs/entregas/entrega-2/`)
 
 > **Enunciado:** *Ingeniería del Software 2 — Segundo ejercicio de teoría* (T2, v1.1) · **Fecha límite:** martes `15/12/2026`
-> **Seguimiento:** página [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing) de la wiki e issues [#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76) (Pareja 1), [#77](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/77) (Pareja 2), [#78](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/78) (Equipo 3) y [#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79) (entrega del coordinador) · **Estado a:** 11/12/2026
+> **Seguimiento:** páginas [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing) y [Entregables Clave (Excel, VPP y PDFs)](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Entregables-Clave-Excel-VPP-PDFs) de la wiki e issues [#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76) (Pareja 1), [#77](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/77) (Pareja 2), [#78](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/78) (Equipo 3) y [#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79) (entrega del coordinador) · **Estado a:** 12/12/2026
 
 Esta carpeta guarda una copia de los tres documentos teóricos (Paso 2), de la memoria única de Teoría 2 y del ZIP de respaldo. El código de cada problema no va aquí, sino en su propio repositorio.
 
