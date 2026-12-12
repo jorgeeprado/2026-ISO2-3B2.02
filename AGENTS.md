@@ -39,7 +39,7 @@ Antes de dar por válida cualquier modificación:
 mvn -B clean verify
 ```
 
-- Entorno requerido: **JDK 17** (`Temurin 17`). En la última validación en `develop` pasan **`647` tests** (`0` fallos, `0` errores, `0` omitidos) y **8 de 8** checks de JaCoCo.
+- Entorno requerido: **JDK 17** (`Temurin 17`). En la última validación en `develop` (`1b205d8`, tras `PR #129` y `PR #130`) pasan **`650` tests** (`0` fallos, `0` errores, `0` omitidos) y **8 de 8** checks de JaCoCo.
 
 ---
 

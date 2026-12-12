@@ -17,7 +17,7 @@ Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, 
 ## 📊 Estado del proyecto (12/12/2026)
 
 - **Casos de uso:** los `24` están implementados, probados e integrados en `develop`. Su especificación (actores, precondiciones, flujo principal, flujos alternativos y postcondiciones) está en la wiki, en [Especificación de los 24 casos de uso](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Especificacion-de-casos-de-uso), y en la descripción de cada caso de uso de `SESCAM.vpp`.
-- **Build y pruebas:** `12` artefactos Maven. La CI (*Build con Maven*) está en verde en `develop` (`647` tests en `23cf57e`, elevándose a **650 tests y 0 fallos** con el cierre `fix/m3-orden-consentimientos` + `feat/portal-web-ui`, `D-059`/`D-060`), y el check de JaCoCo (≥ 80 %) se cumple en los 7 módulos backend y en `frontend`.
+- **Build y pruebas:** `12` artefactos Maven. La CI (*Build con Maven*) está en verde en `develop` (`1b205d8`, tras fusionar la `PR #129` [`D-059`] y la `PR #130` [`D-060`], con **`650` tests y `0` fallos**), y el check de JaCoCo (≥ 80 %) se cumple en los 7 módulos backend y en `frontend`.
 
   | Módulo | Tests | Módulo | Tests |
   | :--- | ---: | :--- | ---: |
@@ -31,7 +31,7 @@ Grado en Ingeniería Informática — **Escuela Superior de Informática (UCLM, 
 - **Modelado:** `115` diagramas en `SESCAM.vpp` (Visual Paradigm 18.1, Teamwork): el maestro de casos de uso, 4 diagramas por cada caso de uso (casos de uso, análisis BCE, diseño MVC y secuencia), 11 de diseño y 7 máquinas de estados. Todos los `.png` de [`docs/diagramas/`](docs/diagramas/README.md) son exportaciones de VP.
 - **Versiones:** `main` en [`v0.4.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v0.4.0) y `develop` (rama por defecto, `D-058`) en `0.5.0-SNAPSHOT`. La release `v1.0.0` está prevista para el 13/12 ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)) y la entrega final es el 15/12.
 - **Entrega 2 (Testing):** memoria única en PDF (`52` páginas, lista para subir a Moodle), ZIP completo y PDF de cada problema ya actualizados en [`docs/entregas/entrega-2/`](docs/entregas/entrega-2/README.md) y en [Parte Testing](https://github.com/jorgeeprado/2026-ISO2-3B2.02/wiki/Parte-Testing).
-- **Pendiente para el cierre (`12/12–15/12`):** completar en `#71` y Wiki las horas reales/notas de Pablo (nota), Marcos, Carlos e Inés (Jorge `85 h`/`10`, Pedro `21 h`/`7` y Javier `36 h`/`9` ya completos), release `v1.0.0` ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)), aceptación de la invitación en P2, subida a Moodle y correo a la profesora ([#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76)–[#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)). El detalle está en [`DIAGNOSTICO_SESCAM.md`](DIAGNOSTICO_SESCAM.md) §0.
+- **Pendiente para el cierre (`12/12–15/12`):** completar en `#71` y Wiki la nota individual de Pablo (`8 h`) y el cierre de Marcos y Carlos (Jorge `85 h`/`10`, Pedro `21 h`/`7`, Javier `36 h`/`9` e Inés `25 h`/`8` ya completos), release `v1.0.0` ([#72](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/72)), aceptación de la invitación en P2, subida a Moodle y correo a la profesora ([#76](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/76)–[#79](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/79)). El detalle está en [`DIAGNOSTICO_SESCAM.md`](DIAGNOSTICO_SESCAM.md) §0.
 
 ---
 
