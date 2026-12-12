@@ -2,7 +2,7 @@
 
 | | |
 | :--- | :--- |
-| **Versión del sistema** | `develop` (`df5d98c`: estación clínica HIS/RIS `D-060` + orden determinista M3 `D-059`, `12/12/2026`). Las capturas de §6 corresponden a la interfaz HIS/RIS vigente por pestañas, banda fija de paciente, consentimientos `RN-04`, visor DICOM interactivo TAC/RX y guardarraíl `X-Portal-Rol` (`D-060`) |
+| **Versión del sistema** | `1.0.0` (`release/v1.0.0` sobre `develop` `7ff00af`: estación clínica HIS/RIS `D-060` + orden determinista M3 `D-059`, `12/12/2026`). Las capturas de §6 corresponden a la interfaz HIS/RIS vigente por pestañas, banda fija de paciente, consentimientos `RN-04`, visor DICOM interactivo TAC/RX y guardarraíl `X-Portal-Rol` (`D-060`) |
 | **Fecha** | 04/12/2026 · actualizado el 12/12/2026 (capturas HIS/RIS renovadas) |
 | **Issue** | [#71](https://github.com/jorgeeprado/2026-ISO2-3B2.02/issues/71) — Manual de usuario (Transición, `v1.0.0`) |
 | **Código de referencia** | [`SescamWebPortalServer`](../../frontend/src/main/java/es/uclm/esi/iso2/sescam/frontend/ui/SescamWebPortalServer.java), [`SescamClientView`](../../frontend/src/main/java/es/uclm/esi/iso2/sescam/frontend/ui/SescamClientView.java), [`SescamBackendGateway`](../../frontend/src/main/java/es/uclm/esi/iso2/sescam/frontend/client/SescamBackendGateway.java), [`SescamDemoApplication`](../../integracion-e2e/src/main/java/es/uclm/esi/iso2/sescam/integracion/SescamDemoApplication.java), [`SescamApplicationBootstrap`](../../integracion-e2e/src/main/java/es/uclm/esi/iso2/sescam/integracion/SescamApplicationBootstrap.java) |
@@ -119,7 +119,7 @@ La interfaz (`frontend/src/main/resources/portal/`) presenta una estructura clí
 
 > **Importante:** Al seleccionar el paciente externo de censo (`CIP-CENSO-7788`), el portal muestra únicamente datos de consulta y deshabilita todos los formularios clínicos y el visor PACS local. En el perfil `PACIENTE`, el selector global de paciente queda bloqueado en `PAC-1`. El selector **Perfil** envía la cabecera `X-Portal-Rol` como restricción de interfaz web (ver §10).
 
-*(Capturas renovadas el 12/12/2026 sobre `develop` `df5d98c` con Chrome sin interfaz sobre `SescamDemoApplication` en `http://127.0.0.1:8080`.)*
+*(Capturas renovadas el 12/12/2026 con Chrome sin interfaz sobre `SescamDemoApplication` en `http://127.0.0.1:8080`, versión `1.0.0`.)*
 
 ## 5. Datos de demostración precargados
 

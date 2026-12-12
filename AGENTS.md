@@ -12,7 +12,7 @@ Este fichero define las reglas obligatorias de contexto, arquitectura, calidad y
 Antes de proponer cambios, diseña y verifica siempre contra los guardarraíles del proyecto:
 
 1. [**`CONTEXT.md`**](CONTEXT.md) — Actores, `24` Casos de Uso, reglas de negocio (`RN-01`..`RN-08`), mapa de módulos y Requisitos No Funcionales ISO/IEC 25010 (`RNF-01`..`RNF-11`).
-2. [**`DECISIONS.md`**](DECISIONS.md) — Registro completo de decisiones arquitectónicas y de proceso (`D-001`..`D-058`) y **Prompt Maestro SDD (`D-037`)**.
+2. [**`DECISIONS.md`**](DECISIONS.md) — Registro completo de decisiones arquitectónicas y de proceso (`D-001`..`D-061`) y **Prompt Maestro SDD (`D-037`)**.
 3. [**`PLAN.md`**](PLAN.md) — Planificación PUD, iteraciones, `Fin Previsto` vs `Fin Real`, seguimiento de `#71` y hoja exportable [`docs/imputaciones-horas-3B2.02.xlsx`](docs/imputaciones-horas-3B2.02.xlsx).
 
 ---
@@ -39,7 +39,7 @@ Antes de dar por válida cualquier modificación:
 mvn -B clean verify
 ```
 
-- Entorno requerido: **JDK 17** (`Temurin 17`). En la última validación en `develop` (`1b205d8`, tras `PR #129` y `PR #130`) pasan **`650` tests** (`0` fallos, `0` errores, `0` omitidos) y **8 de 8** checks de JaCoCo.
+- Entorno requerido: **JDK 17** (`Temurin 17`). En la validación sobre `release/v1.0.0` (versión Maven **`1.0.0`**, partida desde `develop` `7ff00af` tras `PR #132`) pasan **`650` tests** (`0` fallos, `0` errores, `0` omitidos) y **8 de 8** checks de JaCoCo.
 
 ---
 
