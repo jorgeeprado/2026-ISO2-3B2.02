@@ -12,7 +12,7 @@ Este fichero define las reglas obligatorias de contexto, arquitectura, calidad y
 Antes de proponer cambios, diseña y verifica siempre contra los guardarraíles del proyecto:
 
 1. [**`CONTEXT.md`**](CONTEXT.md) — Actores, `24` Casos de Uso, reglas de negocio (`RN-01`..`RN-08`), mapa de módulos y Requisitos No Funcionales ISO/IEC 25010 (`RNF-01`..`RNF-11`).
-2. [**`DECISIONS.md`**](DECISIONS.md) — Registro completo de decisiones arquitectónicas y de proceso (`D-001`..`D-061`) y **Prompt Maestro SDD (`D-037`)**.
+2. [**`DECISIONS.md`**](DECISIONS.md) — Registro completo de decisiones arquitectónicas y de proceso (`D-001`..`D-062`) y **Prompt Maestro SDD (`D-037`)**.
 3. [**`PLAN.md`**](PLAN.md) — Planificación PUD, iteraciones, `Fin Previsto` vs `Fin Real`, seguimiento de `#71` y hoja exportable [`docs/imputaciones-horas-3B2.02.xlsx`](docs/imputaciones-horas-3B2.02.xlsx).
 
 ---
@@ -43,9 +43,9 @@ mvn -B clean verify
 
 ---
 
-## 4. Flujo Git, Rulesets y Trazabilidad de PRs (`D-044`–`D-046`, `D-058`)
+## 4. Flujo Git, Rulesets y Trazabilidad de PRs (`D-044`–`D-046`, `D-058`, `D-062`)
 
-- **Rama por defecto (`D-058`):** **`develop`**. Todas las ramas de trabajo (`feature/CUXX-...`, `fix/...`, `docs/...`, `hotfix/...`) parten de `develop` y vuelven a `develop` mediante Pull Request. **`main`** recibe únicamente ramas `release/vX.Y.Z` o `hotfix/...`.
+- **Rama por defecto (`D-062`):** **`main`**, con la release `v1.0.0` publicada (desde el 12/12/2026; antes fue `develop`, `D-058`). Todas las ramas de trabajo (`feature/CUXX-...`, `fix/...`, `docs/...`) parten de `develop` y vuelven a `develop` mediante Pull Request (al abrir la PR hay que elegir `develop` como base). **`main`** recibe únicamente ramas `release/vX.Y.Z` o `hotfix/...`.
 - **Conservación de ramas (`D-058`):** **Las ramas no se borran** tras el merge para preservar el historial completo de auditoría (exige usar nombres cortos de rama para evitar `MAX_PATH` en Windows).
 - **Protección activa (Ruleset `Proteger main y develop`):** Ni `develop` ni `main` admiten push directo. Toda PR requiere:
   - Check **`build`** (`.github/workflows/maven.yml`) en verde.
