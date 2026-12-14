@@ -7,11 +7,12 @@
     <parent>
         <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>sescam-radiodiagnostico-parent</artifactId>
-        <version>1.0.0</version>
+        <version>1.1.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>integracion-e2e</artifactId>
+    <version>1.0.1-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>SESCAM :: Integración E2E y Raíz de Composición</name>
@@ -21,47 +22,47 @@
         <dependency>
             <groupId>es.uclm.esi.iso2</groupId>
             <artifactId>modulo-common-interfaces</artifactId>
-            <version>${project.version}</version>
+            <version>${common.version}</version>
         </dependency>
         <dependency>
             <groupId>es.uclm.esi.iso2</groupId>
             <artifactId>frontend</artifactId>
-            <version>${project.version}</version>
+            <version>${frontend.version}</version>
         </dependency>
         <dependency>
             <groupId>es.uclm.esi.iso2</groupId>
             <artifactId>modulo-citas-agendas</artifactId>
-            <version>${project.version}</version>
+            <version>${citas.version}</version>
         </dependency>
         <dependency>
             <groupId>es.uclm.esi.iso2</groupId>
             <artifactId>modulo-prescripcion-seguimiento</artifactId>
-            <version>${project.version}</version>
+            <version>${prescripcion.version}</version>
         </dependency>
         <dependency>
             <groupId>es.uclm.esi.iso2</groupId>
             <artifactId>modulo-realizacion-informes-dicom</artifactId>
-            <version>${project.version}</version>
+            <version>${informes.version}</version>
         </dependency>
         <dependency>
             <groupId>es.uclm.esi.iso2</groupId>
             <artifactId>modulo-notificaciones-calidad</artifactId>
-            <version>${project.version}</version>
+            <version>${notificaciones.version}</version>
         </dependency>
         <dependency>
             <groupId>es.uclm.esi.iso2</groupId>
             <artifactId>modulo-usuarios-seguridad</artifactId>
-            <version>${project.version}</version>
+            <version>${usuarios.version}</version>
         </dependency>
         <dependency>
             <groupId>es.uclm.esi.iso2</groupId>
             <artifactId>modulo-catalogo-configuracion</artifactId>
-            <version>${project.version}</version>
+            <version>${catalogo.version}</version>
         </dependency>
         <dependency>
             <groupId>es.uclm.esi.iso2</groupId>
             <artifactId>modulo-analitica-estadisticas</artifactId>
-            <version>${project.version}</version>
+            <version>${analitica.version}</version>
         </dependency>
 
         <dependency>

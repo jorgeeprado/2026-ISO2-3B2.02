@@ -6,7 +6,7 @@
 
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>sescam-radiodiagnostico-parent</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>SESCAM :: Sistema Integral de Radiodiagnóstico e Imagen Médica (Parent)</name>
@@ -100,6 +100,17 @@
         <mockito.version>5.11.0</mockito.version>
         <maven-surefire-plugin.version>3.2.5</maven-surefire-plugin.version>
         <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
+        <!-- Versión propia de cada componente (D-063): sube con cada caso de uso que recibe el módulo.
+             En develop van en -SNAPSHOT; la rama release/* les quita el -SNAPSHOT. -->
+        <common.version>1.0.1-SNAPSHOT</common.version>
+        <citas.version>1.0.1-SNAPSHOT</citas.version>
+        <prescripcion.version>1.0.1-SNAPSHOT</prescripcion.version>
+        <informes.version>1.0.1-SNAPSHOT</informes.version>
+        <notificaciones.version>1.1.0-SNAPSHOT</notificaciones.version>
+        <usuarios.version>1.0.1-SNAPSHOT</usuarios.version>
+        <catalogo.version>1.0.1-SNAPSHOT</catalogo.version>
+        <analitica.version>1.0.1-SNAPSHOT</analitica.version>
+        <frontend.version>1.0.1-SNAPSHOT</frontend.version>
     </properties>
 
     <modules>
@@ -119,10 +130,51 @@
     <dependencyManagement>
         <dependencies>
             <!-- Dependencia del módulo transversal común -->
+            <!-- Componentes del proyecto: cada uno con su versión (propiedades de arriba, D-063) -->
             <dependency>
                 <groupId>es.uclm.esi.iso2</groupId>
                 <artifactId>modulo-common-interfaces</artifactId>
-                <version>${project.version}</version>
+                <version>${common.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.uclm.esi.iso2</groupId>
+                <artifactId>modulo-citas-agendas</artifactId>
+                <version>${citas.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.uclm.esi.iso2</groupId>
+                <artifactId>modulo-prescripcion-seguimiento</artifactId>
+                <version>${prescripcion.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.uclm.esi.iso2</groupId>
+                <artifactId>modulo-realizacion-informes-dicom</artifactId>
+                <version>${informes.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.uclm.esi.iso2</groupId>
+                <artifactId>modulo-notificaciones-calidad</artifactId>
+                <version>${notificaciones.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.uclm.esi.iso2</groupId>
+                <artifactId>modulo-usuarios-seguridad</artifactId>
+                <version>${usuarios.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.uclm.esi.iso2</groupId>
+                <artifactId>modulo-catalogo-configuracion</artifactId>
+                <version>${catalogo.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.uclm.esi.iso2</groupId>
+                <artifactId>modulo-analitica-estadisticas</artifactId>
+                <version>${analitica.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.uclm.esi.iso2</groupId>
+                <artifactId>frontend</artifactId>
+                <version>${frontend.version}</version>
             </dependency>
 
             <!-- Testing framework JUnit 5 (Jupiter) -->

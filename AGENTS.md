@@ -12,7 +12,7 @@ Este fichero define las reglas obligatorias de contexto, arquitectura, calidad y
 Antes de proponer cambios, diseña y verifica siempre contra los guardarraíles del proyecto:
 
 1. [**`CONTEXT.md`**](CONTEXT.md) — Actores, `24` Casos de Uso, reglas de negocio (`RN-01`..`RN-08`), mapa de módulos y Requisitos No Funcionales ISO/IEC 25010 (`RNF-01`..`RNF-11`).
-2. [**`DECISIONS.md`**](DECISIONS.md) — Registro completo de decisiones arquitectónicas y de proceso (`D-001`..`D-062`) y **Prompt Maestro SDD (`D-037`)**.
+2. [**`DECISIONS.md`**](DECISIONS.md) — Registro completo de decisiones arquitectónicas y de proceso (`D-001`..`D-064`) y **Prompt Maestro SDD (`D-037`)**.
 3. [**`PLAN.md`**](PLAN.md) — Planificación PUD, iteraciones, `Fin Previsto` vs `Fin Real`, seguimiento de `#71` y hoja exportable [`docs/imputaciones-horas-3B2.02.xlsx`](docs/imputaciones-horas-3B2.02.xlsx).
 
 ---
