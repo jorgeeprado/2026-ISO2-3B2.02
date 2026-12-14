@@ -217,7 +217,7 @@ java -cp $cp es.uclm.esi.iso2.sescam.integracion.SescamDemoApplication --port=80
 
 - [**CONTEXT.md**](CONTEXT.md) — Dominio SESCAM, actores, reglas de negocio (`RN-01`..`RN-08`) y RNF (`RNF-01`..`RNF-11`).
 - [**AGENTS.md**](AGENTS.md) — Contexto, reglas arquitectónicas, ISO/IEC 25010 y verificación CI para agentes de IA.
-- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-062`) y Prompt Maestro SDD.
+- [**DECISIONS.md**](DECISIONS.md) — Registro completo de decisiones arquitectónicas (`D-001`..`D-064`) y Prompt Maestro SDD.
 - [**PLAN.md**](PLAN.md) — Planificación PUD, iteraciones, costes, hitos SemVer, `Fin Previsto`/`Fin Real` y estado real.
 - [**`docs/imputaciones-horas-3B2.02.xlsx`**](docs/imputaciones-horas-3B2.02.xlsx) ([`.csv`](docs/imputaciones-horas-3B2.02.csv)) — Hoja de imputación de horas reales por iteración, CU e integrante (`#71`).
 - [**DIAGNOSTICO_SESCAM.md**](DIAGNOSTICO_SESCAM.md) — Auditoría integral SCMP, cobertura y trazabilidad de los `24` casos de uso.

@@ -634,3 +634,27 @@
 - **Consecuencias:**
   - `Closes #N` solo cierra issues automáticamente en PR hacia `main`. En las PR hacia `develop` (como la retrofusión de la [PR #134](https://github.com/jorgeeprado/2026-ISO2-3B2.02/pull/134)) la issue se cierra a mano al fusionar.
   - Al abrir el repositorio se ven el `README.md` y el código de `v1.0.0`, y las nuevas PR proponen `main` como base: en el trabajo diario hay que elegir `develop` como base.
+
+---
+
+### D-063 · Versión propia por módulo, `-SNAPSHOT` en `develop` y Spring Boot solo en el Módulo 4 (revisión de la profesora, 14/12)
+- **Fecha:** 14/12/2026 · **Fase:** Transición · **Responsable:** Jorge Prado Novillo (coordinación SCMP, `D-036`) · **Rama:** `chore/versiones-modulos`
+- **Contexto:** En su revisión del 14/12, la profesora señaló que los `pom.xml` de los módulos no tenían versión propia (todos heredaban la del padre y estaban en `1.0.0`), que `develop` seguía en `1.0.0` después de la release, que el padre gestionaba las dependencias internas con `${project.version}` y que la columna de versión de *Planificación* ponía `0.1.0-SNAPSHOT` en todas las iteraciones.
+- **Decisión:**
+  - **Cada módulo es un componente con su propia versión** en su `pom.xml` (`<version>` debajo de `<artifactId>`). La versión sube `0.1.0` cada vez que el módulo integra un caso de uso, en el orden real de integración (por ejemplo, `modulo-citas-agendas`: `CU-13` 0.1.0, `CU-08` 0.2.0, `CU-01` 0.3.0, `CU-23` 0.4.0, `CU-14` 0.5.0 y `CU-15` 0.6.0). Con la release `v1.0.0` todos los módulos, ya completos, quedaron en `1.0.0`.
+  - **En `develop` las versiones van con `-SNAPSHOT`** y solo la rama `release/*` se lo quita. Tras `v1.0.0`: padre y agregador `backend` en `1.1.0-SNAPSHOT`, `modulo-notificaciones-calidad` en `1.1.0-SNAPSHOT` (control de permisos de la PR #136) y el resto de módulos, `frontend` e `integracion-e2e` en `1.0.1-SNAPSHOT`. `main` se queda en la release `v1.0.0` publicada.
+  - **Una propiedad por módulo en el padre** (`common.version`, `citas.version`, `prescripcion.version`, `informes.version`, `notificaciones.version`, `usuarios.version`, `catalogo.version`, `analitica.version` y `frontend.version`). El `dependencyManagement` del padre y las dependencias de `integracion-e2e` las usan en lugar de `${project.version}`. Al cambiar la versión de un módulo hay que actualizar su `pom.xml` y su propiedad en el padre.
+  - **Spring Boot:** el padre no importa Spring Boot. Solo `modulo-notificaciones-calidad` importa `spring-boot-dependencies` (`3.4.2`) en su propio `dependencyManagement`, porque es el único módulo con API REST y JPA (`CU-02`, `CU-04`, `CU-24`). Los demás módulos son Java puro con JUnit 5 y Mockito, gestionados por el padre.
+  - **Planificación:** la columna de versión de la wiki y de `PLAN.md` pasa a ser *Versión del módulo (pom)*, con el criterio anterior.
+- **Consecuencias:** `mvn -B clean verify` sigue pasando con el reactor en las nuevas versiones: 655 tests, 0 fallos y los checks de JaCoCo cumplidos. Hasta `v1.0.0` los `pom.xml` heredaban la versión del padre, así que la columna de *Planificación* para esas iteraciones muestra la versión que corresponde a cada módulo con este criterio, no la que ponía entonces el `pom.xml`. Este criterio se aplica desde la próxima release.
+
+---
+
+### D-064 · Las iteraciones se ejecutaron en paralelo por módulo (revisión de la profesora, 14/12)
+- **Fecha:** 14/12/2026 · **Fase:** Transición · **Responsable:** Jorge Prado Novillo (coordinación) · **Acta:** nº 18
+- **Contexto:** En *Planificación*, casi todas las iteraciones empiezan el 28/10 y algunas acaban antes que otras que iban antes en el plan (la It. 11, `CU-22`, terminó el 04/11 y la It. 1, `CU-17`, el 03/12). La profesora pidió explicarlo y poner la fecha real de inicio y las horas reales.
+- **Decisión:**
+  - Se deja constancia de que el plan numeraba las iteraciones en serie (`PLAN.md`), pero el trabajo se repartió por módulos (`D-002`) y cada responsable avanzó sus casos de uso en paralelo. Era posible porque los módulos solo dependen de `modulo-common-interfaces` (`RNF-09`). El 28/10 es la fecha en que se repartieron los casos de uso, no la de inicio real.
+  - El orden real dentro de cada módulo dependió de cada responsable. Algunas iteraciones tempranas acabaron tarde por retrabajo: `CU-17` se rehízo el 03/12 para alinearla con el contrato común (PR #96) y `CU-14` y `CU-15` se cerraron el 29/11.
+  - **Inicio previsto** y **Fin Previsto** no se tocan. Se añaden **Inicio real** (primer commit de la primera PR del caso de uso, sacado del historial de GitHub) y **Horas reales** (lo imputado en `#71`, 240,5 h en total; lo imputado en bloque por módulo se reparte a partes iguales entre sus casos de uso y se marca con «≈»).
+- **Consecuencias:** las tablas de *Planificación* (wiki) y de `PLAN.md` muestran a la vez el plan y lo que pasó. El paralelismo se comentó con el equipo en el acta nº 18.
