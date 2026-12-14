@@ -1,25 +1,25 @@
 # Diagnóstico Integral y Plan de Acción — Proyecto SESCAM (ISO2 - UCLM)
 
-> **Última actualización:** 12 de diciembre de 2026 (cierre vespertino, sección 0 vigente) · **Auditoría inicial:** 29 de noviembre de 2026 (secciones 1–8, registro histórico)  
-> **Release `v1.0.0` prevista:** 13 de diciembre de 2026 · **Entrega final:** 15 de diciembre de 2026 (quedan **3 días**)  
+> **Última actualización:** 14 de diciembre de 2026 (sección 0 vigente tras revisión docente y `D-062`–`D-064`) · **Auditoría inicial:** 29 de noviembre de 2026 (secciones 1–8, registro histórico)  
+> **Release `v1.0.0` publicada:** 12 de diciembre de 2026 (`PR #133`, tag [`v1.0.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v1.0.0)) · **Entrega final:** 15 de diciembre de 2026 (queda **1 día**)  
 > **Repositorio remoto auditado:** `https://github.com/jorgeeprado/2026-ISO2-3B2.02`  
-> **`origin/main` (rama por defecto desde el 12/12, `D-062`):** `32bbb38`, release [`v1.0.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v1.0.0) (PR #133, `12` `pom.xml` en `1.0.0`, `D-061`) · **Rama de integración (`origin/develop`):** `7ff00af` (merges de `PR #128`–`#132`, cierre `#71`), que recibe `v1.0.0` con la retrofusión de la PR #134  
+> **`origin/main` (rama por defecto desde el 12/12, `D-062`, `PR #135`):** `32bbb38`, release [`v1.0.0`](https://github.com/jorgeeprado/2026-ISO2-3B2.02/releases/tag/v1.0.0) (`PR #133`, `12` `pom.xml` en `1.0.0`, `D-061`, `#72` cerrada) · **Rama de integración (`origin/develop`):** `553be66` (retrofusión `PR #134` + `PR #136` RBAC M4, `655` tests; en revisión `PR #137` `D-063`/`D-064` y `PR #138` `+159` pruebas parametrizadas `@CsvSource`)  
 > **Coordinación SCMP:** Jorge Prado Novillo (`@jorgeeprado`)
 
 ---
 
-## 0. Actualización de estado — 12/12/2026 (vigente)
+## 0. Actualización de estado — 14/12/2026 (vigente)
 
-Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conservan sin cambios como registro de trazabilidad: describen el punto de partida, no el estado actual. Esta sección recoge qué se ha resuelto desde entonces y qué falta para la release `v1.0.0` y la entrega final.
+Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conservan sin cambios como registro de trazabilidad: describen el punto de partida, no el estado actual. Esta sección recoge qué se ha resuelto desde entonces y qué queda para el cierre final del 15/12.
 
 ### 0.1. Hallazgos del 29/11 y estado actual
 
-| # | Hallazgo del 29/11 | Estado a 12/12 | Evidencia |
+| # | Hallazgo del 29/11 | Estado a 14/12 | Evidencia |
 | :---: | :--- | :---: | :--- |
-| 1 | `main` congelada sin código ni releases; `develop` local desincronizado | ✅ | `main` en `v0.4.0` (`PR #82`, tag y GitHub Release `v0.4.0`; hotfix README `#113`). `develop` en `7ff00af` (`PR #132` fusionada). El ciclo `0.5.0-SNAPSHOT` se consolida directamente en `v1.0.0` (`D-045`, `D-061`) mediante `release/v1.0.0` (`#72`). |
+| 1 | `main` congelada sin código ni releases; `develop` local desincronizado | ✅ | `main` publicada en `v1.0.0` (`PR #133`, tag y GitHub Release `v1.0.0`, `#72` cerrada) y configurada como rama por defecto (`D-062`, `PR #135`). `develop` en `553be66` tras retrofusión (`PR #134`) y `PR #136` (RBAC M4). |
 | 2 | Rama remota con nombre largo que rompe `git fetch` en Windows (`MAX_PATH`) | 🟡 Regulado (`D-058`) | Se conserva en remoto (`origin/8-cu-14-administrar-agendas-...`) siguiendo la directriz docente de no borrar ramas históricas (`D-058`). A cambio se exige usar nombres cortos en nuevas ramas y documentar `git fetch --prune` solo para ramas no históricas si fuese necesario. |
 | 3 | Identificador `3B1.01` en lugar de `3B2.02` | ✅ | Corregido en código y documentación; solo queda una mención en `docs/actas/Acta-06-2026-11-29.md` (acta histórica). |
-| 4 | Todos los `pom.xml` en `0.1.0-SNAPSHOT` | ✅ | Paso completado: los **`12` `pom.xml`** pasan de `0.5.0-SNAPSHOT` a **`1.0.0`** en la rama `release/v1.0.0` (`#72`, `D-061`). |
+| 4 | Todos los `pom.xml` en `0.1.0-SNAPSHOT` | ✅ | En `main` (`v1.0.0`) los **`12` `pom.xml`** están fijados en **`1.0.0`** (`D-061`). En `develop` (`PR #137`, `D-063`), cada módulo declara su propia versión `-SNAPSHOT` (`1.1.0-SNAPSHOT` en padre y M4 tras `PR #136`; `1.0.1-SNAPSHOT` en el resto) gestionada mediante propiedades en el POM padre y sin BOM Spring Boot global. |
 | 5 | JaCoCo solo en 3 de 7 módulos | ✅ | `jacoco:check` ≥ 80 % en los 7 módulos backend y en `frontend` (PR #92). `modulo-common-interfaces` tiene JaCoCo sin `check` (solo contratos y DTOs) e `integracion-e2e` no tiene JaCoCo. |
 | 6 | Sin CI en GitHub Actions | ✅ | `.github/workflows/maven.yml` (*Build con Maven*, `mvn -B verify`), en verde en `develop` y en `main`. El Ruleset exige el check `build`, 1 aprobación distinta del autor y descarta aprobaciones antiguas al hacer push (`D-044`–`D-046`). |
 | 7 | PR #59 (`CU-07`) en conflicto | ✅ | Fusionada en `develop`. |
@@ -27,47 +27,44 @@ Las secciones 1–8 son la **foto de la auditoría del 29/11/2026** y se conserv
 | 9 | `CU-03`, `CU-09` y `CU-04` sin implementar | ✅ | Implementados (Módulo 3 al 100 %, `D-038`; `CU-04` en PR #88 y #91, `D-042`/`D-043`). |
 | 10 | `CU-20` parcial (`IHceClient` sin uso) | ✅ | PR #74: `IntegracionSistemasService` y `HceClientAdapter` consumen `IHceClient`. |
 | 11 | Integración E2E sin cablear | ✅ | PR #84 (`D-051`, 04/12): módulo `integracion-e2e`, `SescamWebPortalServer`, `SescamDemoApplication` y `SescamEndToEndIntegrationTest`. |
-| 12 | 0 labels, 0 milestones e issues sin plantilla | ✅ | 32 labels, 5 milestones (`v0.1.0` a `v0.4.0` cerrados y `v1.0.0` abierto con `21 / 26` issues cerradas) y tablero Projects v2 público *SESCAM · Tablero Kanban PUD (3B2.02)*. Tras fusionar la `PR #132` (`#71` cerrada), quedan abiertas `5` issues finales (`#72` y `#76`–`#79`). |
-| 13 | 0 artefactos `.vpp`, PlantUML, horas o manual | ✅ | `SESCAM.vpp` (`115` diagramas y especificación de los 24 CU en `PR #126`, `D-055`/`D-056`), manual de usuario HIS/RIS con capturas renovadas (`12/12`, `PR #132`), hojas `docs/imputaciones-horas-3B2.02.xlsx`/`.csv` consolidadas con los **`7 / 7`** (`240,5 h`, nota grupal `9 / 10`, **`#71` cerrada**) y las `6 / 6` capturas en `docs/imagenes/`. |
-| 14 | Wiki con 5 páginas vacías y actas incompletas | ✅ | `25` páginas wiki completas (incluyendo apartado unificado de Excel, `SESCAM.vpp` y PDFs Entrega 2), actas nº 1–17 y `Autoevaluación-y-experiencia.md` completa al `100 %` (**`7 / 7` integrantes** con horas, nota individual, IA y consenso grupal `9 / 10`). |
+| 12 | 0 labels, 0 milestones e issues sin plantilla | ✅ | 32 labels, 5 milestones (`v0.1.0` a `v1.0.0` cerrados) y tablero público Projects v2 (*SESCAM · Tablero Kanban PUD (3B2.02)*, `76 / 76` elementos en `Done`). **`46 / 46` issues cerradas** (`#71`, `#72`, `#76`–`#79` completadas y cerradas). |
+| 13 | 0 artefactos `.vpp`, PlantUML, horas o manual | ✅ | `SESCAM.vpp` (`115` diagramas y especificación de los 24 CU en `PR #126`, `D-055`/`D-056`), manual de usuario HIS/RIS con capturas renovadas (`12/12`, `PR #132`), hojas `docs/imputaciones-horas-3B2.02.xlsx`/`.csv` consolidadas con los **`7 / 7`** (`240,5 h`, nota grupal `9 / 10`, **`#71` cerrada** + `Inicio Real`, `Horas Reales` y versiones `pom` `D-063`/`D-064` en `PR #137`) y las `6 / 6` capturas en `docs/imagenes/`. |
+| 14 | Wiki con 5 páginas vacías y actas incompletas | ✅ | Wiki sincronizada hasta `Acta nº 18` (`14/12/2026`), `Autoevaluación-y-experiencia.md` completa al `100 %` (**`7 / 7` integrantes** con horas, nota individual, IA y consenso grupal `9 / 10`), trazabilidad ISO/IEC 25010 por iteración y refactorización documentada (`D-059`). |
 
 ### 0.2. Cifras actuales
 
 - **Casos de uso:** `24` de `24` completados, con especificación textual en la wiki y en `SESCAM.vpp` (`D-056`).
-- **Build:** `12` artefactos Maven (en **`1.0.0`** en `release/v1.0.0`, con `integracion-e2e`). CI en verde sobre `develop` (`7ff00af`, `PR #128`–`#132`): **650 tests, 0 fallos**, con umbrales JaCoCo cumplidos en los 8 módulos con lógica.
+- **Build y pruebas:** `12` artefactos Maven. En `main` (`v1.0.0`, `PR #133`) pasan **`650` tests y `0` fallos** (tabla base abajo); en `develop` (`553be66`, `PR #136`) pasan **`655` tests** (`+5` RBAC M4); y con `PR #138` (`+159` pruebas parametrizadas `@CsvSource`) el proyecto alcanza **`814` tests** con umbrales JaCoCo ≥ 80 % cumplidos en los 8 módulos con lógica.
 
-| Módulo | Tests | Módulo | Tests |
+| Módulo | Tests (`v1.0.0` `main`) | Módulo | Tests (`v1.0.0` `main`) |
 | :--- | ---: | :--- | ---: |
 | `modulo-common-interfaces` | 3 | `modulo-usuarios-seguridad` (M5) | 126 |
 | `modulo-citas-agendas` (M1) | 156 | `modulo-catalogo-configuracion` (M6) | 39 |
 | `modulo-prescripcion-seguimiento` (M2) | 62 | `modulo-analitica-estadisticas` (M7) | 30 |
 | `modulo-realizacion-informes-dicom` (M3) | 75 | `frontend` | 16 |
-| `modulo-notificaciones-calidad` (M4) | 139 | `integracion-e2e` | 4 |
+| `modulo-notificaciones-calidad` (M4) | 139 *(144 en `develop`, `PR #136`)* | `integracion-e2e` | 4 |
 
 - **Modelado:** `115` diagramas en `SESCAM.vpp`: el maestro de casos de uso, 4 por cada caso de uso (96), 11 de diseño y 7 máquinas de estados. Las 6 issues de diagramas por módulo (#98–#103) están cerradas.
-- **GitHub:** 86 PR registradas tras abrir `release/v1.0.0` → `main` (`PR #132` aprobada por `@marcoss66` y fusionada en `develop`, cerrando `#71`: 82 fusionadas, 3 cerradas sin fusionar y 1 PR de release en revisión); y 46 issues (41 cerradas y 5 abiertas: `#72` en *In Review* con `release/v1.0.0`, y `#76`–`#79` de Entrega 2 / `15/12`).
-- **Suites de calidad ISO/IEC 25010 (`*CalidadIso25010Test`):** en M2, M3, M4 (dos suites) y M7.
+- **GitHub:** `46 / 46` issues cerradas, **`91` PRs** (`89` cerradas incluyendo `PR #133` `v1.0.0`, `PR #134` retrofusión, `PR #135` `D-062` `main` por defecto y `PR #136` RBAC M4; `2` abiertas en revisión: `PR #137` `chore/versiones-modulos` y `PR #138` `test/cu-parametrizados`). Tablero Projects v2 con `76 / 76` elementos en `Done`.
+- **Suites de calidad ISO/IEC 25010 y parametrizadas:** suites `*CalidadIso25010Test` en M2, M3, M4 y M7, RBAC M4 reforzado en `PR #136`, y baterías `@CsvSource` (`each use` / `pairwise`) en `PR #138`.
 
-### 0.3. Deuda abierta detectada
+### 0.3. Deuda conocida y decisiones documentadas
 
-- **Recordatorio de cita (`D-057`):** `CU-13` no llama a `enviarRecordatorioCita` de `CU-02` aunque el modelo dice que lo incluye. Lo deciden los responsables del Módulo 1 con el coordinador.
-- **RBAC hasta el cliente:** el portal usa las operaciones del contrato común del Módulo 2, que no reciben el usuario (`D-054`), y en el Módulo 4 la consulta, el marcado como leída y la alerta no comprueban permisos ([`docs/trazabilidad-modulo4.md`](docs/trazabilidad-modulo4.md)).
-- **Calidad:** faltan las suites ISO 25010 de M1, M5 y M6 y el test de `SescamClientView`; `integracion-e2e` no tiene JaCoCo.
-- **Conservación de ramas históricas (`D-058`):** Por alineación expresa con la directriz de la asignatura (*«las ramas no se borran»*), **no** se eliminan las 50 ramas fusionadas ni las ramas obsoletas al cerrar `v1.0.0` (`D-058`). Asimismo, desde el `12/12/2026` **`develop` queda configurada como rama por defecto** del repositorio con protección simétrica en `main` y `develop`.
-- ✅ Resuelto desde el 05/12: `CU-01` (PR #108, #106), estudio DICOM no válido → 400 (PR #107), alerta de `CU-24` antes del aviso al paciente (PR #111, #110, `D-053`), diagramas por CU de los 7 módulos (#98–#103, `D-055`) y especificación de los 24 CU (#104, `D-056`).
+- **Recordatorio de cita (`D-057`):** `CU-13` no llama a `enviarRecordatorioCita` de `CU-02` aunque el modelo dice que lo incluye. Documentado como decisión pendiente en `DECISIONS.md`.
+- **RBAC en capa de aplicación M2 / fachada web (`D-054`, `D-060`):** resuelto el RBAC de Módulo 4 en `PR #136`; en el portal web `X-Portal-Rol` opera como guardarraíl de interfaz/fachada en memoria mientras el contrato común del Módulo 2 mantiene su firma sin usuario.
+- **Calidad:** suites ISO 25010 específicas en M1, M5 y M6 quedan opcionales al cubrirse con pruebas funcionales y parametrizadas; `integracion-e2e` no aplica umbral JaCoCo al ser arnés E2E.
+- **Conservación de ramas históricas y rama por defecto (`D-058`, `D-062`):** Por alineación expresa con la directriz de la asignatura (*«las ramas no se borran»*), **no** se eliminan las ramas fusionadas (`D-058`). Desde el `12/12/2026` (**`D-062`**, `PR #135`), **`main` es la rama por defecto** con la entrega `v1.0.0`, y `develop` continúa protegida como rama de integración en `-SNAPSHOT` (`D-063`).
+- ✅ Resuelto desde el 05/12: `CU-01` (PR #108, #106), estudio DICOM no válido → 400 (PR #107), alerta de `CU-24` antes del aviso al paciente (PR #111, #110, `D-053`), diagramas por CU de los 7 módulos (#98–#103, `D-055`), especificación de los 24 CU (#104, `D-056`) y RBAC completo en M4 (`PR #136`).
 
-### 0.4. Pendiente para la release `v1.0.0` (13/12) y la entrega final (15/12)
+### 0.4. Cierre de `v1.0.0` (12/12), mejoras tras revisión docente (14/12) y entrega final (15/12)
 
-| Prioridad | Tarea | Issue | Responsable | Fecha objetivo |
+| Estado | Tarea | Issue / PR | Responsable | Fecha |
 | :---: | :--- | :---: | :--- | :---: |
-| 🔴 | **Entrega 2 — Testing.** Los tres pasos de los tres problemas están terminados, todas las casillas de `#76` y `#78` están marcadas y los tests ya están en `develop` (PR #3 del P1, PR #5 del P2 y PR #5 del P3, 11/12); cada paso tiene su acta (nº 9 a nº 17). Los tres repos ya tienen en `main` el código, los tests, el enunciado y el PDF, sin `target/` (PR #4 del P1, PR #8 del P2 y PR #6 del P3, 11/12), y la issue #2 del P1 está cerrada. La memoria única (`52` págs.) y el PDF del P2 quedan actualizados en `docs/entregas/entrega-2/`. Pendiente únicamente para el `15/12`: que `@CarmenOrmeno` acepte la invitación ya enviada al P2 (en P1 y P3 ya consta como colaboradora), subir la memoria única en PDF a Moodle el 15/12, enviar el correo final a prácticas y cerrar `#76–#79`. | #76–#79 | Parejas 1 y 2, Equipo 3 y Jorge | 14/12 · 15/12 |
-| ✅ | PR #126 y PR #128 fusionadas en `develop` (`23cf57e`): `SESCAM.vpp` versionado, especificación de 24 CU, actas nº 9–17, `AGENTS.md`, `D-058`, Excel de imputaciones y memoria única (`52` págs.); `#104` y `#70` cerradas. | #104 / #70 | Jorge | 12/12 |
-| ✅ | PR #129 (`fix/m3-orden-consentimientos`, `D-059`) y PR #130 (`feat/portal-web-ui`, `D-060`) aprobadas por `@Neesii` y fusionadas en `develop` (`039e703` y `1b205d8`), dejando **650 tests en verde** y el rediseño clínico HIS/RIS integrado. | #68 / #71 | Jorge (+ `@Neesii`) | 12/12 |
-| ✅ | Horas reales (`240,5 h`), notas individuales (`7 / 7`) y consenso grupal (`9 / 10`) consolidados y cerrados en **#71** tras aprobar `@marcoss66` y fusionar la **PR #132** (`7ff00af`). | #71 | Todo el equipo (volcado Jorge) | 12/12 |
-| 🟡 | Release `v1.0.0`: rama `release/v1.0.0` creada desde `7ff00af`, **`12` `pom.xml` en `1.0.0`** (`D-061`), `v0.5.0` consolidada (`D-045`) y PR abierta a `main` (`Ref #72`). Resta `Approve`, merge a `main`, tag/Release `v1.0.0`, retrofusión a `develop` (`Closes #72`) y conservar ramas históricas (`D-058`). | #72 | Jorge (+ revisor par) | 12/12 → 13/12 |
-| ✅ | Ajuste final SCMP (12/12, PR #128): creado `AGENTS.md` en raíz, generada hoja exportable `docs/imputaciones-horas-3B2.02.xlsx`/`.csv`, fijada `develop` como rama por defecto (`D-058`), imputadas horas/nota (`10/10`) y herramientas IA de Jorge en `#71` y completada la tabla ISO/IEC 25010 y evidencias en la Wiki. | #71 / #72 | Jorge | 12/12 |
-| ✅ | Captura final del tablero Kanban renovada el `12/12/2026` (`docs/imagenes/tablero-kanban-github.png`: `Product Backlog 0`, `Ready 0`, `In Progress 3`, `In Review 2` con `#72`/`#76`, `Done 68` tras cerrar `#71` y `PR #132`), junto a `visual-paradigm-teamwork.png` y `portal-web-sescam.png`. | #71 / #72 | Jorge | 12/12 |
-| ⚪ | Mejoras opcionales de la sección 0.3 (`D-057`, RBAC hasta el cliente, suites ISO 25010 y JaCoCo en `integracion-e2e`). | — | Responsables de módulo | Después de `v1.0.0` |
+| 🟡 | **Entrega 2 — Testing y cierre de mejoras.** Los tres repos tienen código, tests, enunciado, informes Surefire/JaCoCo, `@CarmenOrmeno` como colaboradora (`P1`, `P2`, `P3`), CSV en `docs/paso2/` y sus respectivas wikis con capturas (`P3` actualizada), e issues `#76`–`#79` cerradas. Pendiente únicamente fusionar las 3 PR `hotfix -> main` (`P1 #5`, `P2 #9`, `P3 #8`), subir la memoria única en PDF (`52` págs.) a Moodle y enviar el correo final a prácticas el `15/12`. | `P1 #5`, `P2 #9`, `P3 #8` | Todo el equipo y Jorge | 14/12 · 15/12 |
+| ✅ | PR #126, #128, #129 (`D-059`), #130 (`D-060`) y #132 (`#71`) fusionadas en `develop` (`7ff00af`), cerrando `SESCAM.vpp` (`115` diagramas), especificación de 24 CU, `AGENTS.md`, `240,5 h` (`7/7`), consenso `9/10` y capturas HIS/RIS. | #70, #71, #104 | Todo el equipo | 12/12 |
+| ✅ | Release **`v1.0.0`** publicada en `main` (`PR #133`, `650` tests, `12` `pom.xml` en `1.0.0`, `D-061`), retrofusionada a `develop` (`PR #134`), `main` configurada como rama por defecto (`D-062`, `PR #135`) y RBAC M4 reforzado en `develop` (`PR #136`, `655` tests). Issues `#72`, `#76`, `#77` y `#79` cerradas. | #72, #76, #77, #79 | Jorge y equipo | 12/12–13/12 |
+| 🟡 | **Ajustes tras revisión de Carmen (14/12):** `PR #137` (`chore/versiones-modulos`, `D-063` versiones `-SNAPSHOT` por módulo + `D-064` fechas/horas reales + `Acta nº 18` + redondeo exacto `240,5 h`) y `PR #138` (`test/cu-parametrizados`, `+159` tests `@CsvSource`, total `814`), listas para `Approve` por pares y merge a `develop`. | `PR #137`, `PR #138` | Jorge + revisor par | 14/12 |
+| ⚪ | Mejoras opcionales de la sección 0.3 (`D-057`, suites ISO 25010 en M1/M5/M6 y JaCoCo en `integracion-e2e`). | — | Responsables de módulo | Post-entrega |
 
 ---
 
